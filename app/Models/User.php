@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\RoleName;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -10,11 +11,12 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\PasskeyAuthenticatable;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -45,6 +47,22 @@ class User extends Authenticatable implements PasskeyUser
     public function hasMultiFactorEnabled(): bool
     {
         return $this->hasEnabledTwoFactorAuthentication() || $this->hasPasskeysEnabled();
+    }
+
+    /**
+     * Determine if the user holds the owner role.
+     */
+    public function isOwner(): bool
+    {
+        return $this->hasRole(RoleName::Owner->value);
+    }
+
+    /**
+     * Determine if the user holds the editor role.
+     */
+    public function isEditor(): bool
+    {
+        return $this->hasRole(RoleName::Editor->value);
     }
 
     /**

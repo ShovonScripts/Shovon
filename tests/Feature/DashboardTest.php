@@ -17,8 +17,8 @@ it('redirects authenticated users without MFA from /control to security settings
         ->assertRedirect(route('security.edit'));
 });
 
-it('allows authenticated users with confirmed 2FA to visit /control', function () {
-    $user = User::factory()->withTwoFactor()->create();
+it('allows authenticated owners with confirmed 2FA to visit /control', function () {
+    $user = User::factory()->withTwoFactor()->owner()->create();
 
     $this->actingAs($user)
         ->get('/control')

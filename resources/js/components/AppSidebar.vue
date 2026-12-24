@@ -1,31 +1,146 @@
 <script setup lang="ts">
 import NavFooter from '@/components/NavFooter.vue';
-import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-vue-next';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from '@/components/ui/sidebar';
+import { type NavItem, type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/vue3';
+import {
+    Activity,
+    Award,
+    Briefcase,
+    ExternalLink,
+    FileText,
+    FolderKanban,
+    Globe,
+    GraduationCap,
+    History,
+    Image,
+    Inbox,
+    Layers,
+    LayoutGrid,
+    Link2,
+    Mail,
+    Search,
+    Settings,
+    ShieldCheck,
+    Sparkles,
+    Tag,
+    User,
+    Wrench,
+} from 'lucide-vue-next';
+import { computed, type Component } from 'vue';
 import AppLogo from './AppLogo.vue';
 
-const mainNavItems: NavItem[] = [
+interface ControlNavEntry {
+    title: string;
+    href?: string;
+    icon: Component;
+    ownerOnly?: boolean;
+}
+
+interface ControlNavGroup {
+    label: string;
+    ownerOnly?: boolean;
+    items: ControlNavEntry[];
+}
+
+const page = usePage<SharedData>();
+const roles = computed(() => page.props.auth.user?.roles ?? []);
+const isOwner = computed(() => roles.value.includes('owner'));
+
+const navGroups: ControlNavGroup[] = [
     {
-        title: 'Control Center',
-        href: '/control',
-        icon: LayoutGrid,
+        label: 'Overview',
+        items: [{ title: 'Dashboard', href: '/control', icon: LayoutGrid }],
+    },
+    {
+        label: 'Identity',
+        items: [
+            { title: 'Profile', icon: User },
+            { title: 'Social links', icon: Link2 },
+        ],
+    },
+    {
+        label: 'Career',
+        items: [
+            { title: 'Experience', icon: Briefcase },
+            { title: 'Education', icon: GraduationCap },
+            { title: 'Certifications', icon: Award },
+            { title: 'Achievements', icon: Sparkles },
+        ],
+    },
+    {
+        label: 'Capabilities',
+        items: [
+            { title: 'Categories', icon: Layers },
+            { title: 'Skills', icon: ShieldCheck },
+            { title: 'Tools', icon: Wrench },
+        ],
+    },
+    {
+        label: 'Work',
+        items: [
+            { title: 'Projects', icon: FolderKanban },
+            { title: 'Project categories', icon: Tag },
+        ],
+    },
+    {
+        label: 'Resume',
+        items: [
+            { title: 'Variants', icon: FileText },
+            { title: 'Versions', icon: History, ownerOnly: true },
+        ],
+    },
+    {
+        label: 'Site',
+        items: [
+            { title: 'Homepage sections', icon: Layers },
+            { title: 'Media', icon: Image },
+            { title: 'SEO', icon: Search },
+            { title: 'Inbox', icon: Inbox, ownerOnly: true },
+        ],
+    },
+    {
+        label: 'System',
+        ownerOnly: true,
+        items: [
+            { title: 'Activity', icon: Activity, ownerOnly: true },
+            { title: 'Login history', icon: Mail, ownerOnly: true },
+            { title: 'Settings', href: '/control/system/settings', icon: Settings, ownerOnly: true },
+        ],
     },
 ];
 
+const visibleGroups = computed(() =>
+    navGroups
+        .filter((group) => !group.ownerOnly || isOwner.value)
+        .map((group) => ({
+            ...group,
+            items: group.items.filter((item) => !item.ownerOnly || isOwner.value),
+        }))
+        .filter((group) => group.items.length > 0),
+);
+
 const footerNavItems: NavItem[] = [
     {
-        title: 'Github Repo',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: Folder,
+        title: 'View public site',
+        href: '/',
+        icon: Globe,
     },
     {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits',
-        icon: BookOpen,
+        title: 'Security settings',
+        href: '/settings/security',
+        icon: ExternalLink,
     },
 ];
 </script>
@@ -45,7 +160,23 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <SidebarGroup v-for="group in visibleGroups" :key="group.label" class="px-2 py-1">
+                <SidebarGroupLabel>{{ group.label }}</SidebarGroupLabel>
+                <SidebarMenu>
+                    <SidebarMenuItem v-for="item in group.items" :key="item.title">
+                        <SidebarMenuButton v-if="item.href" as-child :is-active="page.url === item.href">
+                            <Link :href="item.href">
+                                <component :is="item.icon" />
+                                <span>{{ item.title }}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                        <SidebarMenuButton v-else disabled class="cursor-not-allowed opacity-55">
+                            <component :is="item.icon" />
+                            <span>{{ item.title }}</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarGroup>
         </SidebarContent>
 
         <SidebarFooter>

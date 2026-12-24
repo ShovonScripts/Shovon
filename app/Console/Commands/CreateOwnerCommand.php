@@ -2,11 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Role;
 
 class CreateOwnerCommand extends Command
 {
@@ -73,6 +75,9 @@ class CreateOwnerCommand extends Command
             'email_verified_at' => now(),
             'password' => Hash::make($password),
         ])->save();
+
+        Role::findOrCreate(RoleName::Owner->value, 'web');
+        $user->assignRole(RoleName::Owner->value);
 
         $this->info("Owner account created for {$user->email}.");
         $this->line('Sign in and enrol two-factor authentication or a passkey at /settings/security before accessing /control.');

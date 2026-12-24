@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\RoleName;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('manage-content', fn (User $user): bool => $user->hasAnyRole([
+            RoleName::Owner->value,
+            RoleName::Editor->value,
+        ]));
+
+        Gate::define('publish-content', fn (User $user): bool => $user->hasRole(RoleName::Owner->value));
+        Gate::define('delete-content', fn (User $user): bool => $user->hasRole(RoleName::Owner->value));
+        Gate::define('manage-resume-versions', fn (User $user): bool => $user->hasRole(RoleName::Owner->value));
+        Gate::define('manage-inbox', fn (User $user): bool => $user->hasRole(RoleName::Owner->value));
+        Gate::define('manage-system', fn (User $user): bool => $user->hasRole(RoleName::Owner->value));
     }
 }

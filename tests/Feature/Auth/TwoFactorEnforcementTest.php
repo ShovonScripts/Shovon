@@ -25,7 +25,7 @@ it('redirects users with unconfirmed two-factor secret from /control', function 
 });
 
 it('allows users with confirmed two-factor authentication to access /control', function () {
-    $user = User::factory()->withTwoFactor()->create();
+    $user = User::factory()->withTwoFactor()->owner()->create();
 
     $this->actingAs($user)
         ->get('/control')
@@ -33,7 +33,7 @@ it('allows users with confirmed two-factor authentication to access /control', f
 });
 
 it('allows users with a registered passkey to access /control', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->owner()->create();
     $user->passkeys()->create([
         'name' => 'Laptop Passkey',
         'credential_id' => 'sample-credential-id-1',

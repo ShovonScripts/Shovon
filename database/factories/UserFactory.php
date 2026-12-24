@@ -2,10 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 /**
  * @extends Factory<User>
@@ -53,5 +55,27 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1', 'recovery-code-2'])),
             'two_factor_confirmed_at' => now(),
         ]);
+    }
+
+    /**
+     * Assign the owner role after creating the user.
+     */
+    public function owner(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            Role::findOrCreate(RoleName::Owner->value, 'web');
+            $user->assignRole(RoleName::Owner->value);
+        });
+    }
+
+    /**
+     * Assign the editor role after creating the user.
+     */
+    public function editor(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            Role::findOrCreate(RoleName::Editor->value, 'web');
+            $user->assignRole(RoleName::Editor->value);
+        });
     }
 }
