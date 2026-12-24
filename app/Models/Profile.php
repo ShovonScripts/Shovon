@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ProfileFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
+class Profile extends Model implements HasMedia
+{
+    /** @use HasFactory<ProfileFactory> */
+    use HasFactory, InteractsWithMedia, LogsActivity;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'user_id',
+        'full_name',
+        'slug',
+        'headline',
+        'subheadline',
+        'short_bio',
+        'long_bio',
+        'city',
+        'country',
+        'public_email',
+        'phone',
+        'availability',
+    ];
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<SocialLink, $this>
+     */
+    public function socialLinks(): HasMany
+    {
+        return $this->hasMany(SocialLink::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('portrait')
+            ->useDisk('public')
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+
+        $this->addMediaCollection('library')
+            ->useDisk('local')
+            ->acceptsMimeTypes([
+                'image/jpeg',
+                'image/png',
+                'image/webp',
+                'image/avif',
+                'application/pdf',
+            ]);
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('profile')
+            ->logFillable()
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
+}

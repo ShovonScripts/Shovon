@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Enums\RoleName;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -40,6 +41,14 @@ class User extends Authenticatable implements PasskeyUser
         'two_factor_secret',
         'two_factor_recovery_codes',
     ];
+
+    /**
+     * @return HasOne<Profile, $this>
+     */
+    public function profile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
+    }
 
     /**
      * Determine if the user has confirmed TOTP 2FA or at least one passkey enrolled.

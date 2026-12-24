@@ -4,10 +4,13 @@ namespace App\Providers;
 
 use App\Enums\RoleName;
 use App\Listeners\RecordLoginEvent;
+use App\Models\Profile;
+use App\Models\SocialLink;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +30,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Relation::morphMap([
+            'user' => User::class,
+            'profile' => Profile::class,
+            'social_link' => SocialLink::class,
+        ]);
+
         Gate::define('manage-content', fn (User $user): bool => $user->hasAnyRole([
             RoleName::Owner->value,
             RoleName::Editor->value,
