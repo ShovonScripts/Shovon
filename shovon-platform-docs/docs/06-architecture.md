@@ -3,14 +3,15 @@
 ## Stack
 | Layer | Choice |
 |---|---|
-| Runtime | PHP 8.4, current Node LTS that satisfies Inertia 3 |
+| Runtime | PHP 8.4. Node only on the build machine |
 | Framework | Laravel 13 |
-| Starter | Official Laravel Vue starter kit (Inertia 3, Vue 3, TypeScript, Tailwind 4, shadcn-vue, Fortify, Wayfinder) |
-| Database | MySQL 8.4, `utf8mb4` |
+| Starter (auth and admin) | Official Laravel Vue starter kit (Inertia 3, Vue 3, TypeScript, Tailwind 4, shadcn-vue, Fortify, Wayfinder) |
+| Public frontend | Blade + Alpine.js + Tailwind 4 |
+| Database | MySQL 8.0+ (or the MariaDB the host provides), `utf8mb4` |
 | Permissions | spatie/laravel-permission |
 | Activity log | spatie/laravel-activitylog |
 | Media | spatie/laravel-medialibrary |
-| PDF | spatie/laravel-pdf (headless Chrome driver) |
+| PDF | mpdf/mpdf |
 | Backup | spatie/laravel-backup |
 | Testing | Pest 5 |
 | Style | Laravel Pint, ESLint, Prettier |
@@ -30,30 +31,33 @@ app/
   Http/Controllers/Public/
   Http/Controllers/Control/
   Http/Requests/
-  Http/Resources/         shape all Inertia props
+  Http/Resources/         shape all admin Inertia props
+  ViewModels/             explicit data for public Blade views
   Policies/
   Sections/               homepage section type classes
+resources/views/public/   public pages and Blade components
 resources/js/
-  pages/public/  pages/control/
-  layouts/  components/{public,control,ui}/
+  pages/control/  layouts/  components/{control,ui}/
+  public.js               Alpine only
 routes/ web.php  control.php  settings.php
 ```
 
 ## Conventions
 - Controllers stay thin: authorize, validate (Form Request), call an Action, respond.
 - Public queries always go through a `published()` scope that checks status, visibility, `published_at` and, for work, permission.
-- Props are built by Resources with an explicit field list. Never pass a whole model to a page.
+- Public views receive view models and admin pages receive Resources, both with explicit field lists. Never pass a whole model to a page.
+- Public and admin have separate Vite entry points.
 - Route model binding by slug on public routes, by id in admin.
 - Slug changes create a 301 redirect row.
 - Dates stored in UTC; displayed in `Asia/Dhaka`.
 
 ## Homepage sections
-Each type is a class implementing `key()`, `rules()` for its JSON config, and `data()`. A matching Vue component is registered by key. Types: `hero`, `overview`, `featured_projects`, `competencies`, `experience`, `achievements`, `insights`, `rich_text`, `contact`. New content needs no code; a new layout type does.
+Each type is a class implementing `key()`, `rules()` for its JSON config, and `data()`. A matching Blade partial is resolved by key. Types: `hero`, `overview`, `featured_projects`, `competencies`, `experience`, `achievements`, `insights`, `rich_text`, `contact`. New content needs no code; a new layout type does.
 
 ## Rendering, cache, jobs
-- Inertia SSR on public routes; `/control` is client-rendered.
+- Public routes render with Blade; `/control` is client-rendered.
 - Cache public query results with a version key bumped on any content save.
-- Queue: PDF generation, image conversions, mail. Driver `database`; Redis if available.
+- Queue: PDF generation, image conversions, mail. Driver `database`, processed by cron: `queue:work --stop-when-empty --max-time=50`.
 - Scheduler: backups, analytics roll-up, sitemap refresh.
 
 ## Environment

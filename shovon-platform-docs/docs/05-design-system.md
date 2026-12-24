@@ -32,6 +32,8 @@ Self-host fonts, `font-display: swap`, subset where possible. Body 17-18 px, lin
 - Section header: heavy top rule, small caps label, headline
 
 ## Components
+Public components are Blade components.
+
 Masthead navigation, section header, project card, evidence card, timeline entry, level indicator (word plus 4 segments, never a percentage), tag, button (primary, secondary, text), form field, pagination, empty state.
 
 ## Motion

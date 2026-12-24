@@ -45,4 +45,4 @@ Primary navigation: About, Expertise, Experience, Projects, Resume, Contact (the
 - Owner publishing a project: Control → Projects → New → save draft → preview → set permission → publish → attach as evidence
 
 ## States every list and detail page needs
-Loading (on client navigation), empty, 404 (also for drafts and private items), and server error.
+Loading (admin client navigation), empty, 404 (also for drafts and private items), and server error.

@@ -6,6 +6,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 - [ ] 0.1 Create the app from the Vue starter kit; commit; set up CI. *Done: CI green.*
 - [ ] 0.2 Add packages from `06`; verify compatibility. *Done: install and tests pass.*
 - [ ] 0.3 Design tokens, fonts, public and admin layouts. *Done: a sample page matches `05` at 360 and 1280 px.*
+- [ ] 0.4 Deploy the empty app to the cPanel account (staging subdomain) to prove the hosting works. *Done: page loads over HTTPS, database connects, cron runs.*
 
 ## Phase 1: Access and admin shell
 - [ ] 1.1 Remove registration, owner command, mandatory 2FA/passkey, rate limits
@@ -13,10 +14,10 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 - [ ] 1.3 Activity log and login events
 *Done: only the owner can get in; permission tests pass.*
 
-## Phase 2: Identity and career (needs Q1 answered)
+## Phase 2: Identity and career
 - [ ] 2.1 Profile, social links, media library
 - [ ] 2.2 Experience, education, certifications, achievements
-- [ ] 2.3 Publish scopes, preview, SSR setup
+- [ ] 2.3 Publish scopes, preview, public Blade layout
 - [ ] 2.4 Public Home (hero, experience), About, Experience
 *Done: leak test passes; pages render without JavaScript.*
 

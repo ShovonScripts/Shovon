@@ -65,5 +65,5 @@ Priority: **M** = required for first launch, **S** = after launch, **L** = later
 | NFR-1 | Public pages: LCP under 2.5 s, CLS under 0.1, INP under 200 ms on a mid-range phone |
 | NFR-2 | WCAG 2.2 AA |
 | NFR-3 | Works from 360 px width upwards |
-| NFR-4 | Public content pages are readable with JavaScript disabled (SSR) |
-| NFR-5 | No private or draft data in any public response, including Inertia props |
+| NFR-4 | Public content pages are readable with JavaScript disabled (server-rendered Blade) |
+| NFR-5 | No private or draft data in any public response |
