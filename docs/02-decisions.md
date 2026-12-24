@@ -18,7 +18,7 @@ Single primary identity with supporting competencies; evidence attached to skill
 | D6 | Admin first, public site at stage 6 of 10 | **Vertical slices**: each phase ships admin plus public page | A live site exists early and the data model gets tested by real pages. |
 | D7 | "Multi-user-ready" | Only `profile_id` / `user_id` ownership columns. No tenancy code. | Cheap now; tenancy later is a separate project. |
 | D8 | Full visitor analytics | **Small first-party, cookieless daily counts** | Enough for one person, less personal data. |
-| D9 | Separate evidence concept per type | **One polymorphic `skill_evidences` table** | A skill can point to a project, work, article, certificate or experience. |
+| D9 | Separate evidence concept per type | **One polymorphic `skill_evidences` table** | A skill can point to a project, work, article, certificate, achievement or experience. |
 | D10 | Resume "versions" described | **Immutable JSON snapshot plus PDF per version** | Old CVs stay exactly as sent. |
 | D11 | 10 numbered resume/design features all early | Creative gallery, Insights, Now page come **after first launch** | Profile, skills, projects and resume carry the value. |
 | D12 | Not covered | **Publishing permission flag** on projects and creative works | Employer and client work may be confidential. |

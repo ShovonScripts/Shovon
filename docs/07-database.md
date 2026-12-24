@@ -57,6 +57,7 @@ Galleries use medialibrary collections; no gallery tables.
 | revisions | revisionable_type, revisionable_id, user_id, data (json) |
 | contact_messages | name, email, company, subject, message, status (new\|read\|archived\|spam), ip_hash |
 | page_view_dailies | date, path, views, unique_estimate. Unique (date, path) |
+| referrer_dailies | date, referrer_domain, views. Unique (date, referrer_domain); domain only, never full URL |
 | download_dailies | date, resume_version_id, count |
 | login_events | user_id (nullable), email, succeeded, ip, user_agent |
 

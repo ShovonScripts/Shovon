@@ -27,7 +27,7 @@ Search, status and visibility filters, server pagination, drag to reorder where 
 - Slug auto-generated, editable, warns when changing a published slug
 
 ## Special screens
-- **Skill editor:** evidence picker searching projects, works, articles, certifications and experiences; shows which are not public.
+- **Skill editor:** evidence picker searching projects, works, articles, certifications, achievements and experiences; shows which are not public.
 - **Project editor:** permission status sits beside Publish; publishing is blocked with a reason while pending or denied.
 - **Homepage sections:** drag order, toggle, configure; preview button.
 - **Media:** upload, alt text, search, "used in" list; block delete while used.

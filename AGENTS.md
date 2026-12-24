@@ -14,7 +14,9 @@ You are building a single-owner professional website with a custom admin and a r
 02-decisions > 03-requirements > 07-database > the feature doc > 14-build-plan. Report the conflict and fix the lower document in the same change.
 
 ## Stack (summary)
-PHP 8.4, Laravel 13, Inertia 3, Vue 3 + TypeScript, Tailwind CSS 4, MySQL 8.4, Pest 5. Details in `docs/06-architecture.md`.
+Laravel 13 on PHP 8.4, MySQL, Tailwind CSS 4, Pest 5. Public site in Blade + Alpine.js; admin in Inertia 3 + Vue 3 + TypeScript. Details in `docs/06-architecture.md`.
+
+**Hosting is cPanel shared hosting.** Production has no Node process, no Supervisor, no Redis and no headless Chrome. Do not add anything that needs them.
 
 ## Working rules
 - Work one task at a time from `docs/14-build-plan.md`, in order. Tick it only when its acceptance criteria pass.
@@ -33,7 +35,7 @@ PHP 8.4, Laravel 13, Inertia 3, Vue 3 + TypeScript, Tailwind CSS 4, MySQL 8.4, P
 - Deploying to production, running a destructive migration, or deleting data or media
 - Buying or signing up for any paid service
 - Changing a decision in `docs/02-decisions.md`
-- Starting public frontend work while Q1 (hosting) is unanswered
+- Adding a dependency that needs a long-running process or a system binary on the server
 
 ## Definition of done
 Acceptance criteria met; tests pass; authorization covered; works at 360 px, 768 px and 1280 px; keyboard usable; empty and error states exist; docs updated if behavior changed.
