@@ -82,9 +82,9 @@ const navGroups: ControlNavGroup[] = [
     {
         label: 'Capabilities',
         items: [
-            { title: 'Categories', icon: Layers },
-            { title: 'Skills', icon: ShieldCheck },
-            { title: 'Tools', icon: Wrench },
+            { title: 'Categories', href: '/control/capabilities/categories', icon: Layers },
+            { title: 'Skills', href: '/control/capabilities/skills', icon: ShieldCheck },
+            { title: 'Tools', href: '/control/capabilities/tools', icon: Wrench },
         ],
     },
     {

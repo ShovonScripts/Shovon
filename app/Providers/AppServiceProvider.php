@@ -9,7 +9,10 @@ use App\Models\Certification;
 use App\Models\Education;
 use App\Models\Experience;
 use App\Models\Profile;
+use App\Models\Skill;
+use App\Models\SkillCategory;
 use App\Models\SocialLink;
+use App\Models\Tool;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -45,6 +48,9 @@ class AppServiceProvider extends ServiceProvider
             'education' => Education::class,
             'certification' => Certification::class,
             'achievement' => Achievement::class,
+            'skill_category' => SkillCategory::class,
+            'skill' => Skill::class,
+            'tool' => Tool::class,
         ]);
 
         Gate::define('manage-content', fn (User $user): bool => $user->hasAnyRole([

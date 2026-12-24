@@ -22,7 +22,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 *Done: leak test passes; pages render without JavaScript.*
 
 ## Phase 3: Skills and projects
-- [ ] 3.1 Categories, skills, tools, draft taxonomy seed
+- [x] 3.1 Categories, skills, tools, draft taxonomy seed
 - [ ] 3.2 Projects with permission gate and gallery
 - [ ] 3.3 Evidence linking
 - [ ] 3.4 Public Expertise, Skill, Projects, Case study

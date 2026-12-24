@@ -10,7 +10,10 @@ use App\Http\Controllers\Control\LoginHistoryController;
 use App\Http\Controllers\Control\MediaController;
 use App\Http\Controllers\Control\PreviewController;
 use App\Http\Controllers\Control\ProfileController;
+use App\Http\Controllers\Control\SkillCategoryController;
+use App\Http\Controllers\Control\SkillController;
 use App\Http\Controllers\Control\SocialLinkController;
+use App\Http\Controllers\Control\ToolController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -59,6 +62,28 @@ Route::prefix('control')
         Route::delete('/career/achievements/{achievement}', [AchievementController::class, 'destroy'])
             ->middleware('can:delete-content')
             ->name('achievements.destroy');
+
+        // Capabilities
+        Route::get('/capabilities/categories', [SkillCategoryController::class, 'index'])->name('skill-categories.index');
+        Route::post('/capabilities/categories', [SkillCategoryController::class, 'store'])->name('skill-categories.store');
+        Route::put('/capabilities/categories/{skillCategory}', [SkillCategoryController::class, 'update'])->name('skill-categories.update');
+        Route::delete('/capabilities/categories/{skillCategory}', [SkillCategoryController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('skill-categories.destroy');
+
+        Route::get('/capabilities/skills', [SkillController::class, 'index'])->name('skills.index');
+        Route::post('/capabilities/skills', [SkillController::class, 'store'])->name('skills.store');
+        Route::put('/capabilities/skills/{skill}', [SkillController::class, 'update'])->name('skills.update');
+        Route::delete('/capabilities/skills/{skill}', [SkillController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('skills.destroy');
+
+        Route::get('/capabilities/tools', [ToolController::class, 'index'])->name('tools.index');
+        Route::post('/capabilities/tools', [ToolController::class, 'store'])->name('tools.store');
+        Route::put('/capabilities/tools/{tool}', [ToolController::class, 'update'])->name('tools.update');
+        Route::delete('/capabilities/tools/{tool}', [ToolController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('tools.destroy');
 
         // Preview unpublished content (signed-in owner/editor only)
         Route::get('/preview/{type}/{id}', PreviewController::class)
