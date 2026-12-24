@@ -13,9 +13,12 @@ Route::get('/_styleguide', function () {
     return view('public.styleguide');
 })->name('styleguide');
 
-Route::get('dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth', 'verified', 'mfa.enrolled'])->group(function () {
+    Route::get('control', function () {
+        return Inertia::render('Dashboard');
+    })->name('control.dashboard');
+
+    Route::redirect('dashboard', '/control')->name('dashboard');
+});
 
 require __DIR__.'/settings.php';
-require __DIR__.'/auth.php';

@@ -1,54 +1,69 @@
 <?php
 
-namespace Tests\Feature\Auth;
-
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class AuthenticationTest extends TestCase
-{
-    use RefreshDatabase;
+uses(RefreshDatabase::class);
 
-    public function test_login_screen_can_be_rendered()
-    {
-        $response = $this->get('/login');
+it('renders the login screen', function () {
+    $this->get('/login')->assertOk();
+});
 
-        $response->assertStatus(200);
-    }
+it('authenticates users and redirects to /control', function () {
+    $user = User::factory()->withTwoFactor()->create();
 
-    public function test_users_can_authenticate_using_the_login_screen()
-    {
-        $user = User::factory()->create();
+    $response = $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
 
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
+    // Confirmed 2FA redirects to the two-factor challenge before granting full session.
+    $response->assertRedirect(route('two-factor.login', absolute: false));
+    $this->assertGuest();
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
-    }
+    // A user without 2FA logs in and is redirected to /control (which redirects to security settings).
+    $plainUser = User::factory()->create();
+    $loginResponse = $this->post('/login', [
+        'email' => $plainUser->email,
+        'password' => 'password',
+    ]);
 
-    public function test_users_can_not_authenticate_with_invalid_password()
-    {
-        $user = User::factory()->create();
+    $this->assertAuthenticatedAs($plainUser);
+    $loginResponse->assertRedirect(route('control.dashboard', absolute: false));
+});
 
+it('does not authenticate users with an invalid password', function () {
+    $user = User::factory()->create();
+
+    $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ]);
+
+    $this->assertGuest();
+});
+
+it('rate limits login attempts after five failures', function () {
+    $user = User::factory()->create();
+
+    for ($i = 0; $i < 5; $i++) {
         $this->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
-
-        $this->assertGuest();
     }
 
-    public function test_users_can_logout()
-    {
-        $user = User::factory()->create();
+    $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ])->assertStatus(429);
+});
 
-        $response = $this->actingAs($user)->post('/logout');
+it('allows users to logout', function () {
+    $user = User::factory()->create();
 
-        $this->assertGuest();
-        $response->assertRedirect('/');
-    }
-}
+    $response = $this->actingAs($user)->post('/logout');
+
+    $this->assertGuest();
+    $response->assertRedirect('/');
+});

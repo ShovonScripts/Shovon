@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -13,7 +14,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('password.edit');
-    Route::put('settings/password', [PasswordController::class, 'update'])->name('password.update');
+    Route::put('settings/password', [PasswordController::class, 'update'])->name('settings.password.update');
+
+    Route::get('settings/security', [SecurityController::class, 'edit'])->name('security.edit');
+    Route::delete('settings/security/sessions', [SecurityController::class, 'destroyOtherSessions'])->name('security.sessions.destroy');
 
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/Appearance');

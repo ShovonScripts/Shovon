@@ -1,27 +1,26 @@
 <?php
 
-namespace Tests\Feature;
-
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class DashboardTest extends TestCase
-{
-    use RefreshDatabase;
+uses(RefreshDatabase::class);
 
-    public function test_guests_are_redirected_to_the_login_page()
-    {
-        $response = $this->get('/dashboard');
-        $response->assertRedirect('/login');
-    }
+it('redirects guests from /control to the login page', function () {
+    $this->get('/control')->assertRedirect('/login');
+});
 
-    public function test_authenticated_users_can_visit_the_dashboard()
-    {
-        $user = User::factory()->create();
-        $this->actingAs($user);
+it('redirects authenticated users without MFA from /control to security settings', function () {
+    $user = User::factory()->create();
 
-        $response = $this->get('/dashboard');
-        $response->assertStatus(200);
-    }
-}
+    $this->actingAs($user)
+        ->get('/control')
+        ->assertRedirect(route('security.edit'));
+});
+
+it('allows authenticated users with confirmed 2FA to visit /control', function () {
+    $user = User::factory()->withTwoFactor()->create();
+
+    $this->actingAs($user)
+        ->get('/control')
+        ->assertOk();
+});
