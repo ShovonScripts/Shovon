@@ -1,8 +1,14 @@
 @props([
     'title' => config('app.name', 'SHOVON'),
     'description' => 'Johirul Islam Shovon — Full-Stack Digital Professional in Dhaka, Bangladesh.',
-    'navItems' => [],
+    'navItems' => null,
+    'noindex' => false,
+    'previewBanner' => null,
 ])
+
+@php
+    $resolvedNav = $navItems ?? \App\ViewModels\PublicNavigation::items();
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -10,6 +16,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{{ $title }}</title>
         <meta name="description" content="{{ $description }}" />
+        @if ($noindex)
+            <meta name="robots" content="noindex, nofollow" />
+        @endif
 
         @vite(['resources/css/public.css', 'resources/js/public.js'])
         @stack('head')
@@ -22,8 +31,14 @@
             Skip to main content
         </a>
 
+        @if ($previewBanner)
+            <div class="border-b border-accent bg-paper-muted px-4 py-2 text-center font-sans text-xs font-semibold tracking-wider text-accent uppercase" role="status">
+                {{ $previewBanner }}
+            </div>
+        @endif
+
         <div class="flex min-h-screen flex-col">
-            <x-public.masthead :items="$navItems" />
+            <x-public.masthead :items="$resolvedNav" />
 
             <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
                 {{ $slot }}
@@ -40,9 +55,9 @@
                         </div>
 
                         <div class="flex flex-col gap-3 md:col-span-5 md:items-end">
-                            <div class="flex flex-wrap gap-x-6 gap-y-2 font-sans text-xs font-medium tracking-wide text-ink-muted uppercase">
-                                @if (! empty($navItems))
-                                    @foreach ($navItems as $item)
+                            @if (! empty($resolvedNav))
+                                <div class="flex flex-wrap gap-x-6 gap-y-2 font-sans text-xs font-medium tracking-wide text-ink-muted uppercase">
+                                    @foreach ($resolvedNav as $item)
                                         <a
                                             href="{{ $item['href'] }}"
                                             class="inline-flex min-h-[44px] items-center transition-colors duration-150 hover:text-accent"
@@ -50,8 +65,8 @@
                                             {{ $item['label'] }}
                                         </a>
                                     @endforeach
-                                @endif
-                            </div>
+                                </div>
+                            @endif
                             <p class="border-t border-rule pt-3 font-mono text-xs text-ink-muted md:border-t-0 md:pt-0">
                                 &copy; {{ date('Y') }} Johirul Islam Shovon
                             </p>

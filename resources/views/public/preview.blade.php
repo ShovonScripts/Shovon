@@ -1,0 +1,28 @@
+<x-public.layouts.app
+    :title="'Preview: '.$title.' — SHOVON'"
+    :noindex="true"
+    :preview-banner="$isPublic ? 'Preview mode — currently publicly visible ('.$statusLabel.')' : 'Preview mode — not publicly visible ('.$statusLabel.')'"
+>
+    <section class="bg-paper py-12 md:py-16">
+        <div class="editorial-container">
+            <x-public.section-header :eyebrow="$eyebrow" :title="$title" :subtitle="$subtitle" as="h1" />
+
+            <div class="mt-8">
+                <x-public.timeline-entry
+                    :period="$meta ?: '—'"
+                    :location="$location"
+                    :title="$title"
+                    :organization="$subtitle ?: '—'"
+                    :summary="$body"
+                    :items="$bullets"
+                />
+            </div>
+
+            <div class="mt-8 border-t border-rule pt-6">
+                <x-public.button variant="secondary" href="{{ route('control.dashboard') }}">
+                    &larr; Back to Control Center
+                </x-public.button>
+            </div>
+        </div>
+    </section>
+</x-public.layouts.app>

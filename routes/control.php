@@ -8,6 +8,7 @@ use App\Http\Controllers\Control\EducationController;
 use App\Http\Controllers\Control\ExperienceController;
 use App\Http\Controllers\Control\LoginHistoryController;
 use App\Http\Controllers\Control\MediaController;
+use App\Http\Controllers\Control\PreviewController;
 use App\Http\Controllers\Control\ProfileController;
 use App\Http\Controllers\Control\SocialLinkController;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +59,11 @@ Route::prefix('control')
         Route::delete('/career/achievements/{achievement}', [AchievementController::class, 'destroy'])
             ->middleware('can:delete-content')
             ->name('achievements.destroy');
+
+        // Preview unpublished content (signed-in owner/editor only)
+        Route::get('/preview/{type}/{id}', PreviewController::class)
+            ->whereNumber('id')
+            ->name('preview');
 
         // Site — Media library
         Route::get('/site/media', [MediaController::class, 'index'])->name('media.index');
