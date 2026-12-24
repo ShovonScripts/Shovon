@@ -5,7 +5,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 ## Phase 0: Foundation
 - [x] 0.1 Create the app from the Vue starter kit; commit; set up CI. *Done: CI green.*
 - [x] 0.2 Add packages from `06`; verify compatibility. *Done: install and tests pass.*
-- [ ] 0.3 Design tokens, fonts, public and admin layouts. *Done: a sample page matches `05` at 360 and 1280 px.*
+- [x] 0.3 Design tokens, fonts, public and admin layouts. *Done: a sample page matches `05` at 360 and 1280 px.*
 - [ ] 0.4 Deploy the empty app to the cPanel account (staging subdomain) to prove the hosting works. *Done: page loads over HTTPS, database connects, cron runs.*
 
 ## Phase 1: Access and admin shell
