@@ -61,6 +61,14 @@ class Experience extends Model
         return $this->hasMany(ExperienceResponsibility::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    /**
+     * @return HasMany<Project, $this>
+     */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

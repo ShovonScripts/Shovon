@@ -7,6 +7,7 @@ use App\Models\Achievement;
 use App\Models\Certification;
 use App\Models\Education;
 use App\Models\Experience;
+use App\Models\Project;
 use Illuminate\Contracts\View\View;
 
 class PreviewController extends Controller
@@ -18,6 +19,7 @@ class PreviewController extends Controller
             'education' => $this->education($id),
             'certification' => $this->certification($id),
             'achievement' => $this->achievement($id),
+            'project' => $this->project($id),
             default => abort(404),
         };
 
@@ -100,6 +102,30 @@ class PreviewController extends Controller
             'location' => null,
             'body' => $item->description,
             'bullets' => [],
+            'isPublic' => $item->isPubliclyVisible(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function project(int $id): array
+    {
+        $item = Project::query()->with('category:id,name')->findOrFail($id);
+
+        return [
+            'eyebrow' => 'Project Preview',
+            'title' => $item->title,
+            'subtitle' => $item->category?->name,
+            'statusLabel' => "{$item->status->value} / {$item->visibility->value} / permission: {$item->permission_status->value}",
+            'meta' => trim(($item->started_on?->format('M Y') ?? '').' — '.($item->ended_on?->format('M Y') ?? $item->state)),
+            'location' => $item->role,
+            'body' => $item->outcome_line ?: $item->problem,
+            'bullets' => array_values(array_filter([
+                $item->problem ? "Problem: {$item->problem}" : null,
+                $item->approach ? "Approach: {$item->approach}" : null,
+                $item->result ? "Result: {$item->result}" : null,
+            ])),
             'isPublic' => $item->isPubliclyVisible(),
         ];
     }

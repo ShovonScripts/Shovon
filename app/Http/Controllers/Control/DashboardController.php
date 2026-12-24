@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Control;
 
+use App\Enums\PermissionStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Project;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,7 +21,7 @@ class DashboardController extends Controller
                 'drafts' => 0,
                 'unread_messages' => 0,
                 'featured_skills_without_evidence' => 0,
-                'projects_awaiting_permission' => 0,
+                'projects_awaiting_permission' => Project::query()->where('permission_status', PermissionStatus::Pending->value)->count(),
                 'last_backup_status' => null,
             ],
             'checklist' => [

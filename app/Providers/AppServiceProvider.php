@@ -9,6 +9,8 @@ use App\Models\Certification;
 use App\Models\Education;
 use App\Models\Experience;
 use App\Models\Profile;
+use App\Models\Project;
+use App\Models\ProjectCategory;
 use App\Models\Skill;
 use App\Models\SkillCategory;
 use App\Models\SocialLink;
@@ -51,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
             'skill_category' => SkillCategory::class,
             'skill' => Skill::class,
             'tool' => Tool::class,
+            'project_category' => ProjectCategory::class,
+            'project' => Project::class,
         ]);
 
         Gate::define('manage-content', fn (User $user): bool => $user->hasAnyRole([

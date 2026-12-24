@@ -90,8 +90,8 @@ const navGroups: ControlNavGroup[] = [
     {
         label: 'Work',
         items: [
-            { title: 'Projects', icon: FolderKanban },
-            { title: 'Project categories', icon: Tag },
+            { title: 'Projects', href: '/control/work/projects', icon: FolderKanban },
+            { title: 'Project categories', href: '/control/work/project-categories', icon: Tag },
         ],
     },
     {

@@ -10,6 +10,8 @@ use App\Http\Controllers\Control\LoginHistoryController;
 use App\Http\Controllers\Control\MediaController;
 use App\Http\Controllers\Control\PreviewController;
 use App\Http\Controllers\Control\ProfileController;
+use App\Http\Controllers\Control\ProjectCategoryController;
+use App\Http\Controllers\Control\ProjectController;
 use App\Http\Controllers\Control\SkillCategoryController;
 use App\Http\Controllers\Control\SkillController;
 use App\Http\Controllers\Control\SocialLinkController;
@@ -84,6 +86,25 @@ Route::prefix('control')
         Route::delete('/capabilities/tools/{tool}', [ToolController::class, 'destroy'])
             ->middleware('can:delete-content')
             ->name('tools.destroy');
+
+        // Work
+        Route::get('/work/project-categories', [ProjectCategoryController::class, 'index'])->name('project-categories.index');
+        Route::post('/work/project-categories', [ProjectCategoryController::class, 'store'])->name('project-categories.store');
+        Route::put('/work/project-categories/{projectCategory}', [ProjectCategoryController::class, 'update'])->name('project-categories.update');
+        Route::delete('/work/project-categories/{projectCategory}', [ProjectCategoryController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('project-categories.destroy');
+
+        Route::get('/work/projects', [ProjectController::class, 'index'])->name('projects.index');
+        Route::post('/work/projects', [ProjectController::class, 'store'])->name('projects.store');
+        Route::put('/work/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+        Route::delete('/work/projects/{project}', [ProjectController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('projects.destroy');
+        Route::post('/work/projects/{project}/gallery', [ProjectController::class, 'storeGallery'])->name('projects.gallery.store');
+        Route::delete('/work/projects/{project}/gallery/{media}', [ProjectController::class, 'destroyGallery'])
+            ->middleware('can:delete-content')
+            ->name('projects.gallery.destroy');
 
         // Preview unpublished content (signed-in owner/editor only)
         Route::get('/preview/{type}/{id}', PreviewController::class)

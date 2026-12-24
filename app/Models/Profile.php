@@ -91,6 +91,14 @@ class Profile extends Model implements HasMedia
         return $this->hasMany(SkillCategory::class)->orderByDesc('is_lead')->orderBy('sort_order')->orderBy('name');
     }
 
+    /**
+     * @return HasMany<Project, $this>
+     */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class)->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('started_on');
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('portrait')

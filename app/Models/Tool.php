@@ -26,6 +26,14 @@ class Tool extends Model
         return $this->belongsToMany(Skill::class, 'skill_tool');
     }
 
+    /**
+     * @return BelongsToMany<Project, $this>
+     */
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'project_tool');
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
