@@ -51,6 +51,38 @@ class Profile extends Model implements HasMedia
         return $this->hasMany(SocialLink::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    /**
+     * @return HasMany<Experience, $this>
+     */
+    public function experiences(): HasMany
+    {
+        return $this->hasMany(Experience::class)->orderBy('sort_order')->orderByDesc('started_on');
+    }
+
+    /**
+     * @return HasMany<Education, $this>
+     */
+    public function educations(): HasMany
+    {
+        return $this->hasMany(Education::class)->orderBy('sort_order')->orderByDesc('started_on');
+    }
+
+    /**
+     * @return HasMany<Certification, $this>
+     */
+    public function certifications(): HasMany
+    {
+        return $this->hasMany(Certification::class)->orderBy('sort_order')->orderByDesc('issued_on');
+    }
+
+    /**
+     * @return HasMany<Achievement, $this>
+     */
+    public function achievements(): HasMany
+    {
+        return $this->hasMany(Achievement::class)->orderBy('sort_order')->orderByDesc('achieved_on');
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('portrait')

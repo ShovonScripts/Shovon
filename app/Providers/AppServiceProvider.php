@@ -4,6 +4,10 @@ namespace App\Providers;
 
 use App\Enums\RoleName;
 use App\Listeners\RecordLoginEvent;
+use App\Models\Achievement;
+use App\Models\Certification;
+use App\Models\Education;
+use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\SocialLink;
 use App\Models\User;
@@ -34,6 +38,10 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'profile' => Profile::class,
             'social_link' => SocialLink::class,
+            'experience' => Experience::class,
+            'education' => Education::class,
+            'certification' => Certification::class,
+            'achievement' => Achievement::class,
         ]);
 
         Gate::define('manage-content', fn (User $user): bool => $user->hasAnyRole([
