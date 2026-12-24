@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\Control\AchievementController;
 use App\Http\Controllers\Control\ActivityLogController;
+use App\Http\Controllers\Control\CertificationController;
 use App\Http\Controllers\Control\DashboardController;
+use App\Http\Controllers\Control\EducationController;
+use App\Http\Controllers\Control\ExperienceController;
 use App\Http\Controllers\Control\LoginHistoryController;
 use App\Http\Controllers\Control\MediaController;
 use App\Http\Controllers\Control\ProfileController;
@@ -25,6 +29,35 @@ Route::prefix('control')
         Route::delete('/identity/social-links/{socialLink}', [SocialLinkController::class, 'destroy'])
             ->middleware('can:delete-content')
             ->name('social-links.destroy');
+
+        // Career
+        Route::get('/career/experience', [ExperienceController::class, 'index'])->name('experience.index');
+        Route::post('/career/experience', [ExperienceController::class, 'store'])->name('experience.store');
+        Route::put('/career/experience/{experience}', [ExperienceController::class, 'update'])->name('experience.update');
+        Route::delete('/career/experience/{experience}', [ExperienceController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('experience.destroy');
+
+        Route::get('/career/education', [EducationController::class, 'index'])->name('education.index');
+        Route::post('/career/education', [EducationController::class, 'store'])->name('education.store');
+        Route::put('/career/education/{education}', [EducationController::class, 'update'])->name('education.update');
+        Route::delete('/career/education/{education}', [EducationController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('education.destroy');
+
+        Route::get('/career/certifications', [CertificationController::class, 'index'])->name('certifications.index');
+        Route::post('/career/certifications', [CertificationController::class, 'store'])->name('certifications.store');
+        Route::put('/career/certifications/{certification}', [CertificationController::class, 'update'])->name('certifications.update');
+        Route::delete('/career/certifications/{certification}', [CertificationController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('certifications.destroy');
+
+        Route::get('/career/achievements', [AchievementController::class, 'index'])->name('achievements.index');
+        Route::post('/career/achievements', [AchievementController::class, 'store'])->name('achievements.store');
+        Route::put('/career/achievements/{achievement}', [AchievementController::class, 'update'])->name('achievements.update');
+        Route::delete('/career/achievements/{achievement}', [AchievementController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('achievements.destroy');
 
         // Site — Media library
         Route::get('/site/media', [MediaController::class, 'index'])->name('media.index');

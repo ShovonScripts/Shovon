@@ -73,10 +73,10 @@ const navGroups: ControlNavGroup[] = [
     {
         label: 'Career',
         items: [
-            { title: 'Experience', icon: Briefcase },
-            { title: 'Education', icon: GraduationCap },
-            { title: 'Certifications', icon: Award },
-            { title: 'Achievements', icon: Sparkles },
+            { title: 'Experience', href: '/control/career/experience', icon: Briefcase },
+            { title: 'Education', href: '/control/career/education', icon: GraduationCap },
+            { title: 'Certifications', href: '/control/career/certifications', icon: Award },
+            { title: 'Achievements', href: '/control/career/achievements', icon: Sparkles },
         ],
     },
     {
