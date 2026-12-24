@@ -18,7 +18,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 - [x] 2.1 Profile, social links, media library
 - [x] 2.2 Experience, education, certifications, achievements
 - [x] 2.3 Publish scopes, preview, public Blade layout
-- [ ] 2.4 Public Home (hero, experience), About, Experience
+- [x] 2.4 Public Home (hero, experience), About, Experience
 *Done: leak test passes; pages render without JavaScript.*
 
 ## Phase 3: Skills and projects

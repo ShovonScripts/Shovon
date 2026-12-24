@@ -16,6 +16,7 @@ class ProfileController extends Controller
     public function edit(Request $request): Response
     {
         $profile = Profile::query()
+            ->with('media')
             ->where('user_id', $request->user()->id)
             ->first();
 

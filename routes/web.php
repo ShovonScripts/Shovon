@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\ExperienceController;
+use App\Http\Controllers\Public\HomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('public.home');
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
+Route::get('/about', AboutController::class)->name('about');
+Route::get('/experience', ExperienceController::class)->name('experience');
 
 Route::get('/_styleguide', function () {
     abort_unless(app()->environment(['local', 'testing']), 404);
