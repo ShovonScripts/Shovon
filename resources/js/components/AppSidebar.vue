@@ -66,8 +66,8 @@ const navGroups: ControlNavGroup[] = [
     {
         label: 'Identity',
         items: [
-            { title: 'Profile', icon: User },
-            { title: 'Social links', icon: Link2 },
+            { title: 'Profile', href: '/control/identity/profile', icon: User },
+            { title: 'Social links', href: '/control/identity/social-links', icon: Link2 },
         ],
     },
     {
@@ -105,7 +105,7 @@ const navGroups: ControlNavGroup[] = [
         label: 'Site',
         items: [
             { title: 'Homepage sections', icon: Layers },
-            { title: 'Media', icon: Image },
+            { title: 'Media', href: '/control/site/media', icon: Image },
             { title: 'SEO', icon: Search },
             { title: 'Inbox', icon: Inbox, ownerOnly: true },
         ],
