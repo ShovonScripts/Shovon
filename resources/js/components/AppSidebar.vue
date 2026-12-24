@@ -114,8 +114,8 @@ const navGroups: ControlNavGroup[] = [
         label: 'System',
         ownerOnly: true,
         items: [
-            { title: 'Activity', icon: Activity, ownerOnly: true },
-            { title: 'Login history', icon: Mail, ownerOnly: true },
+            { title: 'Activity', href: '/control/system/activity', icon: Activity, ownerOnly: true },
+            { title: 'Login history', href: '/control/system/login-history', icon: Mail, ownerOnly: true },
             { title: 'Settings', href: '/control/system/settings', icon: Settings, ownerOnly: true },
         ],
     },

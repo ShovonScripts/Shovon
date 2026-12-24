@@ -3,7 +3,12 @@
 namespace App\Providers;
 
 use App\Enums\RoleName;
+use App\Listeners\RecordLoginEvent;
 use App\Models\User;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -32,5 +37,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-resume-versions', fn (User $user): bool => $user->hasRole(RoleName::Owner->value));
         Gate::define('manage-inbox', fn (User $user): bool => $user->hasRole(RoleName::Owner->value));
         Gate::define('manage-system', fn (User $user): bool => $user->hasRole(RoleName::Owner->value));
+
+        Event::listen(Login::class, [RecordLoginEvent::class, 'handleLogin']);
+        Event::listen(Failed::class, [RecordLoginEvent::class, 'handleFailed']);
+        Event::listen(Logout::class, [RecordLoginEvent::class, 'handleLogout']);
     }
 }
