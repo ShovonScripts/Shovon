@@ -14,6 +14,7 @@ use App\Http\Controllers\Control\ProjectCategoryController;
 use App\Http\Controllers\Control\ProjectController;
 use App\Http\Controllers\Control\SkillCategoryController;
 use App\Http\Controllers\Control\SkillController;
+use App\Http\Controllers\Control\SkillEvidenceController;
 use App\Http\Controllers\Control\SocialLinkController;
 use App\Http\Controllers\Control\ToolController;
 use Illuminate\Support\Facades\Route;
@@ -79,6 +80,11 @@ Route::prefix('control')
         Route::delete('/capabilities/skills/{skill}', [SkillController::class, 'destroy'])
             ->middleware('can:delete-content')
             ->name('skills.destroy');
+        Route::post('/capabilities/skills/{skill}/evidences', [SkillEvidenceController::class, 'store'])
+            ->name('skills.evidences.store');
+        Route::delete('/capabilities/skills/{skill}/evidences/{evidence}', [SkillEvidenceController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('skills.evidences.destroy');
 
         Route::get('/capabilities/tools', [ToolController::class, 'index'])->name('tools.index');
         Route::post('/capabilities/tools', [ToolController::class, 'store'])->name('tools.store');

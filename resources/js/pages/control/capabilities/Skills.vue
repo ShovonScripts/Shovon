@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 interface CategoryOption {
     id: number;
@@ -24,6 +24,23 @@ interface LevelOption {
     value: number;
     label: string;
     definition: string;
+}
+
+interface EvidenceRow {
+    id: number;
+    type: string;
+    type_label: string;
+    title: string;
+    note: string | null;
+    is_public: boolean;
+}
+
+interface EvidenceTarget {
+    type: string;
+    type_label: string;
+    id: number;
+    title: string;
+    is_public: boolean;
 }
 
 interface SkillRow {
@@ -44,12 +61,16 @@ interface SkillRow {
     sort_order: number;
     tool_ids: number[];
     tool_names: string[];
+    evidences: EvidenceRow[];
+    has_public_evidence: boolean;
+    missing_evidence_warning: boolean;
 }
 
 const props = defineProps<{
     categories: CategoryOption[];
     tools: ToolOption[];
     skills: SkillRow[];
+    evidenceTargets: EvidenceTarget[];
     levelOptions: LevelOption[];
     canPublish: boolean;
     canDelete: boolean;
@@ -62,9 +83,13 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const editingId = ref<number | null>(null);
+const linkingSkillId = ref<number | null>(null);
+const evidenceFilterType = ref<string>('');
+const evidenceSearch = ref<string>('');
+const selectedTargetKey = ref<string>('');
 
 const form = useForm({
-    skill_category_id: props.categories[0]?.id ?? '',
+    skill_category_id: props.categories[0]?.id ?? ('' as string | number),
     name: '',
     slug: '',
     level: '' as string | number,
@@ -76,6 +101,28 @@ const form = useForm({
     published_at: '',
     sort_order: 0,
     tool_ids: [] as number[],
+});
+
+const evidenceForm = useForm({
+    evidenceable_type: '',
+    evidenceable_id: 0,
+    note: '',
+});
+
+const filteredTargets = computed(() => {
+    const query = evidenceSearch.value.trim().toLowerCase();
+
+    return props.evidenceTargets.filter((target) => {
+        if (evidenceFilterType.value && target.type !== evidenceFilterType.value) {
+            return false;
+        }
+
+        if (query && !target.title.toLowerCase().includes(query)) {
+            return false;
+        }
+
+        return true;
+    });
 });
 
 const resetForm = () => {
@@ -137,6 +184,34 @@ const submit = () => {
 const deleteSkill = (id: number) => {
     router.delete(route('control.skills.destroy', { skill: id }), { preserveScroll: true });
 };
+
+const openEvidencePicker = (skillId: number) => {
+    linkingSkillId.value = linkingSkillId.value === skillId ? null : skillId;
+    evidenceFilterType.value = '';
+    evidenceSearch.value = '';
+    selectedTargetKey.value = '';
+    evidenceForm.reset();
+    evidenceForm.clearErrors();
+};
+
+const linkEvidence = (skillId: number) => {
+    const [type, idStr] = selectedTargetKey.value.split(':');
+    evidenceForm.evidenceable_type = type || '';
+    evidenceForm.evidenceable_id = Number(idStr || 0);
+
+    evidenceForm.post(route('control.skills.evidences.store', { skill: skillId }), {
+        preserveScroll: true,
+        onSuccess: () => {
+            evidenceForm.reset();
+            selectedTargetKey.value = '';
+            linkingSkillId.value = null;
+        },
+    });
+};
+
+const unlinkEvidence = (skillId: number, evidenceId: number) => {
+    router.delete(route('control.skills.evidences.destroy', { skill: skillId, evidence: evidenceId }), { preserveScroll: true });
+};
 </script>
 
 <template>
@@ -144,7 +219,7 @@ const deleteSkill = (id: number) => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">
-            <Heading title="Skills" description="Manage capabilities, honest proficiency levels, start dates, and linked tools." />
+            <Heading title="Skills" description="Manage capabilities, honest proficiency levels, tools, and linked evidence." />
 
             <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">{{ props.status }}</div>
 
@@ -263,33 +338,116 @@ const deleteSkill = (id: number) => {
 
                 <div v-if="props.skills.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">No skills added yet.</div>
 
-                <ul v-else class="divide-y divide-rule border border-rule bg-paper">
-                    <li v-for="skill in props.skills" :key="skill.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
-                        <div>
-                            <p class="font-semibold text-ink">
-                                {{ skill.name }}
-                                <span
-                                    v-if="skill.is_featured"
-                                    class="ml-2 inline-block border border-accent px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent uppercase"
+                <div v-else class="space-y-4">
+                    <article v-for="skill in props.skills" :key="skill.id" class="space-y-3 border border-rule bg-paper p-5">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <p class="font-semibold text-ink">
+                                    {{ skill.name }}
+                                    <span
+                                        v-if="skill.is_featured"
+                                        class="ml-2 inline-block border border-accent px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent uppercase"
+                                    >
+                                        Featured
+                                    </span>
+                                </p>
+                                <p class="font-mono text-xs text-ink-muted">
+                                    {{ skill.category_name }} · {{ skill.level_label || 'No level' }}
+                                    <span v-if="skill.duration_label"> · {{ skill.duration_label }}</span>
+                                    · {{ skill.status }} / {{ skill.visibility }}
+                                </p>
+                                <p v-if="skill.tool_names.length > 0" class="mt-1 text-xs text-ink-muted">Tools: {{ skill.tool_names.join(', ') }}</p>
+                                <p
+                                    v-if="skill.missing_evidence_warning"
+                                    class="mt-2 border border-accent bg-paper-muted px-2 py-1 text-xs text-accent"
                                 >
-                                    Featured
-                                </span>
-                            </p>
-                            <p class="font-mono text-xs text-ink-muted">
-                                {{ skill.category_name }} · {{ skill.level_label || 'No level' }}
-                                <span v-if="skill.duration_label"> · {{ skill.duration_label }}</span>
-                                · {{ skill.status }} / {{ skill.visibility }}
-                            </p>
-                            <p v-if="skill.tool_names.length > 0" class="mt-1 text-xs text-ink-muted">Tools: {{ skill.tool_names.join(', ') }}</p>
+                                    Featured public skill has no public evidence — hidden from homepage until proven.
+                                </p>
+                            </div>
+                            <div class="flex shrink-0 flex-wrap gap-2">
+                                <Button type="button" variant="secondary" size="sm" @click="openEvidencePicker(skill.id)">
+                                    {{ linkingSkillId === skill.id ? 'Close picker' : 'Link evidence' }}
+                                </Button>
+                                <Button type="button" variant="outline" size="sm" @click="editSkill(skill)">Edit</Button>
+                                <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="deleteSkill(skill.id)">
+                                    Delete
+                                </Button>
+                            </div>
                         </div>
-                        <div class="flex shrink-0 gap-2">
-                            <Button type="button" variant="outline" size="sm" @click="editSkill(skill)">Edit</Button>
-                            <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="deleteSkill(skill.id)">
-                                Delete
-                            </Button>
+
+                        <!-- Linked Evidence -->
+                        <div v-if="skill.evidences.length > 0" class="border-t border-rule pt-3">
+                            <p class="text-xs font-semibold tracking-wider text-ink-muted uppercase">Evidence ({{ skill.evidences.length }})</p>
+                            <ul class="mt-2 divide-y divide-rule border border-rule">
+                                <li
+                                    v-for="ev in skill.evidences"
+                                    :key="ev.id"
+                                    class="flex flex-col gap-2 px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between"
+                                >
+                                    <div>
+                                        <span class="font-mono font-semibold text-ink uppercase">{{ ev.type_label }}</span>
+                                        <span class="mx-1.5 text-ink-muted">·</span>
+                                        <span class="text-ink">{{ ev.title }}</span>
+                                        <span
+                                            class="ml-2 inline-block border px-1.5 py-0.5 font-mono text-[10px] uppercase"
+                                            :class="ev.is_public ? 'border-ink text-ink' : 'border-rule bg-paper-muted text-ink-muted'"
+                                        >
+                                            {{ ev.is_public ? 'Public' : 'Not public' }}
+                                        </span>
+                                        <p v-if="ev.note" class="mt-0.5 text-ink-muted">{{ ev.note }}</p>
+                                    </div>
+                                    <button
+                                        v-if="props.canDelete"
+                                        type="button"
+                                        class="self-start text-accent underline underline-offset-4 sm:self-center"
+                                        @click="unlinkEvidence(skill.id, ev.id)"
+                                    >
+                                        Remove
+                                    </button>
+                                </li>
+                            </ul>
                         </div>
-                    </li>
-                </ul>
+
+                        <!-- Evidence Picker -->
+                        <form
+                            v-if="linkingSkillId === skill.id"
+                            @submit.prevent="linkEvidence(skill.id)"
+                            class="space-y-3 border border-rule bg-paper-muted p-4"
+                        >
+                            <p class="text-xs font-semibold tracking-wider text-ink uppercase">Attach evidence</p>
+
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                <select
+                                    v-model="evidenceFilterType"
+                                    class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
+                                >
+                                    <option value="">All types</option>
+                                    <option value="project">Projects</option>
+                                    <option value="experience">Experiences</option>
+                                    <option value="certification">Certifications</option>
+                                    <option value="achievement">Achievements</option>
+                                </select>
+                                <Input v-model="evidenceSearch" type="search" placeholder="Search evidence..." class="sm:col-span-2" />
+                            </div>
+
+                            <select
+                                v-model="selectedTargetKey"
+                                required
+                                class="h-10 w-full rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                            >
+                                <option value="">Select an item...</option>
+                                <option v-for="t in filteredTargets" :key="`${t.type}:${t.id}`" :value="`${t.type}:${t.id}`">
+                                    [{{ t.type_label }}] {{ t.title }}{{ t.is_public ? '' : ' (Not public)' }}
+                                </option>
+                            </select>
+                            <InputError :message="evidenceForm.errors.evidenceable_id" />
+
+                            <Input v-model="evidenceForm.note" type="text" placeholder="Optional note: what does this prove?" />
+
+                            <Button type="submit" size="sm" :disabled="evidenceForm.processing || !selectedTargetKey">Link</Button>
+                        </form>
+                    </article>
+                </div>
             </template>
         </div>
     </AppLayout>

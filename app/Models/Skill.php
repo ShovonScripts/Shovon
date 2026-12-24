@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -60,6 +61,23 @@ class Skill extends Model
     public function tools(): BelongsToMany
     {
         return $this->belongsToMany(Tool::class, 'skill_tool')->orderBy('name');
+    }
+
+    /**
+     * @return HasMany<SkillEvidence, $this>
+     */
+    public function evidences(): HasMany
+    {
+        return $this->hasMany(SkillEvidence::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function hasPublicEvidence(): bool
+    {
+        if (! $this->relationLoaded('evidences')) {
+            $this->load('evidences.evidenceable');
+        }
+
+        return $this->evidences->contains(fn (SkillEvidence $evidence) => $evidence->isPubliclyVisible());
     }
 
     /**

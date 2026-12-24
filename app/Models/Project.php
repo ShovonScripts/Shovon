@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PermissionStatus;
 use App\Enums\PublishStatus;
 use App\Enums\Visibility;
+use App\Models\Concerns\HasSkillEvidence;
 use App\Models\Concerns\Publishable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +20,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Project extends Model implements HasMedia
 {
-    use HasFactory, InteractsWithMedia, LogsActivity, Publishable, SoftDeletes;
+    use HasFactory, HasSkillEvidence, InteractsWithMedia, LogsActivity, Publishable, SoftDeletes;
 
     protected $fillable = [
         'profile_id',

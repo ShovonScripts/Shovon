@@ -24,7 +24,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 ## Phase 3: Skills and projects
 - [x] 3.1 Categories, skills, tools, draft taxonomy seed
 - [x] 3.2 Projects with permission gate and gallery
-- [ ] 3.3 Evidence linking
+- [x] 3.3 Evidence linking
 - [ ] 3.4 Public Expertise, Skill, Projects, Case study
 - [ ] 3.5 Homepage section registry and overview section
 *Done: acceptance examples in `09` pass.*
