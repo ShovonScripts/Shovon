@@ -1,6 +1,6 @@
 # 13. Testing and Deployment
 
-## Tests (Pest 5)
+## Tests (Pest 3)
 | Level | Cover |
 |---|---|
 | Feature | Every route, policy, publish scope, validation |
@@ -17,7 +17,7 @@ On every push: install, Pint check, ESLint, type check, build, Pest, `composer a
 Local, staging (noindex, password protected), production.
 
 ## Production requirements (cPanel shared hosting)
-PHP 8.4 (set in MultiPHP Manager) with the extensions Laravel and mPDF need (including mbstring and gd), MySQL, AutoSSL, cron jobs, and preferably SSH with Composer. Check these before Phase 1 and report anything missing.
+PHP 8.2+ (set in MultiPHP Manager) with the extensions Laravel and mPDF need (including mbstring and gd), MySQL, AutoSSL, cron jobs, and preferably SSH with Composer. Check these before Phase 1 and report anything missing.
 
 Layout: keep the application **outside** `public_html`; only the contents of `public/` are web-accessible (point the domain's document root there, or adjust `index.php` paths). `.env` must never be reachable by URL.
 

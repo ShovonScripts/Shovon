@@ -14,13 +14,13 @@ You are building a single-owner professional website with a custom admin and a r
 02-decisions > 03-requirements > 07-database > the feature doc > 14-build-plan. Report the conflict and fix the lower document in the same change.
 
 ## Stack (summary)
-Laravel 13 on PHP 8.4, MySQL, Tailwind CSS 4, Pest 5. Public site in Blade + Alpine.js; admin in Inertia 3 + Vue 3 + TypeScript. Details in `docs/06-architecture.md`.
+Laravel 12 on PHP 8.2, MySQL, Tailwind CSS 4, Pest 3. Public site in Blade + Alpine.js; admin in Inertia 2 + Vue 3 + TypeScript. Details in `docs/06-architecture.md`.
 
 **Hosting is cPanel shared hosting.** Production has no Node process, no Supervisor, no Redis and no headless Chrome. Do not add anything that needs them.
 
 ## Working rules
 - Work one task at a time from `docs/14-build-plan.md`, in order. Tick it only when its acceptance criteria pass.
-- Before installing any package, check that its current release supports Laravel 13 and PHP 8.4. Use current official documentation, not memory.
+- Before installing any package, check that its current release supports Laravel 12 and PHP 8.2. Use current official documentation, not memory.
 - Write a feature test for every route and every permission rule.
 - Never edit a migration that has run in production; add a new one.
 - Small commits, one concern each: `feat(skills): add evidence linking`.

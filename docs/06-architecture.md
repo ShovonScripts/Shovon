@@ -3,9 +3,9 @@
 ## Stack
 | Layer | Choice |
 |---|---|
-| Runtime | PHP 8.4. Node only on the build machine |
-| Framework | Laravel 13 |
-| Starter (auth and admin) | Official Laravel Vue starter kit (Inertia 3, Vue 3, TypeScript, Tailwind 4, shadcn-vue, Fortify, Wayfinder) |
+| Runtime | PHP 8.2. Node only on the build machine |
+| Framework | Laravel 12 |
+| Starter (auth and admin) | Official Laravel Vue starter kit (Inertia 2, Vue 3, TypeScript, Tailwind 4, shadcn-vue, Fortify, Wayfinder) |
 | Public frontend | Blade + Alpine.js + Tailwind 4 |
 | Database | MySQL 8.0+ (or the MariaDB the host provides), `utf8mb4` |
 | Permissions | spatie/laravel-permission |
@@ -13,7 +13,7 @@
 | Media | spatie/laravel-medialibrary |
 | PDF | mpdf/mpdf |
 | Backup | spatie/laravel-backup |
-| Testing | Pest 5 |
+| Testing | Pest 3 |
 | Style | Laravel Pint, ESLint, Prettier |
 
 Verify each package supports these versions at install time. Pin with lock files.

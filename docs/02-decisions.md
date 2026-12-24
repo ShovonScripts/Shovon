@@ -10,8 +10,8 @@ Single primary identity with supporting competencies; evidence attached to skill
 ## Changed
 | # | Original plan | Decision | Reason |
 |---|---|---|---|
-| D1 | Laravel 12 | **Laravel 13, PHP 8.4** | 12 stopped receiving bug fixes in Aug 2026; 13 is current. Pest 5 needs PHP 8.4. |
-| D2 | Inertia (unversioned), hand-built auth | **Start from the official Laravel Vue starter kit** (Inertia 3, TypeScript, shadcn-vue, Fortify with 2FA and passkeys) | Authentication comes ready and maintained. |
+| D1 | Laravel 12 | **Laravel 12, PHP 8.2, Pest 3** | Owner's local environment runs PHP 8.2 alongside other projects; Laravel 12 and Pest 3 support PHP 8.2. |
+| D2 | Inertia (unversioned), hand-built auth | **Start from the official Laravel Vue starter kit** (Inertia 2, TypeScript, shadcn-vue, Fortify with 2FA; passkeys to be verified) | Authentication comes ready and maintained. |
 | D3 | Inertia public site, SSR not mentioned | **Public pages in Blade + Alpine.js; Inertia + Vue for admin only** | Shared cPanel hosting cannot be relied on to run a Node SSR process. Blade gives server-rendered HTML for search and link previews. |
 | D4 | Four roles | **Two roles: `owner`, `editor`** via spatie/laravel-permission | One person uses it. More roles can be added without a schema change. |
 | D5 | Open-ended Dynamic Section Builder | **Fixed registry of section types** with configurable content, order and visibility | A free builder costs more than the rest of the product. |
@@ -35,7 +35,7 @@ Single primary identity with supporting competencies; evidence attached to skill
 ## Open questions for the owner
 | ID | Question | Default until answered | Blocks |
 |---|---|---|---|
-| Q1 | Which PHP and MySQL/MariaDB versions does the cPanel account offer, and is SSH available? | PHP 8.4, SSH available | Deployment |
+| Q1 | Which PHP and MySQL/MariaDB versions does the cPanel account offer, and is SSH available? | PHP 8.2, SSH available | Deployment |
 | Q2 | Domain? | `APP_URL` placeholder | Launch |
 | Q3 | Which employer/client work may be shown? | Nothing until confirmed | Publishing projects |
 | Q4 | Show phone and location publicly? | Email form and city only | Launch |
