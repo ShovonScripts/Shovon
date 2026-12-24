@@ -4,13 +4,15 @@ namespace App\ViewModels;
 
 use App\Models\Experience;
 use App\Models\Profile;
+use App\Models\Project;
+use App\Models\Skill;
 use Illuminate\Support\Facades\Route;
 
 class PublicNavigation
 {
     /**
-     * Build public primary navigation items.
-     * Per docs/04-information-architecture.md: an item appears only when its page has published content.
+     * Build public primary navigation items in the order defined in docs/04-information-architecture.md.
+     * An item appears only when its page has published content.
      *
      * @return array<int, array{label: string, href: string, active: bool}>
      */
@@ -26,11 +28,27 @@ class PublicNavigation
             ];
         }
 
+        if (Route::has('expertise.index') && Skill::query()->published()->exists()) {
+            $items[] = [
+                'label' => 'Expertise',
+                'href' => route('expertise.index'),
+                'active' => request()->routeIs('expertise.*'),
+            ];
+        }
+
         if (Route::has('experience') && Experience::query()->published()->exists()) {
             $items[] = [
                 'label' => 'Experience',
                 'href' => route('experience'),
                 'active' => request()->routeIs('experience'),
+            ];
+        }
+
+        if (Route::has('projects.index') && Project::query()->published()->exists()) {
+            $items[] = [
+                'label' => 'Projects',
+                'href' => route('projects.index'),
+                'active' => request()->routeIs('projects.*'),
             ];
         }
 
