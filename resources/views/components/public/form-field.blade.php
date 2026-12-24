@@ -1,0 +1,67 @@
+@props([
+    'name',
+    'label',
+    'type' => 'text',
+    'value' => '',
+    'placeholder' => '',
+    'hint' => null,
+    'error' => null,
+    'required' => false,
+    'rows' => 5,
+    'id' => null,
+])
+
+@php
+    $fieldId = $id ?? 'field-'.str_replace(['[', ']', '.'], '-', $name);
+    $describedBy = collect([
+        $hint ? $fieldId.'-hint' : null,
+        $error ? $fieldId.'-error' : null,
+    ])->filter()->implode(' ');
+    $inputClasses = 'w-full rounded-[2px] border bg-paper px-3 py-2.5 font-sans text-base text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none '.($error ? 'border-accent' : 'border-rule');
+@endphp
+
+<div {{ $attributes->only('class')->merge(['class' => 'flex flex-col gap-1.5']) }}>
+    <label for="{{ $fieldId }}" class="font-sans text-sm font-medium text-ink">
+        {{ $label }}
+        @if ($required)
+            <span class="text-accent" aria-hidden="true">*</span>
+        @endif
+    </label>
+
+    @if ($type === 'textarea')
+        <textarea
+            id="{{ $fieldId }}"
+            name="{{ $name }}"
+            rows="{{ $rows }}"
+            placeholder="{{ $placeholder }}"
+            @if ($required) required @endif
+            @if ($error) aria-invalid="true" @endif
+            @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+            {{ $attributes->except(['class', 'id', 'name', 'rows', 'placeholder'])->merge(['class' => $inputClasses.' min-h-[120px] resize-y']) }}
+        >{{ $value }}</textarea>
+    @else
+        <input
+            id="{{ $fieldId }}"
+            name="{{ $name }}"
+            type="{{ $type }}"
+            value="{{ $value }}"
+            placeholder="{{ $placeholder }}"
+            @if ($required) required @endif
+            @if ($error) aria-invalid="true" @endif
+            @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+            {{ $attributes->except(['class', 'id', 'name', 'type', 'value', 'placeholder'])->merge(['class' => $inputClasses.' min-h-[44px]']) }}
+        />
+    @endif
+
+    @if ($hint)
+        <p id="{{ $fieldId }}-hint" class="font-sans text-xs text-ink-muted">
+            {{ $hint }}
+        </p>
+    @endif
+
+    @if ($error)
+        <p id="{{ $fieldId }}-error" class="font-sans text-xs font-medium text-accent" role="alert">
+            {{ $error }}
+        </p>
+    @endif
+</div>
