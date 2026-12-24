@@ -11,7 +11,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 ## Phase 1: Access and admin shell
 - [x] 1.1 Remove registration, owner command, mandatory 2FA/passkey, rate limits
 - [x] 1.2 Roles, policies base, `/control` sidebar and dashboard shell
-- [ ] 1.3 Activity log and login events
+- [x] 1.3 Activity log and login events
 *Done: only the owner can get in; permission tests pass.*
 
 ## Phase 2: Identity and career
