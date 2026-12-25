@@ -13,6 +13,8 @@ use App\Http\Controllers\Control\PreviewController;
 use App\Http\Controllers\Control\ProfileController;
 use App\Http\Controllers\Control\ProjectCategoryController;
 use App\Http\Controllers\Control\ProjectController;
+use App\Http\Controllers\Control\ResumeItemController;
+use App\Http\Controllers\Control\ResumeVariantController;
 use App\Http\Controllers\Control\SkillCategoryController;
 use App\Http\Controllers\Control\SkillController;
 use App\Http\Controllers\Control\SkillEvidenceController;
@@ -112,6 +114,23 @@ Route::prefix('control')
         Route::delete('/work/projects/{project}/gallery/{media}', [ProjectController::class, 'destroyGallery'])
             ->middleware('can:delete-content')
             ->name('projects.gallery.destroy');
+
+        // Resume — Variants & item selection
+        Route::get('/resume/variants', [ResumeVariantController::class, 'index'])->name('resume-variants.index');
+        Route::post('/resume/variants', [ResumeVariantController::class, 'store'])->name('resume-variants.store');
+        Route::get('/resume/variants/{resumeVariant}', [ResumeVariantController::class, 'edit'])->name('resume-variants.edit');
+        Route::put('/resume/variants/{resumeVariant}', [ResumeVariantController::class, 'update'])->name('resume-variants.update');
+        Route::post('/resume/variants/{resumeVariant}/duplicate', [ResumeVariantController::class, 'duplicate'])->name('resume-variants.duplicate');
+        Route::delete('/resume/variants/{resumeVariant}', [ResumeVariantController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('resume-variants.destroy');
+
+        Route::post('/resume/variants/{resumeVariant}/items', [ResumeItemController::class, 'store'])->name('resume-items.store');
+        Route::put('/resume/variants/{resumeVariant}/items/{resumeItem}', [ResumeItemController::class, 'update'])->name('resume-items.update');
+        Route::post('/resume/variants/{resumeVariant}/items/reorder', [ResumeItemController::class, 'reorder'])->name('resume-items.reorder');
+        Route::delete('/resume/variants/{resumeVariant}/items/{resumeItem}', [ResumeItemController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('resume-items.destroy');
 
         // Preview unpublished content (signed-in owner/editor only)
         Route::get('/preview/{type}/{id}', PreviewController::class)

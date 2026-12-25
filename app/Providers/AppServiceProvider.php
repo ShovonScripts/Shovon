@@ -12,6 +12,8 @@ use App\Models\PageSection;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\ProjectCategory;
+use App\Models\ResumeItem;
+use App\Models\ResumeVariant;
 use App\Models\Skill;
 use App\Models\SkillCategory;
 use App\Models\SocialLink;
@@ -57,6 +59,8 @@ class AppServiceProvider extends ServiceProvider
             'project_category' => ProjectCategory::class,
             'project' => Project::class,
             'page_section' => PageSection::class,
+            'resume_variant' => ResumeVariant::class,
+            'resume_item' => ResumeItem::class,
         ]);
 
         Gate::define('manage-content', fn (User $user): bool => $user->hasAnyRole([

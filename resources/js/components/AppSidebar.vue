@@ -97,7 +97,7 @@ const navGroups: ControlNavGroup[] = [
     {
         label: 'Resume',
         items: [
-            { title: 'Variants', icon: FileText },
+            { title: 'Variants', href: '/control/resume/variants', icon: FileText },
             { title: 'Versions', icon: History, ownerOnly: true },
         ],
     },
