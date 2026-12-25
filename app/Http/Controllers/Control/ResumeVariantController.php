@@ -15,8 +15,10 @@ use App\Models\Project;
 use App\Models\ResumeItem;
 use App\Models\ResumeVariant;
 use App\Models\Skill;
+use App\Resume\ResumeSnapshotBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -224,6 +226,19 @@ class ResumeVariantController extends Controller
         return redirect()
             ->route('control.resume-variants.edit', ['resumeVariant' => $copy->id])
             ->with('status', 'Resume variant duplicated.');
+    }
+
+    public function preview(ResumeVariant $resumeVariant, ResumeSnapshotBuilder $builder): HttpResponse
+    {
+        $snapshot = $builder->build($resumeVariant);
+
+        return response()
+            ->view('resume.ats-classic', [
+                'snapshot' => $snapshot,
+                'isPreview' => true,
+                'forPdf' => false,
+            ])
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function destroy(ResumeVariant $resumeVariant): RedirectResponse

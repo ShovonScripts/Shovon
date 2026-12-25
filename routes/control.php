@@ -119,6 +119,7 @@ Route::prefix('control')
         Route::get('/resume/variants', [ResumeVariantController::class, 'index'])->name('resume-variants.index');
         Route::post('/resume/variants', [ResumeVariantController::class, 'store'])->name('resume-variants.store');
         Route::get('/resume/variants/{resumeVariant}', [ResumeVariantController::class, 'edit'])->name('resume-variants.edit');
+        Route::get('/resume/variants/{resumeVariant}/preview', [ResumeVariantController::class, 'preview'])->name('resume-variants.preview');
         Route::put('/resume/variants/{resumeVariant}', [ResumeVariantController::class, 'update'])->name('resume-variants.update');
         Route::post('/resume/variants/{resumeVariant}/duplicate', [ResumeVariantController::class, 'duplicate'])->name('resume-variants.duplicate');
         Route::delete('/resume/variants/{resumeVariant}', [ResumeVariantController::class, 'destroy'])

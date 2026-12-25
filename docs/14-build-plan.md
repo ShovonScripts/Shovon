@@ -31,7 +31,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 
 ## Phase 4: Resume engine
 - [x] 4.1 Variants and item selection
-- [ ] 4.2 Template and preview
+- [x] 4.2 Template and preview
 - [ ] 4.3 Versions, PDF job, public download
 *Done: acceptance list in `10` passes.*
 

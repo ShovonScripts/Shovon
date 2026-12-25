@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { AlertTriangle, ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-vue-next';
+import { AlertTriangle, ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 
 interface VariantData {
@@ -146,9 +146,20 @@ const removeItem = (item: ResumeItemRow) => {
                     :title="variant.name"
                     description="Configure summary wording, select records per section, reorder items, and set optional text overrides."
                 />
-                <Button as-child variant="outline" size="sm">
-                    <Link :href="route('control.resume-variants.index')">Back to variants</Link>
-                </Button>
+                <div class="flex shrink-0 items-center gap-2">
+                    <a
+                        :href="route('control.resume-variants.preview', { resumeVariant: variant.id })"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex h-9 items-center gap-1.5 border border-input bg-background px-3 text-xs font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                    >
+                        <ExternalLink class="h-3.5 w-3.5" />
+                        Live preview
+                    </a>
+                    <Button as-child variant="outline" size="sm">
+                        <Link :href="route('control.resume-variants.index')">Back to variants</Link>
+                    </Button>
+                </div>
             </div>
 
             <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">

@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Copy, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Copy, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 
 interface VariantRow {
     id: number;
@@ -114,6 +114,15 @@ const deleteVariant = (variant: VariantRow) => {
                                         Edit items
                                     </Link>
                                 </Button>
+                                <a
+                                    :href="route('control.resume-variants.preview', { resumeVariant: variant.id })"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex h-8 items-center border border-input bg-background px-3 text-xs font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                                >
+                                    <ExternalLink class="mr-1.5 h-3.5 w-3.5" />
+                                    Preview
+                                </a>
                                 <Button type="button" variant="outline" size="sm" @click="duplicateVariant(variant)">
                                     <Copy class="mr-1.5 h-3.5 w-3.5" />
                                     Duplicate
