@@ -43,6 +43,7 @@
                                     name="name"
                                     type="text"
                                     value="{{ old('name') }}"
+                                    autocomplete="name"
                                     required
                                     maxlength="120"
                                     class="mt-2 min-h-[44px] w-full border border-rule bg-paper px-3 font-serif text-base text-ink focus:border-accent focus:outline-none"
@@ -61,6 +62,7 @@
                                     name="email"
                                     type="email"
                                     value="{{ old('email') }}"
+                                    autocomplete="email"
                                     required
                                     maxlength="180"
                                     class="mt-2 min-h-[44px] w-full border border-rule bg-paper px-3 font-serif text-base text-ink focus:border-accent focus:outline-none"

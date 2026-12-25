@@ -52,6 +52,8 @@
                         alt="{{ $profile['portrait_alt'] ?? $name }}"
                         width="320"
                         height="320"
+                        fetchpriority="high"
+                        decoding="async"
                         class="h-64 w-64 border border-rule object-cover md:h-72 md:w-72"
                     />
                 </div>

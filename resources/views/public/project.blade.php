@@ -113,7 +113,10 @@
                                 <img
                                     src="{{ $image['url'] }}"
                                     alt="{{ $image['alt'] }}"
+                                    width="1200"
+                                    height="750"
                                     loading="lazy"
+                                    decoding="async"
                                     class="h-auto w-full object-cover"
                                 />
                                 @if (! empty($image['alt']))
