@@ -13,9 +13,11 @@ use App\Models\PageSection;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\ProjectCategory;
+use App\Models\Redirect;
 use App\Models\ResumeItem;
 use App\Models\ResumeVariant;
 use App\Models\ResumeVersion;
+use App\Models\SeoMeta;
 use App\Models\Skill;
 use App\Models\SkillCategory;
 use App\Models\SocialLink;
@@ -68,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
             'resume_item' => ResumeItem::class,
             'resume_version' => ResumeVersion::class,
             'contact_message' => ContactMessage::class,
+            'seo_meta' => SeoMeta::class,
+            'redirect' => Redirect::class,
         ]);
 
         RateLimiter::for('contact', function (Request $request): Limit {

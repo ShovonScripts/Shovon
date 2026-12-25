@@ -17,6 +17,7 @@ use App\Http\Controllers\Control\ProjectController;
 use App\Http\Controllers\Control\ResumeItemController;
 use App\Http\Controllers\Control\ResumeVariantController;
 use App\Http\Controllers\Control\ResumeVersionController;
+use App\Http\Controllers\Control\SeoController;
 use App\Http\Controllers\Control\SkillCategoryController;
 use App\Http\Controllers\Control\SkillController;
 use App\Http\Controllers\Control\SkillEvidenceController;
@@ -167,6 +168,14 @@ Route::prefix('control')
         Route::delete('/site/media/{media}', [MediaController::class, 'destroy'])
             ->middleware('can:delete-content')
             ->name('media.destroy');
+
+        // Site — SEO & redirects
+        Route::get('/site/seo', [SeoController::class, 'index'])->name('seo.index');
+        Route::post('/site/seo/pages', [SeoController::class, 'upsertPage'])->name('seo.pages.upsert');
+        Route::post('/site/seo/redirects', [SeoController::class, 'storeRedirect'])->name('seo.redirects.store');
+        Route::delete('/site/seo/redirects/{redirect}', [SeoController::class, 'destroyRedirect'])
+            ->middleware('can:delete-content')
+            ->name('seo.redirects.destroy');
 
         // Site — Inbox (owner only)
         Route::middleware(['role:owner', 'can:manage-inbox'])->group(function () {

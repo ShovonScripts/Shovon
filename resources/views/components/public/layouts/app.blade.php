@@ -3,11 +3,14 @@
     'description' => 'Johirul Islam Shovon — Full-Stack Digital Professional in Dhaka, Bangladesh.',
     'navItems' => null,
     'noindex' => false,
+    'canonical' => null,
     'previewBanner' => null,
 ])
 
 @php
     $resolvedNav = $navItems ?? \App\ViewModels\PublicNavigation::items();
+    $resolvedCanonical = $canonical ?? url()->current();
+    $effectiveNoindex = $noindex || app()->environment('staging');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -16,7 +19,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{{ $title }}</title>
         <meta name="description" content="{{ $description }}" />
-        @if ($noindex)
+        <link rel="canonical" href="{{ $resolvedCanonical }}" />
+        <meta property="og:title" content="{{ $title }}" />
+        <meta property="og:description" content="{{ $description }}" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="{{ $resolvedCanonical }}" />
+        @if ($effectiveNoindex)
             <meta name="robots" content="noindex, nofollow" />
         @endif
 
