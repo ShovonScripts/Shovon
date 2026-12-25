@@ -7,6 +7,7 @@ use App\Http\Controllers\Control\ArticleController;
 use App\Http\Controllers\Control\CertificationController;
 use App\Http\Controllers\Control\CreativeWorkController;
 use App\Http\Controllers\Control\DashboardController;
+use App\Http\Controllers\Control\DataExportController;
 use App\Http\Controllers\Control\DocumentController;
 use App\Http\Controllers\Control\EducationController;
 use App\Http\Controllers\Control\ExperienceController;
@@ -242,6 +243,9 @@ Route::prefix('control')
             Route::get('/system/login-history', LoginHistoryController::class)->name('system.login-history');
             Route::get('/system/revisions', [RevisionController::class, 'index'])->name('system.revisions.index');
             Route::post('/system/revisions/{revision}/restore', [RevisionController::class, 'restore'])->name('system.revisions.restore');
+            Route::get('/system/export', [DataExportController::class, 'index'])->name('system.export.index');
+            Route::get('/system/export/json', [DataExportController::class, 'json'])->name('system.export.json');
+            Route::get('/system/export/csv', [DataExportController::class, 'csv'])->name('system.export.csv');
 
             Route::get('/system/settings', function () {
                 return Inertia::render('control/Placeholder', [

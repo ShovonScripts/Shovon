@@ -49,7 +49,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 - [x] 6.3 Now page, navigation editor, documents
 - [x] 6.4 Analytics screens
 - [x] 6.5 Revisions and restore
-- [ ] 6.6 Data export
+- [x] 6.6 Data export
 
 ## Report format after each task
 What changed, how to try it, test result, anything assumed, what is next.

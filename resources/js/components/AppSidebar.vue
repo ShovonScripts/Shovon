@@ -131,6 +131,7 @@ const navGroups: ControlNavGroup[] = [
         items: [
             { title: 'Activity', href: '/control/system/activity', icon: Activity, ownerOnly: true },
             { title: 'Revisions', href: '/control/system/revisions', icon: History, ownerOnly: true },
+            { title: 'Data export', href: '/control/system/export', icon: FileText, ownerOnly: true },
             { title: 'Login history', href: '/control/system/login-history', icon: Mail, ownerOnly: true },
             { title: 'Settings', href: '/control/system/settings', icon: Settings, ownerOnly: true },
         ],
