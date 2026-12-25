@@ -2,9 +2,11 @@
 
 namespace App\ViewModels;
 
+use App\Enums\Visibility;
 use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
+use App\Models\ResumeVariant;
 use App\Models\Skill;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +51,20 @@ class PublicNavigation
                 'label' => 'Projects',
                 'href' => route('projects.index'),
                 'active' => request()->routeIs('projects.*'),
+            ];
+        }
+
+        if (
+            Route::has('resume.index')
+            && ResumeVariant::query()
+                ->where('visibility', Visibility::Public->value)
+                ->whereHas('versions', fn ($q) => $q->where('is_public', true)->where('pdf_status', 'ready'))
+                ->exists()
+        ) {
+            $items[] = [
+                'label' => 'Resume',
+                'href' => route('resume.index'),
+                'active' => request()->routeIs('resume.*'),
             ];
         }
 

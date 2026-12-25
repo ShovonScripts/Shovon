@@ -15,6 +15,7 @@ use App\Http\Controllers\Control\ProjectCategoryController;
 use App\Http\Controllers\Control\ProjectController;
 use App\Http\Controllers\Control\ResumeItemController;
 use App\Http\Controllers\Control\ResumeVariantController;
+use App\Http\Controllers\Control\ResumeVersionController;
 use App\Http\Controllers\Control\SkillCategoryController;
 use App\Http\Controllers\Control\SkillController;
 use App\Http\Controllers\Control\SkillEvidenceController;
@@ -132,6 +133,15 @@ Route::prefix('control')
         Route::delete('/resume/variants/{resumeVariant}/items/{resumeItem}', [ResumeItemController::class, 'destroy'])
             ->middleware('can:delete-content')
             ->name('resume-items.destroy');
+
+        // Resume — Versions & PDFs (owner only)
+        Route::middleware(['role:owner', 'can:manage-resume-versions'])->group(function () {
+            Route::get('/resume/versions', [ResumeVersionController::class, 'index'])->name('resume-versions.index');
+            Route::post('/resume/variants/{resumeVariant}/versions', [ResumeVersionController::class, 'store'])->name('resume-versions.store');
+            Route::post('/resume/versions/{resumeVersion}/publish', [ResumeVersionController::class, 'publish'])->name('resume-versions.publish');
+            Route::post('/resume/versions/{resumeVersion}/retry', [ResumeVersionController::class, 'retry'])->name('resume-versions.retry');
+            Route::get('/resume/versions/{resumeVersion}/download', [ResumeVersionController::class, 'download'])->name('resume-versions.download');
+        });
 
         // Preview unpublished content (signed-in owner/editor only)
         Route::get('/preview/{type}/{id}', PreviewController::class)

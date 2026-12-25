@@ -82,6 +82,27 @@ class ResumeVariant extends Model
             ->orderBy('id');
     }
 
+    /**
+     * @return HasMany<ResumeVersion, $this>
+     */
+    public function versions(): HasMany
+    {
+        return $this->hasMany(ResumeVersion::class)->orderByDesc('id');
+    }
+
+    public function nextVersionNumber(): string
+    {
+        $latest = $this->versions()->value('version');
+        if (! is_string($latest) || ! preg_match('/^(\d+)\.(\d+)$/', $latest, $matches)) {
+            return '1.0';
+        }
+
+        $major = (int) $matches[1];
+        $minor = (int) $matches[2] + 1;
+
+        return "{$major}.{$minor}";
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
