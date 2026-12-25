@@ -104,7 +104,7 @@ const navGroups: ControlNavGroup[] = [
     {
         label: 'Site',
         items: [
-            { title: 'Homepage sections', icon: Layers },
+            { title: 'Homepage sections', href: '/control/site/homepage-sections', icon: Layers },
             { title: 'Media', href: '/control/site/media', icon: Image },
             { title: 'SEO', icon: Search },
             { title: 'Inbox', icon: Inbox, ownerOnly: true },

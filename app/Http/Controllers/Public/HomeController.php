@@ -6,13 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Achievement;
 use App\Models\Experience;
 use App\Models\Profile;
-use App\ViewModels\ExperienceViewModel;
+use App\Models\Project;
+use App\Models\Skill;
+use App\Sections\SectionRegistry;
 use App\ViewModels\ProfileViewModel;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(SectionRegistry $registry): View
     {
         $profile = Profile::query()
             ->with([
@@ -21,37 +23,18 @@ class HomeController extends Controller
             ])
             ->first();
 
-        $experiencesQuery = Experience::query()->published();
-        $hasMoreExperience = (clone $experiencesQuery)->count() > 3;
+        $sections = $registry->resolveForPage('home', $profile);
 
-        $experiences = $experiencesQuery
-            ->with('responsibilities')
-            ->orderBy('sort_order')
-            ->orderByDesc('started_on')
-            ->limit(3)
-            ->get()
-            ->map(fn (Experience $experience) => ExperienceViewModel::fromModel($experience))
-            ->all();
-
-        $achievements = Achievement::query()
-            ->published()
-            ->orderBy('sort_order')
-            ->orderByDesc('achieved_on')
-            ->limit(4)
-            ->get()
-            ->map(fn (Achievement $ach) => [
-                'title' => $ach->title,
-                'awarded_by' => $ach->awarded_by,
-                'achieved_on' => $ach->achieved_on?->format('M Y'),
-                'description' => $ach->description,
-            ])
-            ->all();
+        $hasAnyPublishedContent = ! is_null($profile)
+            || Experience::query()->published()->exists()
+            || Achievement::query()->published()->exists()
+            || Project::query()->published()->exists()
+            || Skill::query()->published()->exists();
 
         return view('public.home', [
             'profile' => ProfileViewModel::fromModel($profile),
-            'experiences' => $experiences,
-            'hasMoreExperience' => $hasMoreExperience,
-            'achievements' => $achievements,
+            'sections' => $sections,
+            'hasAnyPublishedContent' => $hasAnyPublishedContent,
         ]);
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Achievement;
 use App\Models\Certification;
 use App\Models\Education;
 use App\Models\Experience;
+use App\Models\PageSection;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\ProjectCategory;
@@ -55,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
             'tool' => Tool::class,
             'project_category' => ProjectCategory::class,
             'project' => Project::class,
+            'page_section' => PageSection::class,
         ]);
 
         Gate::define('manage-content', fn (User $user): bool => $user->hasAnyRole([

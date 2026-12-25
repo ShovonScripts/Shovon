@@ -8,6 +8,7 @@ use App\Http\Controllers\Control\EducationController;
 use App\Http\Controllers\Control\ExperienceController;
 use App\Http\Controllers\Control\LoginHistoryController;
 use App\Http\Controllers\Control\MediaController;
+use App\Http\Controllers\Control\PageSectionController;
 use App\Http\Controllers\Control\PreviewController;
 use App\Http\Controllers\Control\ProfileController;
 use App\Http\Controllers\Control\ProjectCategoryController;
@@ -116,6 +117,16 @@ Route::prefix('control')
         Route::get('/preview/{type}/{id}', PreviewController::class)
             ->whereNumber('id')
             ->name('preview');
+
+        // Site — Homepage sections
+        Route::get('/site/homepage-sections', [PageSectionController::class, 'index'])->name('homepage-sections.index');
+        Route::post('/site/homepage-sections/initialize', [PageSectionController::class, 'initialize'])->name('homepage-sections.initialize');
+        Route::post('/site/homepage-sections/reorder', [PageSectionController::class, 'reorder'])->name('homepage-sections.reorder');
+        Route::post('/site/homepage-sections', [PageSectionController::class, 'store'])->name('homepage-sections.store');
+        Route::put('/site/homepage-sections/{pageSection}', [PageSectionController::class, 'update'])->name('homepage-sections.update');
+        Route::delete('/site/homepage-sections/{pageSection}', [PageSectionController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('homepage-sections.destroy');
 
         // Site — Media library
         Route::get('/site/media', [MediaController::class, 'index'])->name('media.index');
