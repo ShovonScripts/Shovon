@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRevisions;
 use Database\Factories\ProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +16,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 class Profile extends Model implements HasMedia
 {
     /** @use HasFactory<ProfileFactory> */
-    use HasFactory, InteractsWithMedia, LogsActivity;
+    use HasFactory, HasRevisions, InteractsWithMedia, LogsActivity;
 
     /**
      * @var list<string>

@@ -23,6 +23,7 @@ use App\Http\Controllers\Control\ProjectController;
 use App\Http\Controllers\Control\ResumeItemController;
 use App\Http\Controllers\Control\ResumeVariantController;
 use App\Http\Controllers\Control\ResumeVersionController;
+use App\Http\Controllers\Control\RevisionController;
 use App\Http\Controllers\Control\SeoController;
 use App\Http\Controllers\Control\SkillCategoryController;
 use App\Http\Controllers\Control\SkillController;
@@ -239,6 +240,8 @@ Route::prefix('control')
         Route::middleware(['role:owner', 'can:manage-system'])->group(function () {
             Route::get('/system/activity', ActivityLogController::class)->name('system.activity');
             Route::get('/system/login-history', LoginHistoryController::class)->name('system.login-history');
+            Route::get('/system/revisions', [RevisionController::class, 'index'])->name('system.revisions.index');
+            Route::post('/system/revisions/{revision}/restore', [RevisionController::class, 'restore'])->name('system.revisions.restore');
 
             Route::get('/system/settings', function () {
                 return Inertia::render('control/Placeholder', [
