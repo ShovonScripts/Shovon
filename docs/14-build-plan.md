@@ -47,7 +47,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 - [x] 6.1 Articles and insights
 - [x] 6.2 Creative works
 - [x] 6.3 Now page, navigation editor, documents
-- [ ] 6.4 Analytics screens
+- [x] 6.4 Analytics screens
 - [ ] 6.5 Revisions and restore
 - [ ] 6.6 Data export
 
