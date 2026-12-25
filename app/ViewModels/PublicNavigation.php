@@ -68,6 +68,14 @@ class PublicNavigation
             ];
         }
 
+        if (Route::has('contact.show') && Profile::query()->whereNotNull('public_email')->exists()) {
+            $items[] = [
+                'label' => 'Contact',
+                'href' => route('contact.show'),
+                'active' => request()->routeIs('contact.*'),
+            ];
+        }
+
         return $items;
     }
 }

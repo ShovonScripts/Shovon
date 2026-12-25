@@ -6,6 +6,7 @@ use App\Enums\RoleName;
 use App\Listeners\RecordLoginEvent;
 use App\Models\Achievement;
 use App\Models\Certification;
+use App\Models\ContactMessage;
 use App\Models\Education;
 use App\Models\Experience;
 use App\Models\PageSection;
@@ -23,10 +24,13 @@ use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -63,7 +67,12 @@ class AppServiceProvider extends ServiceProvider
             'resume_variant' => ResumeVariant::class,
             'resume_item' => ResumeItem::class,
             'resume_version' => ResumeVersion::class,
+            'contact_message' => ContactMessage::class,
         ]);
+
+        RateLimiter::for('contact', function (Request $request): Limit {
+            return Limit::perMinute(5)->by($request->ip() ?: 'unknown');
+        });
 
         Gate::define('manage-content', fn (User $user): bool => $user->hasAnyRole([
             RoleName::Owner->value,

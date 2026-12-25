@@ -36,7 +36,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 *Done: acceptance list in `10` passes.*
 
 ## Phase 5: Launch
-- [ ] 5.1 Contact form and inbox
+- [x] 5.1 Contact form and inbox
 - [ ] 5.2 SEO, sitemap, redirects
 - [ ] 5.3 Security headers, backups, restore test
 - [ ] 5.4 Accessibility and performance pass

@@ -20,8 +20,11 @@
                     @endif
                 </div>
 
-                <div class="shrink-0">
-                    <x-public.button variant="primary" :href="'mailto:'.$data['public_email']">
+                <div class="flex shrink-0 flex-wrap gap-3">
+                    <x-public.button variant="primary" :href="route('contact.show')">
+                        Send a message
+                    </x-public.button>
+                    <x-public.button variant="secondary" :href="'mailto:'.$data['public_email']">
                         {{ $data['public_email'] }}
                     </x-public.button>
                 </div>

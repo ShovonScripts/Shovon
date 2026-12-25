@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\ExperienceController;
 use App\Http\Controllers\Public\ExpertiseController;
 use App\Http\Controllers\Public\HomeController;
@@ -21,6 +22,11 @@ Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projec
 Route::get('/resume', [ResumeController::class, 'index'])->name('resume.index');
 Route::get('/resume/{slug}', [ResumeController::class, 'show'])->name('resume.show');
 Route::get('/resume/{slug}/download', [ResumeController::class, 'download'])->name('resume.download');
+
+Route::get('/contact', [ContactController::class, 'show'])->name('contact.show');
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:contact')
+    ->name('contact.store');
 
 Route::get('/_styleguide', function () {
     abort_unless(app()->environment(['local', 'testing']), 404);

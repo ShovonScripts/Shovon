@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Control;
 
 use App\Enums\PermissionStatus;
 use App\Http\Controllers\Controller;
+use App\Models\ContactMessage;
 use App\Models\Project;
 use App\Models\Skill;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class DashboardController extends Controller
         return Inertia::render('control/Dashboard', [
             'stats' => [
                 'drafts' => 0,
-                'unread_messages' => 0,
+                'unread_messages' => ContactMessage::query()->where('status', 'new')->count(),
                 'featured_skills_without_evidence' => $featuredSkillsMissingEvidence,
                 'projects_awaiting_permission' => Project::query()->where('permission_status', PermissionStatus::Pending->value)->count(),
                 'last_backup_status' => null,

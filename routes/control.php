@@ -6,6 +6,7 @@ use App\Http\Controllers\Control\CertificationController;
 use App\Http\Controllers\Control\DashboardController;
 use App\Http\Controllers\Control\EducationController;
 use App\Http\Controllers\Control\ExperienceController;
+use App\Http\Controllers\Control\InboxController;
 use App\Http\Controllers\Control\LoginHistoryController;
 use App\Http\Controllers\Control\MediaController;
 use App\Http\Controllers\Control\PageSectionController;
@@ -166,6 +167,13 @@ Route::prefix('control')
         Route::delete('/site/media/{media}', [MediaController::class, 'destroy'])
             ->middleware('can:delete-content')
             ->name('media.destroy');
+
+        // Site — Inbox (owner only)
+        Route::middleware(['role:owner', 'can:manage-inbox'])->group(function () {
+            Route::get('/site/inbox', [InboxController::class, 'index'])->name('inbox.index');
+            Route::patch('/site/inbox/{contactMessage}', [InboxController::class, 'update'])->name('inbox.update');
+            Route::delete('/site/inbox/{contactMessage}', [InboxController::class, 'destroy'])->name('inbox.destroy');
+        });
 
         // System (owner only)
         Route::middleware(['role:owner', 'can:manage-system'])->group(function () {
