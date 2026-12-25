@@ -6,11 +6,14 @@ use App\Http\Controllers\Control\ArticleController;
 use App\Http\Controllers\Control\CertificationController;
 use App\Http\Controllers\Control\CreativeWorkController;
 use App\Http\Controllers\Control\DashboardController;
+use App\Http\Controllers\Control\DocumentController;
 use App\Http\Controllers\Control\EducationController;
 use App\Http\Controllers\Control\ExperienceController;
 use App\Http\Controllers\Control\InboxController;
 use App\Http\Controllers\Control\LoginHistoryController;
 use App\Http\Controllers\Control\MediaController;
+use App\Http\Controllers\Control\NavigationItemController;
+use App\Http\Controllers\Control\NowController;
 use App\Http\Controllers\Control\PageSectionController;
 use App\Http\Controllers\Control\PreviewController;
 use App\Http\Controllers\Control\ProfileController;
@@ -173,6 +176,24 @@ Route::prefix('control')
         Route::delete('/content/articles/{article}', [ArticleController::class, 'destroy'])
             ->middleware('can:delete-content')
             ->name('articles.destroy');
+
+        // Content — Now page, Navigation editor, Documents
+        Route::get('/content/now', [NowController::class, 'edit'])->name('now.edit');
+        Route::put('/content/now', [NowController::class, 'update'])->name('now.update');
+
+        Route::get('/content/navigation', [NavigationItemController::class, 'index'])->name('navigation.index');
+        Route::post('/content/navigation', [NavigationItemController::class, 'store'])->name('navigation.store');
+        Route::put('/content/navigation/{navigationItem}', [NavigationItemController::class, 'update'])->name('navigation.update');
+        Route::delete('/content/navigation/{navigationItem}', [NavigationItemController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('navigation.destroy');
+
+        Route::get('/content/documents', [DocumentController::class, 'index'])->name('documents.index');
+        Route::post('/content/documents', [DocumentController::class, 'store'])->name('documents.store');
+        Route::get('/content/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+        Route::delete('/content/documents/{document}', [DocumentController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('documents.destroy');
 
         // Site — Homepage sections
         Route::get('/site/homepage-sections', [PageSectionController::class, 'index'])->name('homepage-sections.index');

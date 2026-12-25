@@ -11,8 +11,10 @@ use App\Models\Certification;
 use App\Models\ContactMessage;
 use App\Models\CreativeCategory;
 use App\Models\CreativeWork;
+use App\Models\Document;
 use App\Models\Education;
 use App\Models\Experience;
+use App\Models\NavigationItem;
 use App\Models\PageSection;
 use App\Models\Profile;
 use App\Models\Project;
@@ -80,6 +82,8 @@ class AppServiceProvider extends ServiceProvider
             'article' => Article::class,
             'creative_category' => CreativeCategory::class,
             'creative_work' => CreativeWork::class,
+            'navigation_item' => NavigationItem::class,
+            'document' => Document::class,
         ]);
 
         RateLimiter::for('contact', function (Request $request): Limit {

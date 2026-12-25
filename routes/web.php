@@ -7,6 +7,7 @@ use App\Http\Controllers\Public\ExperienceController;
 use App\Http\Controllers\Public\ExpertiseController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\InsightsController;
+use App\Http\Controllers\Public\NowController;
 use App\Http\Controllers\Public\ProjectController;
 use App\Http\Controllers\Public\ResumeController;
 use App\Http\Controllers\Public\SitemapController;
@@ -26,6 +27,8 @@ Route::get('/creative', CreativeController::class)->name('creative');
 
 Route::get('/insights', [InsightsController::class, 'index'])->name('insights.index');
 Route::get('/insights/{slug}', [InsightsController::class, 'show'])->name('insights.show');
+
+Route::get('/now', NowController::class)->name('now');
 
 Route::get('/resume', [ResumeController::class, 'index'])->name('resume.index');
 Route::get('/resume/{slug}', [ResumeController::class, 'show'])->name('resume.show');
