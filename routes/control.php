@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Control\AchievementController;
 use App\Http\Controllers\Control\ActivityLogController;
+use App\Http\Controllers\Control\AnalyticsController;
 use App\Http\Controllers\Control\ArticleController;
 use App\Http\Controllers\Control\CertificationController;
 use App\Http\Controllers\Control\CreativeWorkController;
@@ -227,6 +228,11 @@ Route::prefix('control')
             Route::get('/site/inbox', [InboxController::class, 'index'])->name('inbox.index');
             Route::patch('/site/inbox/{contactMessage}', [InboxController::class, 'update'])->name('inbox.update');
             Route::delete('/site/inbox/{contactMessage}', [InboxController::class, 'destroy'])->name('inbox.destroy');
+        });
+
+        // Insights — Cookieless analytics (owner only)
+        Route::middleware(['role:owner', 'can:manage-system'])->group(function () {
+            Route::get('/insights/analytics', AnalyticsController::class)->name('insights.analytics');
         });
 
         // System (owner only)

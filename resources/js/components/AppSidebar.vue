@@ -121,6 +121,11 @@ const navGroups: ControlNavGroup[] = [
         ],
     },
     {
+        label: 'Insights',
+        ownerOnly: true,
+        items: [{ title: 'Analytics', href: '/control/insights/analytics', icon: Activity, ownerOnly: true }],
+    },
+    {
         label: 'System',
         ownerOnly: true,
         items: [

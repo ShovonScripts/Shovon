@@ -8,6 +8,7 @@ use App\Models\ResumeVariant;
 use App\Models\ResumeVersion;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -89,6 +90,14 @@ class ResumeController extends Controller
             $version->pdf_path && Storage::disk('local')->exists($version->pdf_path),
             404
         );
+
+        if (! auth()->check()) {
+            DB::table('download_dailies')->upsert(
+                [['date' => now()->toDateString(), 'resume_version_id' => $version->id, 'count' => 1, 'created_at' => now(), 'updated_at' => now()]],
+                ['date', 'resume_version_id'],
+                ['count' => DB::raw('count + 1'), 'updated_at' => now()]
+            );
+        }
 
         return Storage::disk('local')->download(
             $version->pdf_path,
