@@ -4,6 +4,7 @@ use App\Http\Controllers\Control\AchievementController;
 use App\Http\Controllers\Control\ActivityLogController;
 use App\Http\Controllers\Control\ArticleController;
 use App\Http\Controllers\Control\CertificationController;
+use App\Http\Controllers\Control\CreativeWorkController;
 use App\Http\Controllers\Control\DashboardController;
 use App\Http\Controllers\Control\EducationController;
 use App\Http\Controllers\Control\ExperienceController;
@@ -150,6 +151,19 @@ Route::prefix('control')
         Route::get('/preview/{type}/{id}', PreviewController::class)
             ->whereNumber('id')
             ->name('preview');
+
+        // Content — Creative works
+        Route::get('/content/creative', [CreativeWorkController::class, 'index'])->name('creative.index');
+        Route::post('/content/creative/categories', [CreativeWorkController::class, 'storeCategory'])->name('creative.categories.store');
+        Route::post('/content/creative', [CreativeWorkController::class, 'store'])->name('creative.store');
+        Route::put('/content/creative/{creativeWork}', [CreativeWorkController::class, 'update'])->name('creative.update');
+        Route::post('/content/creative/{creativeWork}/gallery', [CreativeWorkController::class, 'storeGallery'])->name('creative.gallery.store');
+        Route::delete('/content/creative/{creativeWork}/gallery/{media}', [CreativeWorkController::class, 'destroyGallery'])
+            ->middleware('can:delete-content')
+            ->name('creative.gallery.destroy');
+        Route::delete('/content/creative/{creativeWork}', [CreativeWorkController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('creative.destroy');
 
         // Content — Articles & insights
         Route::get('/content/articles', [ArticleController::class, 'index'])->name('articles.index');

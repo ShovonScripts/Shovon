@@ -103,7 +103,10 @@ const navGroups: ControlNavGroup[] = [
     },
     {
         label: 'Content',
-        items: [{ title: 'Articles', href: '/control/content/articles', icon: FileText }],
+        items: [
+            { title: 'Creative', href: '/control/content/creative', icon: Image },
+            { title: 'Articles', href: '/control/content/articles', icon: FileText },
+        ],
     },
     {
         label: 'Site',

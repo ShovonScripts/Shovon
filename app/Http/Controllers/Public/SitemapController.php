@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Models\CreativeWork;
 use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
@@ -59,6 +60,10 @@ class SitemapController extends Controller
 
         if ($profile && ! empty($profile->public_email)) {
             $urls[] = ['loc' => route('contact.show'), 'lastmod' => null];
+        }
+
+        if (CreativeWork::query()->published()->exists()) {
+            $urls[] = ['loc' => route('creative'), 'lastmod' => null];
         }
 
         $articles = Article::query()->published()->orderBy('slug')->get(['slug', 'updated_at']);

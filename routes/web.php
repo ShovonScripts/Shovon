@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\ContactController;
+use App\Http\Controllers\Public\CreativeController;
 use App\Http\Controllers\Public\ExperienceController;
 use App\Http\Controllers\Public\ExpertiseController;
 use App\Http\Controllers\Public\HomeController;
@@ -20,6 +21,8 @@ Route::get('/expertise/{slug}', [ExpertiseController::class, 'show'])->name('exp
 
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
+
+Route::get('/creative', CreativeController::class)->name('creative');
 
 Route::get('/insights', [InsightsController::class, 'index'])->name('insights.index');
 Route::get('/insights/{slug}', [InsightsController::class, 'show'])->name('insights.show');

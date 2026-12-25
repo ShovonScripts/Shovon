@@ -4,6 +4,7 @@ namespace App\ViewModels;
 
 use App\Enums\Visibility;
 use App\Models\Article;
+use App\Models\CreativeWork;
 use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
@@ -74,6 +75,14 @@ class PublicNavigation
                 'label' => 'Contact',
                 'href' => route('contact.show'),
                 'active' => request()->routeIs('contact.*'),
+            ];
+        }
+
+        if (Route::has('creative') && CreativeWork::query()->published()->exists()) {
+            $items[] = [
+                'label' => 'Creative',
+                'href' => route('creative'),
+                'active' => request()->routeIs('creative'),
             ];
         }
 

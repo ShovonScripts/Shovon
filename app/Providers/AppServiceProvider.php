@@ -9,6 +9,8 @@ use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\Certification;
 use App\Models\ContactMessage;
+use App\Models\CreativeCategory;
+use App\Models\CreativeWork;
 use App\Models\Education;
 use App\Models\Experience;
 use App\Models\PageSection;
@@ -76,6 +78,8 @@ class AppServiceProvider extends ServiceProvider
             'redirect' => Redirect::class,
             'article_category' => ArticleCategory::class,
             'article' => Article::class,
+            'creative_category' => CreativeCategory::class,
+            'creative_work' => CreativeWork::class,
         ]);
 
         RateLimiter::for('contact', function (Request $request): Limit {
