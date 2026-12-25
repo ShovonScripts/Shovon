@@ -3,6 +3,7 @@
 namespace App\ViewModels;
 
 use App\Enums\Visibility;
+use App\Models\Article;
 use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
@@ -73,6 +74,14 @@ class PublicNavigation
                 'label' => 'Contact',
                 'href' => route('contact.show'),
                 'active' => request()->routeIs('contact.*'),
+            ];
+        }
+
+        if (Route::has('insights.index') && Article::query()->published()->exists()) {
+            $items[] = [
+                'label' => 'Insights',
+                'href' => route('insights.index'),
+                'active' => request()->routeIs('insights.*'),
             ];
         }
 

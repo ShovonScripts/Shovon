@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Control\AchievementController;
 use App\Http\Controllers\Control\ActivityLogController;
+use App\Http\Controllers\Control\ArticleController;
 use App\Http\Controllers\Control\CertificationController;
 use App\Http\Controllers\Control\DashboardController;
 use App\Http\Controllers\Control\EducationController;
@@ -149,6 +150,15 @@ Route::prefix('control')
         Route::get('/preview/{type}/{id}', PreviewController::class)
             ->whereNumber('id')
             ->name('preview');
+
+        // Content — Articles & insights
+        Route::get('/content/articles', [ArticleController::class, 'index'])->name('articles.index');
+        Route::post('/content/articles/categories', [ArticleController::class, 'storeCategory'])->name('articles.categories.store');
+        Route::post('/content/articles', [ArticleController::class, 'store'])->name('articles.store');
+        Route::put('/content/articles/{article}', [ArticleController::class, 'update'])->name('articles.update');
+        Route::delete('/content/articles/{article}', [ArticleController::class, 'destroy'])
+            ->middleware('can:delete-content')
+            ->name('articles.destroy');
 
         // Site — Homepage sections
         Route::get('/site/homepage-sections', [PageSectionController::class, 'index'])->name('homepage-sections.index');

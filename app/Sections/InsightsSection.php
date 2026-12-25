@@ -2,6 +2,7 @@
 
 namespace App\Sections;
 
+use App\Models\Article;
 use App\Models\Profile;
 use App\Sections\Contracts\SectionType;
 
@@ -51,10 +52,29 @@ class InsightsSection implements SectionType
 
     public function data(array $config, ?Profile $profile): array
     {
+        $limit = max(1, min(6, (int) ($config['limit'] ?? 3)));
+
+        $articles = Article::query()
+            ->published()
+            ->with('category')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (Article $article) => [
+                'title' => $article->title,
+                'excerpt' => $article->excerpt,
+                'type_label' => Article::TYPES[$article->type] ?? ucfirst($article->type),
+                'category_name' => $article->category?->name,
+                'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
+                'url' => route('insights.show', ['slug' => $article->slug]),
+            ])
+            ->all();
+
         return [
             'eyebrow' => $config['eyebrow'] ?? 'Writing',
             'title' => $config['title'] ?? 'Latest insights',
-            'articles' => [],
+            'articles' => $articles,
         ];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
+use App\Models\Article;
 use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
@@ -58,6 +59,14 @@ class SitemapController extends Controller
 
         if ($profile && ! empty($profile->public_email)) {
             $urls[] = ['loc' => route('contact.show'), 'lastmod' => null];
+        }
+
+        $articles = Article::query()->published()->orderBy('slug')->get(['slug', 'updated_at']);
+        if ($articles->isNotEmpty()) {
+            $urls[] = ['loc' => route('insights.index'), 'lastmod' => null];
+            foreach ($articles as $article) {
+                $urls[] = ['loc' => route('insights.show', ['slug' => $article->slug]), 'lastmod' => $article->updated_at?->toAtomString()];
+            }
         }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";

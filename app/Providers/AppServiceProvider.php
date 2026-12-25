@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Enums\RoleName;
 use App\Listeners\RecordLoginEvent;
 use App\Models\Achievement;
+use App\Models\Article;
+use App\Models\ArticleCategory;
 use App\Models\Certification;
 use App\Models\ContactMessage;
 use App\Models\Education;
@@ -72,6 +74,8 @@ class AppServiceProvider extends ServiceProvider
             'contact_message' => ContactMessage::class,
             'seo_meta' => SeoMeta::class,
             'redirect' => Redirect::class,
+            'article_category' => ArticleCategory::class,
+            'article' => Article::class,
         ]);
 
         RateLimiter::for('contact', function (Request $request): Limit {

@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Enums\Visibility;
+use App\Http\Controllers\Controller;
+use App\Models\Article;
+use App\Models\ArticleCategory;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+class InsightsController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $activeCategory = $request->string('category')->toString() ?: null;
+        $activeType = $request->string('type')->toString() ?: null;
+
+        $query = Article::query()
+            ->published()
+            ->with('category')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id');
+
+        if ($activeCategory) {
+            $query->whereHas('category', fn ($q) => $q->where('slug', $activeCategory));
+        }
+
+        if ($activeType && array_key_exists($activeType, Article::TYPES)) {
+            $query->where('type', $activeType);
+        }
+
+        $articles = $query
+            ->get()
+            ->map(fn (Article $article) => [
+                'title' => $article->title,
+                'slug' => $article->slug,
+                'type_label' => Article::TYPES[$article->type] ?? ucfirst($article->type),
+                'category_name' => $article->category?->name,
+                'excerpt' => $article->excerpt,
+                'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
+                'url' => route('insights.show', ['slug' => $article->slug]),
+            ])
+            ->values()
+            ->all();
+
+        $categories = ArticleCategory::query()
+            ->whereHas('articles', fn ($q) => $q->published())
+            ->orderBy('name')
+            ->get(['name', 'slug'])
+            ->map(fn (ArticleCategory $cat) => ['name' => $cat->name, 'slug' => $cat->slug])
+            ->all();
+
+        return view('public.insights.index', [
+            'articles' => $articles,
+            'categories' => $categories,
+            'types' => Article::TYPES,
+            'activeCategory' => $activeCategory,
+            'activeType' => $activeType,
+        ]);
+    }
+
+    public function show(string $slug): Response
+    {
+        $article = Article::query()
+            ->publiclyAccessible()
+            ->with('category')
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $response = response()->view('public.insights.show', [
+            'article' => [
+                'title' => $article->title,
+                'type_label' => Article::TYPES[$article->type] ?? ucfirst($article->type),
+                'category_name' => $article->category?->name,
+                'excerpt' => $article->excerpt,
+                'body_html' => $article->renderedBody(),
+                'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
+                'noindex' => $article->visibility === Visibility::Unlisted,
+            ],
+        ]);
+
+        if ($article->visibility === Visibility::Unlisted) {
+            $response->header('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        return $response;
+    }
+}
