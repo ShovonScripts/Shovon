@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ContactMessage;
 use App\Models\LoginEvent;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -9,4 +10,10 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('model:prune', ['--model' => [LoginEvent::class]])->daily();
+// Retention policies (docs/11-security-privacy.md)
+Schedule::command('model:prune', ['--model' => [LoginEvent::class, ContactMessage::class]])->daily();
+
+// Backups (docs/11-security-privacy.md): daily database, weekly full (including media), 30-day cleanup
+Schedule::command('backup:clean')->dailyAt('02:30');
+Schedule::command('backup:run', ['--only-db' => true])->dailyAt('03:00');
+Schedule::command('backup:run')->weeklyOn(0, '04:00');
