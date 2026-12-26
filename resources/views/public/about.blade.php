@@ -85,7 +85,7 @@
                                                 rel="noopener noreferrer"
                                                 class="inline-flex min-h-[44px] items-center font-sans text-sm text-ink underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent"
                                             >
-                                                {{ $link['platform'] }}
+                                                {{ ucfirst($link['platform']) }}
                                             </a>
                                         </li>
                                     @endforeach

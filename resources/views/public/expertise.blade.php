@@ -53,7 +53,7 @@
                                 </div>
                             </div>
 
-                            <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 {{ $category['is_lead'] ? 'lg:grid-cols-3' : 'lg:grid-cols-3' }}">
+                            <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                                 @foreach ($category['skills'] as $skill)
                                     <article class="flex h-full flex-col border border-rule bg-paper p-5 transition-colors duration-150 hover:border-ink">
                                         <div class="flex items-start justify-between gap-2">

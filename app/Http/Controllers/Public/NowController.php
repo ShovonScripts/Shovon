@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class NowController extends Controller
@@ -20,10 +21,21 @@ class NowController extends Controller
             'allow_unsafe_links' => false,
         ]);
 
+        $updatedAt = null;
+        if (! empty($now['updated_at'])) {
+            try {
+                $updatedAt = Carbon::parse((string) $now['updated_at'])
+                    ->timezone('Asia/Dhaka')
+                    ->format('M j, Y');
+            } catch (\Throwable) {
+                $updatedAt = null;
+            }
+        }
+
         return view('public.now', [
             'title' => (string) ($now['title'] ?? 'What I am doing now'),
             'bodyHtml' => $html,
-            'updatedAt' => $now['updated_at'] ?? null,
+            'updatedAt' => $updatedAt,
         ]);
     }
 }

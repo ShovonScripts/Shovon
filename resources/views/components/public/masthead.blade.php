@@ -2,7 +2,7 @@
     'items' => [],
 ])
 
-<header class="border-b-2 border-ink bg-paper" x-data="{ open: false }">
+<header class="border-b-2 border-ink bg-paper" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
     <div class="editorial-container">
         <div class="flex min-h-[68px] items-center justify-between gap-4 py-3">
             <a
@@ -13,8 +13,8 @@
             </a>
 
             @if (! empty($items))
-                <nav aria-label="Primary navigation" class="hidden md:block">
-                    <ul class="flex items-center gap-6">
+                <nav aria-label="Primary navigation" class="hidden lg:block">
+                    <ul class="flex items-center gap-5 xl:gap-6">
                         @foreach ($items as $item)
                             @php
                                 $active = $item['active'] ?? false;
@@ -34,7 +34,7 @@
 
                 <button
                     type="button"
-                    class="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center border border-rule bg-paper text-ink transition-colors duration-150 hover:border-ink md:hidden"
+                    class="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center border border-rule bg-paper text-ink transition-colors duration-150 hover:border-ink lg:hidden"
                     @click="open = !open"
                     :aria-expanded="open.toString()"
                     aria-controls="mobile-primary-nav"
@@ -73,7 +73,7 @@
                 aria-label="Mobile navigation"
                 x-cloak
                 x-show="open"
-                class="border-t border-rule py-3 md:hidden"
+                class="border-t border-rule py-3 lg:hidden"
             >
                 <ul class="flex flex-col">
                     @foreach ($items as $item)
@@ -94,7 +94,7 @@
             </nav>
 
             <noscript>
-                <nav aria-label="Primary navigation (no script)" class="border-t border-rule py-2 md:hidden">
+                <nav aria-label="Primary navigation (no script)" class="border-t border-rule py-2 lg:hidden">
                     <ul class="flex flex-wrap gap-x-5 gap-y-1">
                         @foreach ($items as $item)
                             <li>

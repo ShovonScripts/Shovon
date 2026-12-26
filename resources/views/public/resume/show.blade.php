@@ -152,9 +152,8 @@
                         <ul class="mt-3 list-disc space-y-1 pl-5 font-serif text-base text-ink">
                             @foreach ($certifications as $cert)
                                 <li>
-                                    <strong>{{ $cert['name'] }}</strong>
-                                    @if (! empty($cert['issuer'])) , {{ $cert['issuer'] }} @endif
-                                    @if (! empty($cert['issued_on'])) ({{ $cert['issued_on'] }}) @endif
+                                    <strong>{{ $cert['name'] }}</strong>@if (! empty($cert['issuer'])), {{ $cert['issuer'] }}@endif
+                                    @if (! empty($cert['issued_on'])) ({{ $cert['issued_on'] }})@endif
                                 </li>
                             @endforeach
                         </ul>

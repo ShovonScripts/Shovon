@@ -9,6 +9,7 @@ use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\ResumeVariant;
+use App\Models\SiteSetting;
 use App\Models\Skill;
 use Illuminate\Support\Facades\Route;
 
@@ -91,6 +92,15 @@ class PublicNavigation
                 'label' => 'Insights',
                 'href' => route('insights.index'),
                 'active' => request()->routeIs('insights.*'),
+            ];
+        }
+
+        $now = SiteSetting::getValue('now_page');
+        if (Route::has('now') && ! empty($now['is_published'])) {
+            $items[] = [
+                'label' => 'Now',
+                'href' => route('now'),
+                'active' => request()->routeIs('now'),
             ];
         }
 
