@@ -58,10 +58,7 @@ const remove = (item: NavRow) => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
-            <Heading
-                title="Navigation"
-                description="Manage custom header and footer navigation links."
-            />
+            <Heading title="Navigation" description="Manage custom header and footer navigation links." />
 
             <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
                 {{ status }}
@@ -76,7 +73,7 @@ const remove = (item: NavRow) => {
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-semibold">
                                 {{ item.label }}
-                                <span class="ml-1.5 border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted-foreground">
+                                <span class="ml-1.5 border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase">
                                     {{ item.location }}
                                 </span>
                             </p>

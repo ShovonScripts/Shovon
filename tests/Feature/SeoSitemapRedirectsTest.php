@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\Redirect;
 use App\Models\SeoMeta;
+use App\Models\SiteSetting;
 use App\Models\Skill;
 use App\Models\SkillCategory;
 use App\Models\User;
@@ -77,12 +78,20 @@ it('generates sitemap.xml containing only published public URLs', function () {
         'published_at' => now()->subDay(),
     ]);
 
+    SiteSetting::setValue('now_page', [
+        'title' => 'Now',
+        'body_markdown' => 'Building things.',
+        'is_published' => true,
+        'updated_at' => now()->toAtomString(),
+    ]);
+
     $this->get('/sitemap.xml')
         ->assertOk()
         ->assertHeader('content-type', 'application/xml; charset=UTF-8')
         ->assertSee('/about')
         ->assertSee('/projects/public-case-study')
         ->assertSee('/expertise/public-skill')
+        ->assertSee('/now')
         ->assertSee('/contact')
         ->assertDontSee('/projects/unlisted-case-study')
         ->assertDontSee('/projects/draft-case-study')

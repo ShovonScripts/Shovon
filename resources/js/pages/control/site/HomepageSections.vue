@@ -94,11 +94,7 @@ const saveEdit = () => {
 };
 
 const toggleEnabled = (item: SectionRow) => {
-    router.put(
-        route('control.homepage-sections.update', { pageSection: item.id }),
-        { is_enabled: !item.is_enabled },
-        { preserveScroll: true },
-    );
+    router.put(route('control.homepage-sections.update', { pageSection: item.id }), { is_enabled: !item.is_enabled }, { preserveScroll: true });
 };
 
 const move = (index: number, direction: -1 | 1) => {
@@ -146,10 +142,7 @@ const configError = (fieldName: string): string | undefined => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <Heading
-                    title="Homepage sections"
-                    description="Enable, reorder, and configure the editorial bands on your public homepage."
-                />
+                <Heading title="Homepage sections" description="Enable, reorder, and configure the editorial bands on your public homepage." />
 
                 <a
                     href="/"
@@ -226,9 +219,7 @@ const configError = (fieldName: string): string | undefined => {
                             <Button type="button" variant="outline" size="sm" @click="toggleEnabled(item)">
                                 {{ item.is_enabled ? 'Hide' : 'Show' }}
                             </Button>
-                            <Button type="button" variant="outline" size="sm" @click="startEdit(item)">
-                                Configure
-                            </Button>
+                            <Button type="button" variant="outline" size="sm" @click="startEdit(item)"> Configure </Button>
                             <Button
                                 v-if="canDelete"
                                 type="button"
@@ -258,11 +249,7 @@ const configError = (fieldName: string): string | undefined => {
                             <div v-for="field in editingItem.fields" :key="field.name" class="space-y-1.5">
                                 <template v-if="field.type === 'boolean'">
                                     <label class="flex items-center gap-2 text-sm">
-                                        <input
-                                            v-model="editForm.config[field.name]"
-                                            type="checkbox"
-                                            class="h-4 w-4 border border-border"
-                                        />
+                                        <input v-model="editForm.config[field.name]" type="checkbox" class="h-4 w-4 border border-border" />
                                         <span>{{ field.label }}</span>
                                     </label>
                                 </template>

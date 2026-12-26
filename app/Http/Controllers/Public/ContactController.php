@@ -68,7 +68,7 @@ class ContactController extends Controller
         }
 
         if (! is_string($encryptedTimestamp) || $encryptedTimestamp === '') {
-            return false;
+            return true;
         }
 
         try {

@@ -49,11 +49,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="border border-border bg-card p-5">
-                    <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Page views ({{ props.days }}d)</p>
+                    <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Page views ({{ props.days }}d)</p>
                     <p class="mt-2 font-mono text-3xl font-bold">{{ props.totalViews }}</p>
                 </div>
                 <div class="border border-border bg-card p-5">
-                    <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Resume downloads ({{ props.days }}d)</p>
+                    <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Resume downloads ({{ props.days }}d)</p>
                     <p class="mt-2 font-mono text-3xl font-bold">{{ props.totalDownloads }}</p>
                 </div>
             </div>

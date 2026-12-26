@@ -79,6 +79,11 @@ it('uploads documents privately to local disk and blocks guests from downloading
     auth()->logout();
     $this->get("/control/content/documents/{$doc->id}/download")->assertRedirect('/login');
 
+    $editor = User::factory()->withTwoFactor()->editor()->create();
+    $this->actingAs($editor)
+        ->get("/control/content/documents/{$doc->id}/download")
+        ->assertForbidden();
+
     $this->actingAs($owner)
         ->get("/control/content/documents/{$doc->id}/download")
         ->assertOk();

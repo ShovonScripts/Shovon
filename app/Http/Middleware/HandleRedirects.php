@@ -15,7 +15,7 @@ class HandleRedirects
             return $next($request);
         }
 
-        if ($request->is('control', 'control/*', 'settings', 'settings/*', 'login', 'logout', 'up')) {
+        if ($request->is('control', 'control/*', 'settings', 'settings/*', 'login', 'logout', 'up', 'sitemap.xml', 'robots.txt', 'favicon.ico', 'build/*', 'storage/*')) {
             return $next($request);
         }
 

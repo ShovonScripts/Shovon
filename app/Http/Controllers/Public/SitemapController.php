@@ -10,6 +10,7 @@ use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\ResumeVariant;
+use App\Models\SiteSetting;
 use App\Models\Skill;
 use Illuminate\Http\Response;
 
@@ -64,6 +65,11 @@ class SitemapController extends Controller
 
         if (CreativeWork::query()->published()->exists()) {
             $urls[] = ['loc' => route('creative'), 'lastmod' => null];
+        }
+
+        $now = SiteSetting::getValue('now_page');
+        if (! empty($now['is_published'])) {
+            $urls[] = ['loc' => route('now'), 'lastmod' => $now['updated_at'] ?? null];
         }
 
         $articles = Article::query()->published()->orderBy('slug')->get(['slug', 'updated_at']);

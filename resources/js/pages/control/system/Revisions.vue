@@ -61,9 +61,7 @@ const restore = (rev: RevisionRow) => {
                             <span class="font-mono text-xs text-muted-foreground">#{{ rev.id }}</span>
                             {{ rev.type }} #{{ rev.record_id }}
                         </p>
-                        <p class="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                            {{ rev.created_at }} &middot; by {{ rev.user_name }}
-                        </p>
+                        <p class="mt-0.5 font-mono text-[11px] text-muted-foreground">{{ rev.created_at }} &middot; by {{ rev.user_name }}</p>
                     </div>
                     <Button v-if="rev.can_restore" type="button" variant="outline" size="sm" @click="restore(rev)">
                         <History class="mr-1.5 h-3.5 w-3.5" />

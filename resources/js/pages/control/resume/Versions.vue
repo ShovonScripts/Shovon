@@ -102,11 +102,7 @@ const retryPdf = (version: VersionRow) => {
                     </div>
 
                     <div v-else class="space-y-3">
-                        <div
-                            v-for="ver in versions"
-                            :key="ver.id"
-                            class="border border-border bg-card p-4"
-                        >
+                        <div v-for="ver in versions" :key="ver.id" class="border border-border bg-card p-4">
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
@@ -114,14 +110,15 @@ const retryPdf = (version: VersionRow) => {
                                         <span class="border border-border px-1.5 py-0.5 font-mono text-xs">v{{ ver.version }}</span>
                                         <span
                                             v-if="ver.is_public"
-                                            class="bg-foreground px-1.5 py-0.5 text-[10px] font-semibold uppercase text-background"
+                                            class="bg-foreground px-1.5 py-0.5 text-[10px] font-semibold text-background uppercase"
                                         >
                                             Public
                                         </span>
                                         <span
                                             class="border px-1.5 py-0.5 font-mono text-[10px] uppercase"
                                             :class="{
-                                                'border-border text-muted-foreground': ver.pdf_status === 'pending' || ver.pdf_status === 'generating',
+                                                'border-border text-muted-foreground':
+                                                    ver.pdf_status === 'pending' || ver.pdf_status === 'generating',
                                                 'border-foreground/30 text-foreground': ver.pdf_status === 'ready',
                                                 'border-destructive/50 text-destructive': ver.pdf_status === 'failed',
                                             }"
@@ -158,23 +155,11 @@ const retryPdf = (version: VersionRow) => {
                                         <Download class="h-3.5 w-3.5" />
                                         PDF
                                     </a>
-                                    <Button
-                                        v-if="ver.pdf_status === 'failed'"
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        @click="retryPdf(ver)"
-                                    >
+                                    <Button v-if="ver.pdf_status === 'failed'" type="button" variant="outline" size="sm" @click="retryPdf(ver)">
                                         <RefreshCw class="mr-1.5 h-3.5 w-3.5" />
                                         Retry PDF
                                     </Button>
-                                    <Button
-                                        v-if="!ver.is_public"
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        @click="publishVersion(ver)"
-                                    >
+                                    <Button v-if="!ver.is_public" type="button" variant="outline" size="sm" @click="publishVersion(ver)">
                                         <Globe class="mr-1.5 h-3.5 w-3.5" />
                                         Set public
                                     </Button>

@@ -182,7 +182,12 @@ const deleteWork = (work: WorkRow) => {
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div class="space-y-1.5">
                                 <Label for="crv-cat">Category</Label>
-                                <select id="crv-cat" v-model="form.creative_category_id" class="h-10 w-full border border-input bg-background px-3 text-sm" required>
+                                <select
+                                    id="crv-cat"
+                                    v-model="form.creative_category_id"
+                                    class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                    required
+                                >
                                     <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
                                 </select>
                             </div>
@@ -206,13 +211,22 @@ const deleteWork = (work: WorkRow) => {
 
                         <div class="space-y-1.5">
                             <Label for="crv-desc">Description</Label>
-                            <textarea id="crv-desc" v-model="form.description" rows="4" class="w-full border border-input bg-background px-3 py-2 text-sm" />
+                            <textarea
+                                id="crv-desc"
+                                v-model="form.description"
+                                rows="4"
+                                class="w-full border border-input bg-background px-3 py-2 text-sm"
+                            />
                         </div>
 
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div class="space-y-1.5">
                                 <Label for="crv-perm">Permission</Label>
-                                <select id="crv-perm" v-model="form.permission_status" class="h-10 w-full border border-input bg-background px-3 text-sm">
+                                <select
+                                    id="crv-perm"
+                                    v-model="form.permission_status"
+                                    class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                >
                                     <option value="pending">Pending</option>
                                     <option value="granted">Granted</option>
                                     <option value="not_required">Not required</option>

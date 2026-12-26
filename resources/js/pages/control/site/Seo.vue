@@ -122,7 +122,12 @@ const deleteRedirect = (item: RedirectRow) => {
 
                         <div class="space-y-1">
                             <Label :for="`seo-title-${page.page_key}`" class="text-xs">Title override</Label>
-                            <Input :id="`seo-title-${page.page_key}`" v-model="page.title" type="text" placeholder="Leave blank for automatic title" />
+                            <Input
+                                :id="`seo-title-${page.page_key}`"
+                                v-model="page.title"
+                                type="text"
+                                placeholder="Leave blank for automatic title"
+                            />
                         </div>
 
                         <div class="space-y-1">
@@ -197,7 +202,11 @@ const deleteRedirect = (item: RedirectRow) => {
 
                         <div class="space-y-1">
                             <Label for="redir-code" class="text-xs">HTTP status</Label>
-                            <select id="redir-code" v-model.number="redirectForm.code" class="h-10 w-full border border-input bg-background px-3 text-sm">
+                            <select
+                                id="redir-code"
+                                v-model.number="redirectForm.code"
+                                class="h-10 w-full border border-input bg-background px-3 text-sm"
+                            >
                                 <option :value="301">301 (Permanent)</option>
                                 <option :value="302">302 (Temporary)</option>
                             </select>

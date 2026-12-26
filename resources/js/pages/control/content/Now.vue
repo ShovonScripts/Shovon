@@ -41,10 +41,7 @@ const submit = () => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <Heading
-                    title="Now page"
-                    description="Share what you are currently focused on. Last-updated date updates automatically on save."
-                />
+                <Heading title="Now page" description="Share what you are currently focused on. Last-updated date updates automatically on save." />
                 <a
                     v-if="props.now.is_published"
                     href="/now"
@@ -70,7 +67,13 @@ const submit = () => {
 
                 <div class="space-y-1.5">
                     <Label for="now-body">Markdown content</Label>
-                    <textarea id="now-body" v-model="form.body_markdown" rows="10" required class="w-full border border-input bg-background px-3 py-2 font-mono text-xs" />
+                    <textarea
+                        id="now-body"
+                        v-model="form.body_markdown"
+                        rows="10"
+                        required
+                        class="w-full border border-input bg-background px-3 py-2 font-mono text-xs"
+                    />
                     <InputError :message="form.errors.body_markdown" />
                 </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Control;
 
+use App\Enums\RoleName;
 use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
@@ -19,7 +20,10 @@ class DocumentController extends Controller
 {
     public function index(Request $request): Response
     {
+        $isOwner = $request->user()?->hasRole(RoleName::Owner->value) ?? false;
+
         $documents = Document::query()
+            ->when(! $isOwner, fn ($q) => $q->where('visibility', '!=', Visibility::Private->value))
             ->latest('id')
             ->get()
             ->map(fn (Document $doc) => [
@@ -75,8 +79,12 @@ class DocumentController extends Controller
         return back()->with('status', 'Document uploaded privately.');
     }
 
-    public function download(Document $document): StreamedResponse
+    public function download(Request $request, Document $document): StreamedResponse
     {
+        abort_if(
+            $document->visibility === Visibility::Private && ! ($request->user()?->hasRole(RoleName::Owner->value) ?? false),
+            403
+        );
         abort_unless(Storage::disk('local')->exists($document->file_path), 404);
 
         return Storage::disk('local')->download($document->file_path, $document->original_name);

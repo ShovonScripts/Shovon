@@ -86,7 +86,8 @@ const remove = (doc: DocumentRow) => {
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-semibold">{{ doc.title }}</p>
                             <p class="font-mono text-[11px] text-muted-foreground">
-                                {{ props.types[doc.type] ?? doc.type }} &middot; {{ doc.visibility }} &middot; {{ doc.size_kb }} KB &middot; {{ doc.created_at }}
+                                {{ props.types[doc.type] ?? doc.type }} &middot; {{ doc.visibility }} &middot; {{ doc.size_kb }} KB &middot;
+                                {{ doc.created_at }}
                             </p>
                         </div>
                         <div class="flex shrink-0 items-center gap-1.5">

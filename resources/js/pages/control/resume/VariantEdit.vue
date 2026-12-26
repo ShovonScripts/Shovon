@@ -103,11 +103,7 @@ const moveItem = (sectionKey: string, index: number, direction: -1 | 1) => {
     const [moved] = ids.splice(index, 1);
     ids.splice(target, 0, moved);
 
-    router.post(
-        route('control.resume-items.reorder', { resumeVariant: props.variant.id }),
-        { section: sectionKey, ids },
-        { preserveScroll: true },
-    );
+    router.post(route('control.resume-items.reorder', { resumeVariant: props.variant.id }), { section: sectionKey, ids }, { preserveScroll: true });
 };
 
 const startOverride = (item: ResumeItemRow) => {
@@ -129,10 +125,7 @@ const saveOverride = (item: ResumeItemRow) => {
 };
 
 const removeItem = (item: ResumeItemRow) => {
-    router.delete(
-        route('control.resume-items.destroy', { resumeVariant: props.variant.id, resumeItem: item.id }),
-        { preserveScroll: true },
-    );
+    router.delete(route('control.resume-items.destroy', { resumeVariant: props.variant.id, resumeItem: item.id }), { preserveScroll: true });
 };
 </script>
 
@@ -245,11 +238,7 @@ const removeItem = (item: ResumeItemRow) => {
                 </div>
 
                 <div class="space-y-6 lg:col-span-8">
-                    <div
-                        v-for="(sectionLabel, sectionKey) in props.sections"
-                        :key="sectionKey"
-                        class="border border-border bg-card p-5"
-                    >
+                    <div v-for="(sectionLabel, sectionKey) in props.sections" :key="sectionKey" class="border border-border bg-card p-5">
                         <div class="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
                             <h2 class="text-sm font-semibold">
                                 {{ sectionLabel }}
@@ -265,11 +254,7 @@ const removeItem = (item: ResumeItemRow) => {
                                     :aria-label="`Select ${sectionLabel} item`"
                                 >
                                     <option value="">Add {{ sectionLabel.toLowerCase() }}...</option>
-                                    <option
-                                        v-for="candidate in availableCandidates(sectionKey)"
-                                        :key="candidate.id"
-                                        :value="candidate.id"
-                                    >
+                                    <option v-for="candidate in availableCandidates(sectionKey)" :key="candidate.id" :value="candidate.id">
                                         {{ candidate.label }}{{ !candidate.is_publicly_visible ? ' [not public]' : '' }}
                                     </option>
                                 </select>
@@ -285,24 +270,20 @@ const removeItem = (item: ResumeItemRow) => {
                         </p>
 
                         <ul v-else class="mt-3 divide-y divide-border">
-                            <li
-                                v-for="(item, index) in props.groupedItems[sectionKey]"
-                                :key="item.id"
-                                class="py-3"
-                            >
+                            <li v-for="(item, index) in props.groupedItems[sectionKey]" :key="item.id" class="py-3">
                                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <span class="text-sm font-medium">{{ item.title }}</span>
                                             <span
                                                 v-if="!item.is_publicly_visible"
-                                                class="border border-destructive/40 px-1.5 py-0.5 text-[10px] font-medium uppercase text-destructive"
+                                                class="border border-destructive/40 px-1.5 py-0.5 text-[10px] font-medium text-destructive uppercase"
                                             >
                                                 Not public
                                             </span>
                                             <span
                                                 v-if="item.override_text"
-                                                class="border border-border px-1.5 py-0.5 text-[10px] uppercase text-muted-foreground"
+                                                class="border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground uppercase"
                                             >
                                                 Custom text
                                             </span>
@@ -333,9 +314,7 @@ const removeItem = (item: ResumeItemRow) => {
                                         >
                                             <ArrowDown class="h-3.5 w-3.5" />
                                         </Button>
-                                        <Button type="button" variant="outline" size="sm" @click="startOverride(item)">
-                                            Override text
-                                        </Button>
+                                        <Button type="button" variant="outline" size="sm" @click="startOverride(item)"> Override text </Button>
                                         <Button
                                             v-if="canDelete"
                                             type="button"

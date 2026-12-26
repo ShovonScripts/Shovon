@@ -90,11 +90,7 @@ const deleteMessage = (msg: MessageRow) => {
             </div>
 
             <div v-else class="space-y-3">
-                <article
-                    v-for="msg in messages.data"
-                    :key="msg.id"
-                    class="border border-border bg-card p-5"
-                >
+                <article v-for="msg in messages.data" :key="msg.id" class="border border-border bg-card p-5">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
@@ -115,7 +111,7 @@ const deleteMessage = (msg: MessageRow) => {
                                 </span>
                             </div>
                             <p v-if="msg.subject" class="mt-1 text-sm font-medium">{{ msg.subject }}</p>
-                            <p class="mt-2 whitespace-pre-line text-sm text-foreground">{{ msg.message }}</p>
+                            <p class="mt-2 text-sm whitespace-pre-line text-foreground">{{ msg.message }}</p>
                             <p class="mt-2 font-mono text-[11px] text-muted-foreground">{{ msg.created_at }}</p>
                         </div>
 

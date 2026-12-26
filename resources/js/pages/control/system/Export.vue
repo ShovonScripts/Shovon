@@ -27,16 +27,14 @@ const csvDatasets = [
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
-            <Heading
-                title="Data export"
-                description="Download a portable copy of your profile data in JSON or CSV format. Owner access only."
-            />
+            <Heading title="Data export" description="Download a portable copy of your profile data in JSON or CSV format. Owner access only." />
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <section class="border border-border bg-card p-6">
                     <h2 class="text-sm font-semibold">Full JSON archive</h2>
                     <p class="mt-2 text-xs text-muted-foreground">
-                        Includes profile, social links, experiences, education, certifications, achievements, skills, projects, articles, and creative works.
+                        Includes profile, social links, experiences, education, certifications, achievements, skills, projects, articles, and creative
+                        works.
                     </p>
                     <a
                         :href="route('control.system.export.json')"

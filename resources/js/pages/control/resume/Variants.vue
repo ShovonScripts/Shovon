@@ -83,7 +83,8 @@ const deleteVariant = (variant: VariantRow) => {
                     <div v-if="items.length === 0" class="border border-dashed border-border p-8 text-center">
                         <h2 class="text-base font-semibold">No resume variants yet</h2>
                         <p class="mt-2 text-sm text-muted-foreground">
-                            Create your first targeted variant on the right (for example: Full-Stack Developer, Digital Systems &amp; Product, or Complete CV).
+                            Create your first targeted variant on the right (for example: Full-Stack Developer, Digital Systems &amp; Product, or
+                            Complete CV).
                         </p>
                     </div>
 
@@ -96,7 +97,7 @@ const deleteVariant = (variant: VariantRow) => {
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h3 class="text-sm font-semibold">{{ variant.name }}</h3>
-                                    <span class="border border-border px-1.5 py-0.5 font-mono text-[11px] uppercase text-muted-foreground">
+                                    <span class="border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground uppercase">
                                         {{ variant.visibility }}
                                     </span>
                                     <span class="font-mono text-xs text-muted-foreground">

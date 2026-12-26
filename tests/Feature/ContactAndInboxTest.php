@@ -66,7 +66,14 @@ it('flags honeypot and too-fast submissions as spam without notifying owner', fu
         'form_loaded_at' => Crypt::encryptString((string) now()->timestamp),
     ])->assertRedirect();
 
-    expect(ContactMessage::query()->where('status', 'spam')->count())->toBe(2);
+    // Missing form_loaded_at timestamp
+    $this->post('/contact', [
+        'name' => 'Stripped Bot',
+        'email' => 'stripped@example.test',
+        'message' => 'Submitted with timing token stripped.',
+    ])->assertRedirect();
+
+    expect(ContactMessage::query()->where('status', 'spam')->count())->toBe(3);
     Notification::assertNothingSent();
 });
 

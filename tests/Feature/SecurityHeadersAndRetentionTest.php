@@ -17,7 +17,8 @@ it('sends security headers on public responses', function () {
         ->assertHeader('Content-Security-Policy-Report-Only');
 
     expect($response->headers->get('Content-Security-Policy-Report-Only'))
-        ->toContain("frame-ancestors 'none'");
+        ->toContain("frame-ancestors 'none'")
+        ->toContain("frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com");
 });
 
 it('sends HSTS header on HTTPS requests', function () {

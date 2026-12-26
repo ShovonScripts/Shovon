@@ -173,7 +173,12 @@ const deleteArticle = (article: ArticleRow) => {
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div class="space-y-1.5">
                                 <Label for="art-cat">Category</Label>
-                                <select id="art-cat" v-model="form.article_category_id" class="h-10 w-full border border-input bg-background px-3 text-sm" required>
+                                <select
+                                    id="art-cat"
+                                    v-model="form.article_category_id"
+                                    class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                    required
+                                >
                                     <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
                                 </select>
                                 <InputError :message="form.errors.article_category_id" />
@@ -199,7 +204,13 @@ const deleteArticle = (article: ArticleRow) => {
 
                         <div class="space-y-1.5">
                             <Label for="art-body">Markdown content</Label>
-                            <textarea id="art-body" v-model="form.body_markdown" rows="10" required class="w-full border border-input bg-background px-3 py-2 font-mono text-xs" />
+                            <textarea
+                                id="art-body"
+                                v-model="form.body_markdown"
+                                rows="10"
+                                required
+                                class="w-full border border-input bg-background px-3 py-2 font-mono text-xs"
+                            />
                             <InputError :message="form.errors.body_markdown" />
                         </div>
 

@@ -13,9 +13,12 @@ class TrackPageView
     {
         $response = $next($request);
 
+        $contentType = (string) $response->headers->get('Content-Type', '');
+
         if (
             ! $request->isMethod('GET')
             || $response->getStatusCode() !== 200
+            || ($contentType !== '' && ! str_contains(strtolower($contentType), 'text/html'))
             || $request->user() !== null
             || $request->is('control', 'control/*', 'settings', 'settings/*', 'login', 'logout', 'up', 'sitemap.xml', 'robots.txt', 'resume/*/download', '_styleguide')
             || $this->isBot((string) $request->userAgent())
