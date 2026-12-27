@@ -13,19 +13,19 @@
                 <a
                     href="{{ $prevUrl }}"
                     rel="prev"
-                    class="inline-flex min-h-[44px] items-center border border-rule bg-paper px-4 font-sans text-sm font-medium text-ink transition-colors duration-150 hover:border-ink hover:text-accent"
+                    class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border border-rule bg-paper px-5 font-sans text-sm font-medium text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover"
                 >
                     &larr; Previous
                 </a>
             @else
-                <span class="inline-flex min-h-[44px] items-center border border-rule bg-paper-muted px-4 font-sans text-sm text-ink-muted">
+                <span class="inline-flex min-h-[44px] items-center rounded-full border border-rule bg-paper-muted px-5 font-sans text-sm text-ink-muted">
                     &larr; Previous
                 </span>
             @endif
         </div>
 
         @if (! empty($pages))
-            <ul class="flex flex-wrap items-center gap-1">
+            <ul class="flex flex-wrap items-center gap-1.5">
                 @foreach ($pages as $page)
                     @php
                         $number = $page['number'];
@@ -35,14 +35,14 @@
                         @if ($isCurrent)
                             <span
                                 aria-current="page"
-                                class="inline-flex h-[44px] min-w-[44px] items-center justify-center border border-ink bg-ink px-3 font-mono text-sm font-medium text-paper"
+                                class="inline-flex h-[44px] min-w-[44px] items-center justify-center rounded-full bg-accent px-3 font-mono text-sm font-semibold text-paper shadow-sm"
                             >
                                 {{ $number }}
                             </span>
                         @else
                             <a
                                 href="{{ $page['url'] }}"
-                                class="inline-flex h-[44px] min-w-[44px] items-center justify-center border border-rule bg-paper px-3 font-mono text-sm text-ink transition-colors duration-150 hover:border-ink hover:text-accent"
+                                class="google-pill-interactive inline-flex h-[44px] min-w-[44px] items-center justify-center rounded-full border border-rule bg-paper px-3 font-mono text-sm text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover"
                             >
                                 {{ $number }}
                             </a>
@@ -61,12 +61,12 @@
                 <a
                     href="{{ $nextUrl }}"
                     rel="next"
-                    class="inline-flex min-h-[44px] items-center border border-rule bg-paper px-4 font-sans text-sm font-medium text-ink transition-colors duration-150 hover:border-ink hover:text-accent"
+                    class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border border-rule bg-paper px-5 font-sans text-sm font-medium text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover"
                 >
                     Next &rarr;
                 </a>
             @else
-                <span class="inline-flex min-h-[44px] items-center border border-rule bg-paper-muted px-4 font-sans text-sm text-ink-muted">
+                <span class="inline-flex min-h-[44px] items-center rounded-full border border-rule bg-paper-muted px-5 font-sans text-sm text-ink-muted">
                     Next &rarr;
                 </span>
             @endif

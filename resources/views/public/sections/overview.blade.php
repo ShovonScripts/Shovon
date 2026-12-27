@@ -1,15 +1,20 @@
 @if (! empty($data['has_data']))
-    <section class="border-b border-rule bg-paper-muted py-12 md:py-16">
+    <section class="border-b border-rule bg-paper-muted py-14 md:py-20">
         <div class="editorial-container">
-            <x-public.section-header
-                :eyebrow="$data['eyebrow'] ?? 'Overview'"
-                :title="$data['title'] ?? 'Profile at a glance'"
-            />
+            <div data-reveal>
+                <x-public.section-header
+                    :eyebrow="$data['eyebrow'] ?? 'Overview'"
+                    :title="$data['title'] ?? 'Profile at a glance'"
+                />
+            </div>
 
-            <dl class="mt-8 grid grid-cols-1 gap-px border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-4">
+            <dl class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @if (! empty($data['experience_duration']))
-                    <div class="bg-paper p-6">
-                        <dt class="font-sans text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                    <div class="google-card p-6" data-reveal data-reveal-delay="0">
+                        <div class="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-google-blue-soft">
+                            <span class="h-2.5 w-2.5 rounded-full bg-google-blue" aria-hidden="true"></span>
+                        </div>
+                        <dt class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
                             Experience
                         </dt>
                         <dd class="mt-2 font-display text-3xl font-bold tracking-tight text-ink">
@@ -22,8 +27,11 @@
                 @endif
 
                 @if (($data['competency_categories_count'] ?? 0) > 0)
-                    <div class="bg-paper p-6">
-                        <dt class="font-sans text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                    <div class="google-card p-6" data-reveal data-reveal-delay="70">
+                        <div class="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-google-green-soft">
+                            <span class="h-2.5 w-2.5 rounded-full bg-google-green" aria-hidden="true"></span>
+                        </div>
+                        <dt class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
                             Competency pillars
                         </dt>
                         <dd class="mt-2 font-display text-3xl font-bold tracking-tight text-ink">
@@ -36,8 +44,11 @@
                 @endif
 
                 @if (($data['published_projects_count'] ?? 0) > 0)
-                    <div class="bg-paper p-6">
-                        <dt class="font-sans text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                    <div class="google-card p-6" data-reveal data-reveal-delay="140">
+                        <div class="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-google-yellow-soft">
+                            <span class="h-2.5 w-2.5 rounded-full bg-google-yellow" aria-hidden="true"></span>
+                        </div>
+                        <dt class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
                             Case studies
                         </dt>
                         <dd class="mt-2 font-display text-3xl font-bold tracking-tight text-ink">
@@ -50,11 +61,14 @@
                 @endif
 
                 @if (! empty($data['industries']))
-                    <div class="bg-paper p-6">
-                        <dt class="font-sans text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                    <div class="google-card p-6" data-reveal data-reveal-delay="210">
+                        <div class="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-google-red-soft">
+                            <span class="h-2.5 w-2.5 rounded-full bg-google-red" aria-hidden="true"></span>
+                        </div>
+                        <dt class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
                             Industries
                         </dt>
-                        <dd class="mt-2 font-serif text-base leading-snug text-ink">
+                        <dd class="mt-2 font-sans text-base font-medium leading-snug text-ink">
                             {{ implode(', ', $data['industries']) }}
                         </dd>
                     </div>
@@ -62,13 +76,13 @@
             </dl>
 
             @if (! empty($data['tools']) || ! empty($data['responsibilities']))
-                <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12">
+                <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-12">
                     @if (! empty($data['tools']))
-                        <div class="{{ ! empty($data['responsibilities']) ? 'md:col-span-5' : 'md:col-span-12' }}">
-                            <h3 class="font-sans text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                        <div class="google-card p-6 {{ ! empty($data['responsibilities']) ? 'md:col-span-5' : 'md:col-span-12' }}" data-reveal>
+                            <h3 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
                                 Technology stack
                             </h3>
-                            <ul class="mt-3 flex flex-wrap gap-2" aria-label="Technology stack">
+                            <ul class="mt-4 flex flex-wrap gap-2" aria-label="Technology stack">
                                 @foreach ($data['tools'] as $tool)
                                     <li>
                                         <x-public.tag>{{ $tool }}</x-public.tag>
@@ -79,14 +93,14 @@
                     @endif
 
                     @if (! empty($data['responsibilities']))
-                        <div class="{{ ! empty($data['tools']) ? 'md:col-span-7' : 'md:col-span-12' }}">
-                            <h3 class="font-sans text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                        <div class="google-card p-6 {{ ! empty($data['tools']) ? 'md:col-span-7' : 'md:col-span-12' }}" data-reveal data-reveal-delay="80">
+                            <h3 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
                                 Key responsibilities
                             </h3>
-                            <ul class="mt-3 space-y-2 border-t border-rule pt-3 font-serif text-base leading-relaxed text-ink">
+                            <ul class="mt-4 space-y-2.5 font-sans text-sm leading-relaxed text-ink md:text-base">
                                 @foreach ($data['responsibilities'] as $item)
                                     <li class="flex gap-3">
-                                        <span class="mt-2.5 h-1.5 w-1.5 shrink-0 bg-accent" aria-hidden="true"></span>
+                                        <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
                                         <span>{{ $item }}</span>
                                     </li>
                                 @endforeach

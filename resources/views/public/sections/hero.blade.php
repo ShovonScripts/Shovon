@@ -10,23 +10,29 @@
     $location = $profile['location'] ?? 'Dhaka, Bangladesh';
 @endphp
 
-<section class="border-b border-rule bg-paper py-12 md:py-24">
+<section class="google-hero-surface border-b border-rule bg-paper py-14 md:py-24">
     <div class="editorial-container">
-        <div class="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end">
-            <div class="{{ ! empty($profile['portrait_url']) ? 'md:col-span-8' : 'md:col-span-9' }}">
-                <p class="font-sans text-xs font-semibold tracking-[0.14em] text-ink-muted uppercase">
-                    {{ $location }}
-                    @if (! empty($profile['availability']))
-                        &middot; {{ $profile['availability'] }}
-                    @endif
-                </p>
-                <h1 class="display-hero mt-3 font-display font-bold tracking-tight text-ink">
+        <div class="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-center">
+            <div class="{{ ! empty($profile['portrait_url']) ? 'md:col-span-8' : 'md:col-span-8' }} google-hero-stagger">
+                <div class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper px-4 py-1.5 font-sans text-xs font-medium text-ink-muted shadow-xs">
+                    <span class="h-2 w-2 rounded-full {{ ! empty($profile['availability']) ? 'bg-google-green' : 'bg-google-blue' }}" aria-hidden="true"></span>
+                    <span>
+                        {{ $location }}
+                        @if (! empty($profile['availability']))
+                            &middot; {{ $profile['availability'] }}
+                        @endif
+                    </span>
+                </div>
+
+                <h1 class="display-hero mt-5 font-display font-bold text-ink">
                     {{ $name }}
                 </h1>
-                <p class="mt-4 font-display text-2xl font-semibold text-accent md:text-3xl">
+
+                <p class="mt-4 font-display text-2xl font-semibold tracking-tight text-accent-hover md:text-3xl">
                     {{ $headline }}
                 </p>
-                <p class="editorial-measure mt-6 font-serif text-lg leading-relaxed text-ink-muted">
+
+                <p class="editorial-measure mt-5 font-sans text-lg leading-relaxed text-ink-muted">
                     {{ $subheadline }}
                 </p>
 
@@ -47,22 +53,30 @@
 
             @if (! empty($profile['portrait_url']))
                 <div class="md:col-span-4 md:flex md:justify-end">
-                    <img
-                        src="{{ $profile['portrait_url'] }}"
-                        alt="{{ $profile['portrait_alt'] ?? $name }}"
-                        width="320"
-                        height="320"
-                        fetchpriority="high"
-                        decoding="async"
-                        class="h-64 w-64 border border-rule object-cover md:h-72 md:w-72"
-                    />
+                    <div class="google-card overflow-hidden p-2">
+                        <img
+                            src="{{ $profile['portrait_url'] }}"
+                            alt="{{ $profile['portrait_alt'] ?? $name }}"
+                            width="320"
+                            height="320"
+                            fetchpriority="high"
+                            decoding="async"
+                            class="h-64 w-64 rounded-2xl object-cover md:h-72 md:w-72"
+                        />
+                    </div>
                 </div>
             @elseif (! $hasExperience && ! $hasProjects)
-                <div class="border-t border-rule pt-4 md:col-span-3 md:border-t-0 md:border-l md:pt-0 md:pl-6">
-                    <p class="font-sans text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                <div class="google-card p-6 md:col-span-4">
+                    <div class="mb-3 inline-flex items-center gap-1.5" aria-hidden="true">
+                        <span class="h-2 w-2 rounded-full bg-google-blue"></span>
+                        <span class="h-2 w-2 rounded-full bg-google-red"></span>
+                        <span class="h-2 w-2 rounded-full bg-google-yellow"></span>
+                        <span class="h-2 w-2 rounded-full bg-google-green"></span>
+                    </div>
+                    <p class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
                         Platform Status
                     </p>
-                    <p class="mt-2 font-serif text-base text-ink">
+                    <p class="mt-2 font-sans text-sm leading-relaxed text-ink">
                         Foundation ready. Public records will appear here as they are published.
                     </p>
                 </div>
@@ -70,16 +84,17 @@
         </div>
 
         @if ($showSocialLinks && ! empty($profile['social_links']))
-            <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-rule pt-4 font-sans text-sm" aria-label="Social links">
+            <ul class="mt-10 flex flex-wrap gap-2.5 border-t border-rule pt-6 font-sans text-sm" aria-label="Social links">
                 @foreach ($profile['social_links'] as $link)
                     <li>
                         <a
                             href="{{ $link['url'] }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex min-h-[44px] items-center text-ink underline decoration-rule underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                            class="google-pill-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-rule bg-paper px-4 font-medium text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover"
                         >
-                            {{ ucfirst($link['platform']) }}
+                            <span>{{ ucfirst($link['platform']) }}</span>
+                            <span class="text-xs text-ink-muted" aria-hidden="true">&nearr;</span>
                         </a>
                     </li>
                 @endforeach

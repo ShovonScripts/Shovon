@@ -13,7 +13,7 @@
     @endforeach
 
     @if (! $hasAnyPublishedContent)
-        <section class="bg-paper-muted py-12 md:py-16">
+        <section class="bg-paper-muted py-14 md:py-20">
             <div class="editorial-container">
                 <x-public.section-header eyebrow="Overview" title="Publishing in progress" />
 

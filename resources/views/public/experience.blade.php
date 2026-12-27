@@ -2,14 +2,16 @@
     title="Experience — Johirul Islam Shovon"
     description="Work history, responsibilities, and verified outcomes."
 >
-    <section class="bg-paper py-12 md:py-16">
+    <section class="google-hero-surface bg-paper py-14 md:py-20">
         <div class="editorial-container">
-            <x-public.section-header
-                as="h1"
-                eyebrow="Career"
-                title="Experience"
-                subtitle="Roles, responsibilities, and verified outcomes in reverse chronological order."
-            />
+            <div class="google-hero-stagger">
+                <x-public.section-header
+                    as="h1"
+                    eyebrow="Career"
+                    title="Experience"
+                    subtitle="Roles, responsibilities, and verified outcomes in reverse chronological order."
+                />
+            </div>
 
             @if (empty($experiences))
                 <div class="mt-8">
@@ -19,8 +21,8 @@
                     />
                 </div>
             @else
-                <div class="mt-6">
-                    @foreach ($experiences as $exp)
+                <div class="mt-10 space-y-5">
+                    @foreach ($experiences as $index => $exp)
                         <x-public.timeline-entry
                             :period="$exp['period']"
                             :location="$exp['location']"
@@ -29,6 +31,7 @@
                             :summary="$exp['summary']"
                             :items="$exp['bullets']"
                             :is-current="$exp['is_current']"
+                            data-reveal-delay="{{ ($index % 3) * 60 }}"
                         />
                     @endforeach
                 </div>

@@ -2,27 +2,29 @@
     title="Insights — Johirul Islam Shovon"
     description="Articles, research notes, and technical documentation."
 >
-    <section class="bg-paper py-12 md:py-16">
+    <section class="google-hero-surface bg-paper py-14 md:py-20">
         <div class="editorial-container">
-            <x-public.section-header
-                eyebrow="Writing"
-                title="Insights &amp; notes"
-                subtitle="Articles, research notes, and system documentation written in Markdown."
-                as="h1"
-            />
+            <div class="google-hero-stagger">
+                <x-public.section-header
+                    eyebrow="Writing"
+                    title="Insights &amp; notes"
+                    subtitle="Articles, research notes, and system documentation written in Markdown."
+                    as="h1"
+                />
+            </div>
 
             @if (! empty($categories))
-                <nav class="mt-6 flex flex-wrap gap-2 border-b border-rule pb-4" aria-label="Filter insights by category">
+                <nav class="mt-8 flex flex-wrap gap-2 border-b border-rule pb-5" aria-label="Filter insights by category">
                     <a
                         href="{{ route('insights.index') }}"
-                        class="inline-flex min-h-[44px] items-center border px-4 font-sans text-xs font-medium {{ ! $activeCategory ? 'border-ink bg-ink text-paper' : 'border-rule bg-paper text-ink hover:border-ink' }}"
+                        class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ ! $activeCategory ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
                     >
                         All
                     </a>
                     @foreach ($categories as $category)
                         <a
                             href="{{ route('insights.index', ['category' => $category['slug']]) }}"
-                            class="inline-flex min-h-[44px] items-center border px-4 font-sans text-xs font-medium {{ $activeCategory === $category['slug'] ? 'border-ink bg-ink text-paper' : 'border-rule bg-paper text-ink hover:border-ink' }}"
+                            class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ $activeCategory === $category['slug'] ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
                         >
                             {{ $category['name'] }}
                         </a>
@@ -38,31 +40,45 @@
                     />
                 </div>
             @else
-                <div class="mt-8 divide-y divide-rule border-t border-b border-rule">
-                    @foreach ($articles as $article)
-                        <article class="py-6">
-                            <p class="font-mono text-xs text-ink-muted">
-                                {{ $article['type_label'] }}
-                                @if (! empty($article['category_name']))
-                                    &middot; {{ $article['category_name'] }}
-                                @endif
+                <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+                    @foreach ($articles as $index => $article)
+                        <article class="google-card group flex flex-col p-6 md:p-7" data-reveal data-reveal-delay="{{ ($index % 2) * 70 }}">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 font-sans text-xs font-semibold text-accent-hover">
+                                    {{ $article['type_label'] }}
+                                    @if (! empty($article['category_name']))
+                                        &middot; {{ $article['category_name'] }}
+                                    @endif
+                                </span>
                                 @if (! empty($article['published_at']))
-                                    &middot; {{ $article['published_at'] }}
+                                    <span class="font-mono text-xs text-ink-muted">{{ $article['published_at'] }}</span>
                                 @endif
-                            </p>
-                            <h2 class="display-card mt-2 font-display font-bold tracking-tight text-ink">
+                            </div>
+
+                            <h2 class="display-card mt-4 font-display font-bold text-ink">
                                 <a
                                     href="{{ $article['url'] }}"
-                                    class="underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                                    class="transition-colors duration-200 group-hover:text-accent-hover"
                                 >
                                     {{ $article['title'] }}
                                 </a>
                             </h2>
+
                             @if (! empty($article['excerpt']))
-                                <p class="editorial-measure mt-2 font-serif text-base leading-relaxed text-ink-muted">
+                                <p class="mt-3 flex-1 font-sans text-base leading-relaxed text-ink-muted">
                                     {{ $article['excerpt'] }}
                                 </p>
                             @endif
+
+                            <div class="mt-5 border-t border-rule pt-3">
+                                <a
+                                    href="{{ $article['url'] }}"
+                                    class="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-sm font-semibold text-accent-hover transition-colors hover:text-accent"
+                                >
+                                    <span>Read article</span>
+                                    <span class="inline-block transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
                         </article>
                     @endforeach
                 </div>

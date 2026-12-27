@@ -10,21 +10,22 @@
     $tag = in_array($as, $allowedTags, true) ? $as : 'h2';
 @endphp
 
-<div {{ $attributes->merge(['class' => 'border-t-2 border-ink pt-4']) }}>
+<div {{ $attributes->merge(['class' => '']) }}>
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div class="max-w-3xl">
             @if ($eyebrow)
-                <p class="font-sans text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                <span class="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 font-sans text-xs font-semibold tracking-wide text-accent-hover">
+                    <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
                     {{ $eyebrow }}
-                </p>
+                </span>
             @endif
 
-            <{{ $tag }} class="display-section mt-1 font-display font-bold tracking-tight text-ink">
+            <{{ $tag }} class="display-section mt-3 font-display font-bold text-ink">
                 {{ $title }}
             </{{ $tag }}>
 
             @if ($subtitle)
-                <p class="editorial-measure mt-3 font-serif text-base text-ink-muted">
+                <p class="editorial-measure mt-3 font-sans text-base leading-relaxed text-ink-muted md:text-lg">
                     {{ $subtitle }}
                 </p>
             @endif

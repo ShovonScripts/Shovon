@@ -30,7 +30,7 @@ Single primary identity with supporting competencies; evidence attached to skill
 - Assets are built locally or in CI, never on the server.
 - PDFs are generated with mPDF (pure PHP, handles Bangla).
 - Media on local disk, behind the Laravel filesystem so S3-compatible storage can replace it.
-- Design: editorial, black/white/red (see `05-design-system.md`).
+- Design: Google Corporate / Material Design 3 (`about.google` aesthetic — crisp white and tonal grey surfaces, Google Blue `#1A73E8` primary with Google 4-color accents, rounded cards, pill controls, geometric sans typography, and smooth Material motion; see `05-design-system.md`).
 
 ## Open questions for the owner
 | ID | Question | Default until answered | Blocks |

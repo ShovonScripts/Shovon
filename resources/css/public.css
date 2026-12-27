@@ -5,17 +5,14 @@
 @source '../js/public.js';
 
 /* Self-hosted fonts (subsetted, font-display: swap via @fontsource) */
-@import '@fontsource/playfair-display/latin-400.css';
-@import '@fontsource/playfair-display/latin-600.css';
-@import '@fontsource/playfair-display/latin-700.css';
-
-@import '@fontsource/source-serif-4/latin-400.css';
-@import '@fontsource/source-serif-4/latin-400-italic.css';
-@import '@fontsource/source-serif-4/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
 
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-500.css';
 @import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
 
 @import '@fontsource/hind-siliguri/bengali-400.css';
 @import '@fontsource/hind-siliguri/bengali-500.css';
@@ -30,14 +27,21 @@
 @import './tokens.css';
 
 @layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
     html,
     body {
         background-color: var(--color-paper);
         color: var(--color-ink);
-        font-family: var(--font-serif);
-        font-size: 1.0625rem;
-        line-height: 1.6;
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        line-height: 1.65;
         overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
     }
 
     :focus-visible {
@@ -85,15 +89,155 @@
 }
 
 .display-hero {
-    font-size: clamp(2.25rem, 4.5vw, 4rem);
-    line-height: 1.08;
+    font-size: clamp(2.375rem, 4.8vw, 4.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.028em;
 }
 
 .display-section {
-    font-size: clamp(1.625rem, 2.8vw, 2.375rem);
-    line-height: 1.18;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.16;
+    letter-spacing: -0.02em;
 }
 
 .display-card {
     font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
+    letter-spacing: -0.012em;
+}
+
+/* Google Material Design 3 surfaces, cards, & interactive motion */
+.google-header {
+    background-color: color-mix(in srgb, var(--color-paper) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: box-shadow var(--duration-card) var(--ease-material), border-color var(--duration-ui) var(--ease-standard), background-color var(--duration-ui) var(--ease-standard);
+}
+
+.google-header[data-scrolled='true'] {
+    background-color: color-mix(in srgb, var(--color-paper) 97%, transparent);
+    box-shadow: var(--shadow-header);
+    border-bottom-color: transparent;
+}
+
+.google-hero-surface {
+    background-image:
+        radial-gradient(48rem 26rem at 88% 8%, color-mix(in srgb, var(--color-google-blue) 8%, transparent), transparent 65%),
+        radial-gradient(36rem 22rem at 76% 85%, color-mix(in srgb, var(--color-google-green) 6%, transparent), transparent 65%),
+        radial-gradient(30rem 20rem at 12% 15%, color-mix(in srgb, var(--color-google-yellow) 6%, transparent), transparent 60%);
+}
+
+.google-card {
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-card);
+    transition:
+        transform var(--duration-card) var(--ease-material),
+        box-shadow var(--duration-card) var(--ease-material),
+        border-color var(--duration-ui) var(--ease-standard),
+        background-color var(--duration-ui) var(--ease-standard);
+}
+
+.google-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-rule));
+}
+
+.google-surface-tonal {
+    border-radius: var(--radius-card);
+    background-color: var(--color-paper-muted);
+    border: 1px solid var(--color-rule);
+}
+
+.google-pill-interactive {
+    transition:
+        transform var(--duration-ui) var(--ease-material),
+        background-color var(--duration-ui) var(--ease-standard),
+        border-color var(--duration-ui) var(--ease-standard),
+        color var(--duration-ui) var(--ease-standard),
+        box-shadow var(--duration-ui) var(--ease-material);
+}
+
+.google-pill-interactive:active {
+    transform: scale(0.98);
+}
+
+/* Google 4-colour dots micro-animation */
+.google-dot-cluster span {
+    transition: transform 320ms var(--ease-material);
+}
+
+.group:hover .google-dot-cluster span:nth-child(1) {
+    transform: translateY(-2px);
+}
+.group:hover .google-dot-cluster span:nth-child(2) {
+    transform: translateY(-2px);
+    transition-delay: 40ms;
+}
+.group:hover .google-dot-cluster span:nth-child(3) {
+    transform: translateY(-2px);
+    transition-delay: 80ms;
+}
+.group:hover .google-dot-cluster span:nth-child(4) {
+    transform: translateY(-2px);
+    transition-delay: 120ms;
+}
+
+/* Gentle above-the-fold hero motion (never hides LCP content) */
+@keyframes google-hero-enter {
+    from {
+        transform: translateY(10px);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+.google-hero-stagger > * {
+    animation: google-hero-enter 480ms var(--ease-material) both;
+}
+
+.google-hero-stagger > *:nth-child(2) {
+    animation-delay: 45ms;
+}
+.google-hero-stagger > *:nth-child(3) {
+    animation-delay: 90ms;
+}
+.google-hero-stagger > *:nth-child(4) {
+    animation-delay: 135ms;
+}
+.google-hero-stagger > *:nth-child(5) {
+    animation-delay: 180ms;
+}
+
+/* Progressive scroll reveal (elements stay visible if JS is disabled) */
+[data-reveal].will-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+}
+
+[data-reveal].will-reveal.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+        opacity var(--duration-reveal) var(--ease-material) var(--reveal-delay, 0ms),
+        transform var(--duration-reveal) var(--ease-material) var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .google-card:hover,
+    .google-pill-interactive:active,
+    .group:hover .google-dot-cluster span {
+        transform: none;
+    }
+
+    .google-hero-stagger > * {
+        animation: none;
+    }
+
+    [data-reveal].will-reveal {
+        opacity: 1;
+        transform: none;
+    }
 }

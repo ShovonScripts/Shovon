@@ -3,30 +3,32 @@
     :description="$project['outcome_line'] ?? $project['title']"
     :noindex="$project['noindex']"
 >
-    <section class="bg-paper py-12 md:py-16">
+    <section class="google-hero-surface bg-paper py-14 md:py-20">
         <div class="editorial-container">
-            <nav aria-label="Breadcrumb" class="mb-6 font-sans text-xs text-ink-muted">
-                <a href="{{ route('projects.index') }}" class="underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
+            <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-sans text-xs font-medium text-ink-muted">
+                <a href="{{ route('projects.index') }}" class="rounded-full px-3 py-1 transition-colors hover:bg-surface-tonal hover:text-accent-hover">
                     Projects
                 </a>
                 @if (! empty($project['category_name']))
-                    <span class="mx-2">/</span>
+                    <span aria-hidden="true">/</span>
                     <span>{{ $project['category_name'] }}</span>
                 @endif
             </nav>
 
-            <x-public.section-header
-                as="h1"
-                :eyebrow="$project['category_name'] ?: 'Case Study'"
-                :title="$project['title']"
-                :subtitle="$project['outcome_line']"
-            />
+            <div class="google-hero-stagger">
+                <x-public.section-header
+                    as="h1"
+                    :eyebrow="$project['category_name'] ?: 'Case Study'"
+                    :title="$project['title']"
+                    :subtitle="$project['outcome_line']"
+                />
+            </div>
 
-            <dl class="mt-8 grid grid-cols-1 gap-6 border-y border-rule py-6 sm:grid-cols-2 lg:grid-cols-4">
+            <dl class="google-card mt-8 grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-4">
                 @if (! empty($project['role']))
                     <div>
                         <dt class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Role</dt>
-                        <dd class="mt-1 font-sans text-sm text-ink">{{ $project['role'] }}</dd>
+                        <dd class="mt-1 font-sans text-sm font-medium text-ink">{{ $project['role'] }}</dd>
                     </div>
                 @endif
                 @if (! empty($project['period']))
@@ -37,18 +39,20 @@
                 @endif
                 <div>
                     <dt class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Status</dt>
-                    <dd class="mt-1 font-mono text-sm text-ink">{{ $project['state'] }}</dd>
+                    <dd class="mt-1 inline-flex items-center rounded-full bg-surface-tonal px-3 py-0.5 font-mono text-xs font-medium text-ink">
+                        {{ $project['state'] }}
+                    </dd>
                 </div>
                 @if (! empty($project['live_url']) || ! empty($project['repo_url']))
                     <div>
                         <dt class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Links</dt>
-                        <dd class="mt-1 flex flex-wrap gap-4 font-sans text-sm">
+                        <dd class="mt-1 flex flex-wrap gap-3 font-sans text-sm font-medium">
                             @if (! empty($project['live_url']))
                                 <a
                                     href="{{ $project['live_url'] }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="text-ink underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent"
+                                    class="text-accent-hover transition-colors hover:text-accent hover:underline"
                                 >
                                     Live site &rarr;
                                 </a>
@@ -58,7 +62,7 @@
                                     href="{{ $project['repo_url'] }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="text-ink underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent"
+                                    class="text-accent-hover transition-colors hover:text-accent hover:underline"
                                 >
                                     Repository &rarr;
                                 </a>
@@ -88,11 +92,11 @@
             @endphp
 
             @if (! empty($sections))
-                <div class="mt-12 space-y-10">
+                <div class="mt-12 space-y-6">
                     @foreach ($sections as $heading => $body)
-                        <section class="grid grid-cols-1 gap-4 border-t border-rule pt-6 md:grid-cols-12 md:gap-8">
+                        <section class="google-card grid grid-cols-1 gap-4 p-6 md:grid-cols-12 md:gap-8 md:p-8" data-reveal>
                             <h2 class="font-display text-xl font-bold text-ink md:col-span-4">{{ $heading }}</h2>
-                            <div class="editorial-measure space-y-3 font-serif text-base leading-relaxed text-ink md:col-span-8">
+                            <div class="editorial-measure space-y-3 font-sans text-base leading-relaxed text-ink-muted md:col-span-8">
                                 @foreach (preg_split('/\r\n|\r|\n/', trim($body)) as $paragraph)
                                     @if (trim($paragraph) !== '')
                                         <p>{{ trim($paragraph) }}</p>
@@ -105,11 +109,11 @@
             @endif
 
             @if (! empty($project['gallery']))
-                <section class="mt-12 border-t border-rule pt-8">
+                <section class="mt-12 border-t border-rule pt-8" data-reveal>
                     <h2 class="font-display text-2xl font-bold text-ink">Gallery</h2>
-                    <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
                         @foreach ($project['gallery'] as $image)
-                            <figure class="border border-rule bg-paper-muted p-2">
+                            <figure class="google-card overflow-hidden p-3">
                                 <img
                                     src="{{ $image['url'] }}"
                                     alt="{{ $image['alt'] }}"
@@ -117,10 +121,10 @@
                                     height="750"
                                     loading="lazy"
                                     decoding="async"
-                                    class="h-auto w-full object-cover"
+                                    class="h-auto w-full rounded-2xl object-cover"
                                 />
                                 @if (! empty($image['alt']))
-                                    <figcaption class="px-1 pt-2 font-sans text-xs text-ink-muted">{{ $image['alt'] }}</figcaption>
+                                    <figcaption class="px-2 pt-3 font-sans text-xs text-ink-muted">{{ $image['alt'] }}</figcaption>
                                 @endif
                             </figure>
                         @endforeach
@@ -129,14 +133,14 @@
             @endif
 
             @if (! empty($project['related_skills']))
-                <section class="mt-12 border-t border-rule pt-8">
+                <section class="mt-12 border-t border-rule pt-8" data-reveal>
                     <h2 class="font-display text-xl font-bold text-ink">Related skills</h2>
-                    <ul class="mt-4 flex flex-wrap gap-3">
+                    <ul class="mt-4 flex flex-wrap gap-2.5">
                         @foreach ($project['related_skills'] as $related)
                             <li>
                                 <a
                                     href="{{ $related['url'] }}"
-                                    class="inline-flex min-h-[44px] items-center border border-rule bg-paper-muted px-4 font-sans text-sm font-medium text-ink transition-colors duration-150 hover:border-ink hover:text-accent"
+                                    class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border border-rule bg-paper px-5 font-sans text-sm font-medium text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover"
                                 >
                                     {{ $related['name'] }}
                                 </a>

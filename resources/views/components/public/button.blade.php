@@ -5,12 +5,13 @@
 ])
 
 @php
-    $base = 'inline-flex min-h-[44px] items-center justify-center gap-2 font-sans text-sm font-semibold tracking-wide transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50';
+    $base = 'google-pill-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full font-sans text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50';
 
     $variants = [
-        'primary' => 'border border-ink bg-ink px-5 py-2.5 text-paper hover:border-accent hover:bg-accent',
-        'secondary' => 'border border-ink bg-paper px-5 py-2.5 text-ink hover:bg-paper-muted hover:text-accent hover:border-accent',
-        'text' => 'border-b border-ink px-0 py-2 text-ink hover:border-accent hover:text-accent',
+        'primary' => 'bg-accent px-6 py-2.5 text-paper shadow-sm hover:bg-accent-hover hover:shadow-md',
+        'secondary' => 'border border-rule bg-paper px-6 py-2.5 text-accent-hover hover:border-accent/40 hover:bg-accent-soft',
+        'tonal' => 'bg-accent-soft px-6 py-2.5 text-accent-hover hover:bg-surface-tonal',
+        'text' => 'px-4 py-2 text-accent-hover hover:bg-accent-soft',
     ];
 
     $classes = $base.' '.($variants[$variant] ?? $variants['primary']);

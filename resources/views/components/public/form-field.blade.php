@@ -17,14 +17,14 @@
         $hint ? $fieldId.'-hint' : null,
         $error ? $fieldId.'-error' : null,
     ])->filter()->implode(' ');
-    $inputClasses = 'w-full rounded-[2px] border bg-paper px-3 py-2.5 font-sans text-base text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none '.($error ? 'border-accent' : 'border-rule');
+    $inputClasses = 'w-full rounded-xl border bg-paper px-4 py-3 font-sans text-base text-ink placeholder:text-ink-muted transition-all duration-200 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none '.($error ? 'border-google-red' : 'border-rule');
 @endphp
 
 <div {{ $attributes->only('class')->merge(['class' => 'flex flex-col gap-1.5']) }}>
     <label for="{{ $fieldId }}" class="font-sans text-sm font-medium text-ink">
         {{ $label }}
         @if ($required)
-            <span class="text-accent" aria-hidden="true">*</span>
+            <span class="text-google-red" aria-hidden="true">*</span>
         @endif
     </label>
 
@@ -60,7 +60,7 @@
     @endif
 
     @if ($error)
-        <p id="{{ $fieldId }}-error" class="font-sans text-xs font-medium text-accent" role="alert">
+        <p id="{{ $fieldId }}-error" class="font-sans text-xs font-medium text-google-red" role="alert">
             {{ $error }}
         </p>
     @endif

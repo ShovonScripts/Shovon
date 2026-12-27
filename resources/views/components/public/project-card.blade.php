@@ -8,23 +8,25 @@
     'linkLabel' => 'Read case study',
 ])
 
-<article {{ $attributes->merge(['class' => 'flex h-full flex-col border border-rule bg-paper p-6 transition-colors duration-150 hover:border-ink']) }}>
+<article {{ $attributes->merge(['class' => 'google-card group flex h-full flex-col p-6 md:p-7']) }} data-reveal>
     @if ($category || $period)
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3 font-mono text-xs text-ink-muted">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             @if ($category)
-                <span class="uppercase tracking-wider">{{ $category }}</span>
+                <span class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 font-sans text-xs font-semibold text-accent-hover">
+                    {{ $category }}
+                </span>
             @endif
             @if ($period)
-                <span>{{ $period }}</span>
+                <span class="font-mono text-xs text-ink-muted">{{ $period }}</span>
             @endif
         </div>
     @endif
 
-    <h3 class="display-card mt-4 font-display font-bold leading-snug tracking-tight text-ink">
+    <h3 class="display-card mt-4 font-display font-bold leading-snug text-ink">
         @if ($href)
             <a
                 href="{{ $href }}"
-                class="underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                class="transition-colors duration-200 group-hover:text-accent-hover"
             >
                 {{ $title }}
             </a>
@@ -34,7 +36,7 @@
     </h3>
 
     @if ($outcome)
-        <p class="mt-3 flex-1 font-serif text-base leading-relaxed text-ink-muted">
+        <p class="mt-3 flex-1 font-sans text-base leading-relaxed text-ink-muted">
             {{ $outcome }}
         </p>
     @endif
@@ -50,13 +52,13 @@
     @endif
 
     @if ($href)
-        <div class="mt-5 border-t border-rule pt-3">
+        <div class="mt-6 border-t border-rule pt-4">
             <a
                 href="{{ $href }}"
-                class="inline-flex min-h-[44px] items-center gap-2 font-sans text-sm font-medium text-ink underline decoration-rule underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                class="inline-flex min-h-[44px] items-center gap-2 font-sans text-sm font-semibold text-accent-hover transition-colors duration-200 hover:text-accent"
             >
                 <span>{{ $linkLabel }}</span>
-                <span aria-hidden="true">&rarr;</span>
+                <span class="inline-block transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
             </a>
         </div>
     @endif

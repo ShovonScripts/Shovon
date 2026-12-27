@@ -16,7 +16,7 @@ it('renders the styleguide in testing environment without skill percentages', fu
     $response = $this->get('/_styleguide');
 
     $response->assertOk()
-        ->assertSee('Editorial Design System')
+        ->assertSee('Google Material Design System')
         ->assertSee('Sample Project A')
         ->assertSee('Working knowledge (1 of 4)')
         ->assertDontSee('100%')

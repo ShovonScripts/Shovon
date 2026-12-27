@@ -3,7 +3,7 @@
     :noindex="true"
     :preview-banner="$isPublic ? 'Preview mode — currently publicly visible ('.$statusLabel.')' : 'Preview mode — not publicly visible ('.$statusLabel.')'"
 >
-    <section class="bg-paper py-12 md:py-16">
+    <section class="google-hero-surface bg-paper py-14 md:py-20">
         <div class="editorial-container">
             <x-public.section-header :eyebrow="$eyebrow" :title="$title" :subtitle="$subtitle" as="h1" />
 

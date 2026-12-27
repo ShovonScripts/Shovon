@@ -8,14 +8,15 @@
     'isCurrent' => false,
 ])
 
-<article {{ $attributes->merge(['class' => 'grid grid-cols-1 gap-4 border-t border-rule py-6 md:grid-cols-12 md:gap-8']) }}>
+<article {{ $attributes->merge(['class' => 'google-card grid grid-cols-1 gap-4 p-6 md:grid-cols-12 md:gap-8 md:p-7']) }} data-reveal>
     <div class="md:col-span-3">
         <p class="font-mono text-sm font-medium text-ink">{{ $period }}</p>
         @if ($location)
             <p class="mt-1 font-sans text-xs text-ink-muted">{{ $location }}</p>
         @endif
         @if ($isCurrent)
-            <span class="mt-2 inline-block border border-accent px-2 py-0.5 font-sans text-[11px] font-semibold tracking-wider text-accent uppercase">
+            <span class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-google-green-soft px-3 py-1 font-sans text-xs font-semibold text-ink">
+                <span class="h-2 w-2 rounded-full bg-google-green" aria-hidden="true"></span>
                 Current
             </span>
         @endif
@@ -23,16 +24,16 @@
 
     <div class="md:col-span-9">
         <h3 class="font-display text-xl font-bold leading-snug text-ink">{{ $title }}</h3>
-        <p class="mt-1 font-sans text-sm font-medium text-ink-muted">{{ $organization }}</p>
+        <p class="mt-1 font-sans text-sm font-medium text-accent-hover">{{ $organization }}</p>
 
         @if ($summary)
-            <p class="editorial-measure mt-3 font-serif text-base leading-relaxed text-ink">
+            <p class="editorial-measure mt-3 font-sans text-base leading-relaxed text-ink-muted">
                 {{ $summary }}
             </p>
         @endif
 
         @if (! empty($items))
-            <ul class="editorial-measure mt-4 space-y-2 border-l border-rule pl-4 font-serif text-base text-ink">
+            <ul class="editorial-measure mt-4 space-y-2 border-l-2 border-accent-soft pl-4 font-sans text-sm leading-relaxed text-ink md:text-base">
                 @foreach ($items as $item)
                     <li>{{ $item }}</li>
                 @endforeach

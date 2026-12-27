@@ -3,29 +3,31 @@
     :description="$skill['description'] ?? ('Evidence and tools for '.$skill['name'].'.')"
     :noindex="$skill['noindex']"
 >
-    <section class="bg-paper py-12 md:py-16">
+    <section class="google-hero-surface bg-paper py-14 md:py-20">
         <div class="editorial-container">
-            <nav aria-label="Breadcrumb" class="mb-6 font-sans text-xs text-ink-muted">
-                <a href="{{ route('expertise.index') }}" class="underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
+            <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-sans text-xs font-medium text-ink-muted">
+                <a href="{{ route('expertise.index') }}" class="rounded-full px-3 py-1 transition-colors hover:bg-surface-tonal hover:text-accent-hover">
                     Expertise
                 </a>
                 @if (! empty($skill['category_name']))
-                    <span class="mx-2">/</span>
+                    <span aria-hidden="true">/</span>
                     <span>{{ $skill['category_name'] }}</span>
                 @endif
             </nav>
 
-            <x-public.section-header
-                as="h1"
-                :eyebrow="$skill['category_name'] ?: 'Skill'"
-                :title="$skill['name']"
-                :subtitle="$skill['description']"
-            />
+            <div class="google-hero-stagger">
+                <x-public.section-header
+                    as="h1"
+                    :eyebrow="$skill['category_name'] ?: 'Skill'"
+                    :title="$skill['name']"
+                    :subtitle="$skill['description']"
+                />
+            </div>
 
-            <div class="mt-8 grid grid-cols-1 gap-8 border-t border-rule pt-8 md:grid-cols-12">
-                <div class="space-y-6 md:col-span-4">
+            <div class="mt-10 grid grid-cols-1 gap-8 border-t border-rule pt-8 md:grid-cols-12">
+                <div class="space-y-5 md:col-span-4">
                     @if ($skill['level'] && $skill['level_label'])
-                        <div class="border border-rule bg-paper-muted p-5">
+                        <div class="google-card p-6">
                             <p class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Proficiency level</p>
                             <div class="mt-3">
                                 <x-public.level-indicator
@@ -38,14 +40,14 @@
                     @endif
 
                     @if (! empty($skill['duration']))
-                        <div class="border border-rule bg-paper p-5">
+                        <div class="google-card p-6">
                             <p class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Experience duration</p>
                             <p class="mt-2 font-mono text-lg font-medium text-ink">{{ $skill['duration'] }}</p>
                         </div>
                     @endif
 
                     @if (! empty($skill['tools']))
-                        <div class="border border-rule bg-paper p-5">
+                        <div class="google-card p-6">
                             <p class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Tools &amp; stack</p>
                             <ul class="mt-3 flex flex-wrap gap-2">
                                 @foreach ($skill['tools'] as $tool)
@@ -70,16 +72,17 @@
                         <div class="mt-6 space-y-8">
                             @foreach ($skill['evidence_groups'] as $group)
                                 <div>
-                                    <h3 class="border-b border-rule pb-2 font-sans text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                                    <h3 class="border-b border-rule pb-2 font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
                                         {{ $group['label'] }}
                                     </h3>
                                     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                        @foreach ($group['items'] as $item)
+                                        @foreach ($group['items'] as $index => $item)
                                             <x-public.evidence-card
                                                 :type="$item['type_label']"
                                                 :title="$item['title']"
                                                 :note="$item['note']"
                                                 :href="$item['href']"
+                                                data-reveal-delay="{{ ($index % 2) * 70 }}"
                                             />
                                         @endforeach
                                     </div>

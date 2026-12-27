@@ -4,6 +4,8 @@
 @source '../js/**/*.{vue,js,ts}';
 @source '../views/app.blade.php';
 
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-500.css';
 @import '@fontsource/inter/latin-600.css';
@@ -11,7 +13,7 @@
 
 @import './tokens.css';
 
-/* Admin UI maps shadcn-vue semantic variables to the editorial tokens (light only in v1) */
+/* Admin UI maps shadcn-vue semantic variables to the Google Material Design 3 tokens */
 @theme inline {
     --color-background: var(--color-paper);
     --color-foreground: var(--color-ink);
@@ -19,32 +21,32 @@
     --color-card-foreground: var(--color-ink);
     --color-popover: var(--color-paper);
     --color-popover-foreground: var(--color-ink);
-    --color-primary: var(--color-ink);
+    --color-primary: var(--color-accent);
     --color-primary-foreground: var(--color-paper);
-    --color-secondary: var(--color-paper-muted);
+    --color-secondary: var(--color-surface-tonal);
     --color-secondary-foreground: var(--color-ink);
     --color-muted: var(--color-paper-muted);
     --color-muted-foreground: var(--color-ink-muted);
-    --color-accent: #b3121b;
-    --color-accent-foreground: var(--color-paper);
-    --color-destructive: #b3121b;
+    --color-accent: var(--color-accent-soft);
+    --color-accent-foreground: var(--color-accent-hover);
+    --color-destructive: var(--color-google-red);
     --color-destructive-foreground: var(--color-paper);
     --color-border: var(--color-rule);
     --color-input: var(--color-rule);
-    --color-ring: #b3121b;
+    --color-ring: var(--color-accent);
 
     --color-sidebar: var(--color-paper-muted);
     --color-sidebar-foreground: var(--color-ink);
-    --color-sidebar-primary: var(--color-ink);
+    --color-sidebar-primary: var(--color-accent);
     --color-sidebar-primary-foreground: var(--color-paper);
-    --color-sidebar-accent: var(--color-paper-muted);
-    --color-sidebar-accent-foreground: var(--color-ink);
+    --color-sidebar-accent: var(--color-accent-soft);
+    --color-sidebar-accent-foreground: var(--color-accent-hover);
     --color-sidebar-border: var(--color-rule);
-    --color-sidebar-ring: #b3121b;
+    --color-sidebar-ring: var(--color-accent);
 
-    --radius-sm: 0px;
-    --radius-md: 0px;
-    --radius-lg: 2px;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
 }
 
 @layer base {
@@ -57,10 +59,12 @@
         background-color: var(--color-paper);
         color: var(--color-ink);
         font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
     :focus-visible {
-        outline: 2px solid var(--color-accent);
+        outline: 2px solid var(--color-ring);
         outline-offset: 2px;
     }
 

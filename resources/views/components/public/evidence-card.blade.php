@@ -6,9 +6,9 @@
     'meta' => null,
 ])
 
-<article {{ $attributes->merge(['class' => 'flex flex-col border border-rule bg-paper p-5 transition-colors duration-150 hover:border-ink']) }}>
+<article {{ $attributes->merge(['class' => 'google-card group flex flex-col p-6']) }} data-reveal>
     <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="font-sans text-xs font-semibold tracking-[0.1em] text-ink-muted uppercase">
+        <span class="inline-flex items-center rounded-full bg-surface-tonal px-3 py-1 font-sans text-xs font-semibold text-ink-muted">
             {{ $type }}
         </span>
         @if ($meta)
@@ -16,11 +16,11 @@
         @endif
     </div>
 
-    <h3 class="mt-2 font-display text-lg font-bold leading-snug text-ink">
+    <h3 class="mt-3 font-display text-lg font-bold leading-snug text-ink">
         @if ($href)
             <a
                 href="{{ $href }}"
-                class="underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                class="transition-colors duration-200 group-hover:text-accent-hover"
             >
                 {{ $title }}
             </a>
@@ -30,7 +30,7 @@
     </h3>
 
     @if ($note)
-        <p class="mt-2 font-serif text-sm leading-relaxed text-ink-muted">
+        <p class="mt-2 font-sans text-sm leading-relaxed text-ink-muted">
             {{ $note }}
         </p>
     @endif

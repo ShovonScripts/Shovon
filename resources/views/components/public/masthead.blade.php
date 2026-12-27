@@ -2,19 +2,41 @@
     'items' => [],
 ])
 
-<header class="border-b-2 border-ink bg-paper" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+<header
+    data-google-header
+    data-scrolled="false"
+    class="google-header sticky top-0 z-40 border-b border-rule"
+    x-data="{ open: false }"
+    @keydown.escape.window="open = false"
+    @click.outside="open = false"
+>
+    <div class="grid h-[3px] w-full grid-cols-4" aria-hidden="true">
+        <span class="bg-google-blue"></span>
+        <span class="bg-google-red"></span>
+        <span class="bg-google-yellow"></span>
+        <span class="bg-google-green"></span>
+    </div>
+
     <div class="editorial-container">
-        <div class="flex min-h-[68px] items-center justify-between gap-4 py-3">
+        <div class="flex min-h-[68px] items-center justify-between gap-4 py-2.5">
             <a
                 href="{{ route('home') }}"
-                class="inline-flex min-h-[44px] shrink-0 items-center font-display text-2xl font-bold tracking-tight text-ink transition-colors duration-150 hover:text-accent"
+                class="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full px-2 -ml-2 transition-colors duration-200 hover:bg-surface-tonal"
             >
-                SHOVON
+                <span class="google-dot-cluster inline-flex items-center gap-1" aria-hidden="true">
+                    <span class="h-2.5 w-2.5 rounded-full bg-google-blue"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-google-red"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-google-yellow"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-google-green"></span>
+                </span>
+                <span class="font-display text-xl font-bold tracking-tight text-ink">
+                    SHOVON
+                </span>
             </a>
 
             @if (! empty($items))
                 <nav aria-label="Primary navigation" class="hidden lg:block">
-                    <ul class="flex items-center gap-5 xl:gap-6">
+                    <ul class="flex items-center gap-1">
                         @foreach ($items as $item)
                             @php
                                 $active = $item['active'] ?? false;
@@ -23,7 +45,7 @@
                                 <a
                                     href="{{ $item['href'] }}"
                                     @if ($active) aria-current="page" @endif
-                                    class="inline-flex min-h-[44px] items-center border-b-2 font-sans text-sm font-medium transition-colors duration-150 {{ $active ? 'border-accent text-ink' : 'border-transparent text-ink-muted hover:border-accent hover:text-ink' }}"
+                                    class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full px-4 font-sans text-sm font-medium {{ $active ? 'bg-accent-soft font-semibold text-accent-hover' : 'text-ink-muted hover:bg-surface-tonal hover:text-ink' }}"
                                 >
                                     {{ $item['label'] }}
                                 </a>
@@ -34,7 +56,7 @@
 
                 <button
                     type="button"
-                    class="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center border border-rule bg-paper text-ink transition-colors duration-150 hover:border-ink lg:hidden"
+                    class="google-pill-interactive inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-rule bg-paper text-ink hover:bg-surface-tonal lg:hidden"
                     @click="open = !open"
                     :aria-expanded="open.toString()"
                     aria-controls="mobile-primary-nav"
@@ -46,10 +68,10 @@
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        stroke-width="1.75"
+                        stroke-width="2"
                         aria-hidden="true"
                     >
-                        <path stroke-linecap="square" d="M4 7h16M4 12h16M4 17h16" />
+                        <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
                     </svg>
                     <svg
                         x-cloak
@@ -58,10 +80,10 @@
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        stroke-width="1.75"
+                        stroke-width="2"
                         aria-hidden="true"
                     >
-                        <path stroke-linecap="square" d="M6 6l12 12M18 6L6 18" />
+                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
                     </svg>
                 </button>
             @endif
@@ -73,9 +95,15 @@
                 aria-label="Mobile navigation"
                 x-cloak
                 x-show="open"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 -translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 -translate-y-2"
                 class="border-t border-rule py-3 lg:hidden"
             >
-                <ul class="flex flex-col">
+                <ul class="flex flex-col gap-1">
                     @foreach ($items as $item)
                         @php
                             $active = $item['active'] ?? false;
@@ -84,7 +112,7 @@
                             <a
                                 href="{{ $item['href'] }}"
                                 @if ($active) aria-current="page" @endif
-                                class="flex min-h-[44px] items-center border-b border-rule px-1 font-sans text-sm font-medium transition-colors duration-150 last:border-b-0 {{ $active ? 'text-accent' : 'text-ink hover:text-accent' }}"
+                                class="google-pill-interactive flex min-h-[44px] items-center rounded-full px-4 font-sans text-sm font-medium {{ $active ? 'bg-accent-soft font-semibold text-accent-hover' : 'text-ink hover:bg-surface-tonal' }}"
                             >
                                 {{ $item['label'] }}
                             </a>
@@ -95,12 +123,12 @@
 
             <noscript>
                 <nav aria-label="Primary navigation (no script)" class="border-t border-rule py-2 lg:hidden">
-                    <ul class="flex flex-wrap gap-x-5 gap-y-1">
+                    <ul class="flex flex-wrap gap-1.5">
                         @foreach ($items as $item)
                             <li>
                                 <a
                                     href="{{ $item['href'] }}"
-                                    class="inline-flex min-h-[44px] items-center font-sans text-sm font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-accent"
+                                    class="inline-flex min-h-[44px] items-center rounded-full px-3.5 font-sans text-sm font-medium text-ink hover:bg-surface-tonal"
                                 >
                                     {{ $item['label'] }}
                                 </a>
