@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Support\PhpDatabaseBackup;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -141,4 +142,42 @@ it('creates a pure-PHP database backup archive, verifies restoration, and surfac
             ->where('stats.projects_awaiting_permission', 1)
             ->where('stats.last_backup_status', fn ($val) => is_string($val) && str_starts_with($val, 'Healthy'))
         );
+});
+
+it('exports a portable SQL backup without ephemeral session rows and restores via shovon:restore-db', function () {
+    $owner = User::factory()->owner()->create();
+    Profile::factory()->for($owner)->create(['full_name' => 'Portable Owner']);
+
+    DB::table('sessions')->insert([
+        'id' => 'ephemeral-session-id',
+        'user_id' => $owner->id,
+        'ip_address' => '127.0.0.1',
+        'user_agent' => 'TestAgent',
+        'payload' => base64_encode('secret-session-payload'),
+        'last_activity' => now()->timestamp,
+    ]);
+
+    $sqlPath = storage_path('framework/testing/portable-backup-test.sql');
+    @unlink($sqlPath);
+
+    $this->artisan('shovon:backup-db', ['--sql' => $sqlPath])
+        ->expectsOutputToContain('Portable SQL backup written')
+        ->assertExitCode(0);
+
+    $sql = file_get_contents($sqlPath);
+    expect($sql)->toBeString()
+        ->toContain('Portable Owner')
+        ->toContain('-- (ephemeral table rows omitted: sessions)')
+        ->not->toContain('ephemeral-session-id');
+
+    // Mutate live table then restore from the portable SQL backup
+    Profile::query()->update(['full_name' => 'Modified Name']);
+
+    $this->artisan('shovon:restore-db', ['path' => $sqlPath, '--force' => true])
+        ->expectsOutputToContain('Database restored')
+        ->assertExitCode(0);
+
+    expect(Profile::query()->first()?->full_name)->toBe('Portable Owner');
+
+    @unlink($sqlPath);
 });

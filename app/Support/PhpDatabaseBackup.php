@@ -11,6 +11,74 @@ use ZipArchive;
 class PhpDatabaseBackup
 {
     /**
+     * Ephemeral/session tables whose schemas belong in portable dumps, but whose rows should be omitted.
+     *
+     * @var array<int, string>
+     */
+    public const EPHEMERAL_TABLES = [
+        'sessions',
+        'cache',
+        'cache_locks',
+        'jobs',
+        'job_batches',
+        'failed_jobs',
+        'password_reset_tokens',
+    ];
+
+    /**
+     * Write a clean, portable .sql backup file (excluding ephemeral session/cache/job rows) for Git/PC transfer.
+     *
+     * @param  array<int, string>  $skipDataTables
+     * @return array{path: string, tables: int, rows: int, driver: string}
+     */
+    public function dumpPortableSql(string $outputPath, array $skipDataTables = self::EPHEMERAL_TABLES): array
+    {
+        $connection = DB::connection((string) config('database.default'));
+        $pdo = $connection->getPdo();
+        $driver = (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+
+        [$sql, $tableCount, $rowCount] = $this->buildSqlDump($pdo, $driver, $skipDataTables);
+
+        $dir = dirname($outputPath);
+        if (! is_dir($dir) && ! mkdir($dir, 0755, true) && ! is_dir($dir)) {
+            throw new RuntimeException("Unable to create directory {$dir} for SQL backup.");
+        }
+
+        if (file_put_contents($outputPath, $sql) === false) {
+            throw new RuntimeException("Unable to write SQL backup to {$outputPath}.");
+        }
+
+        return [
+            'path' => $outputPath,
+            'tables' => $tableCount,
+            'rows' => $rowCount,
+            'driver' => $driver,
+        ];
+    }
+
+    /**
+     * Restore a .sql backup file into the active database connection using PDO (no mysql CLI needed).
+     *
+     * @return array{statements: int}
+     */
+    public function importSqlFile(string $sqlPath): array
+    {
+        $sql = file_get_contents($sqlPath);
+        if (! is_string($sql) || trim($sql) === '') {
+            throw new RuntimeException("SQL file {$sqlPath} is missing or empty.");
+        }
+
+        $pdo = DB::connection((string) config('database.default'))->getPdo();
+        $statements = $this->splitSqlStatements($sql);
+
+        foreach ($statements as $statement) {
+            $pdo->exec($statement);
+        }
+
+        return ['statements' => count($statements)];
+    }
+
+    /**
      * Dump the configured database connection in pure PHP (no mysqldump or proc_open required),
      * write an optionally encrypted zip archive onto the configured backup disk, and return metadata.
      *
@@ -140,9 +208,10 @@ class PhpDatabaseBackup
     }
 
     /**
+     * @param  array<int, string>  $skipDataTables
      * @return array{0: string, 1: int, 2: int}
      */
-    private function buildSqlDump(PDO $pdo, string $driver): array
+    private function buildSqlDump(PDO $pdo, string $driver, array $skipDataTables = []): array
     {
         $lines = [
             "-- SHOVON PHP Database Backup\n",
@@ -156,8 +225,13 @@ class PhpDatabaseBackup
             $lines[] = "PRAGMA foreign_keys=OFF;\n\n";
         }
 
-        $tables = $this->listTables($pdo, $driver);
+        $tables = $this->orderTablesForDependencies($this->listTables($pdo, $driver));
         $rowCount = 0;
+
+        foreach (array_reverse($tables) as $table) {
+            $lines[] = 'DROP TABLE IF EXISTS '.$this->quoteIdentifier($table, $driver).";\n";
+        }
+        $lines[] = "\n";
 
         foreach ($tables as $table) {
             $createSql = $this->tableCreateSql($pdo, $driver, $table);
@@ -166,8 +240,15 @@ class PhpDatabaseBackup
             }
 
             $lines[] = "-- Table: {$table}\n";
-            $lines[] = 'DROP TABLE IF EXISTS '.$this->quoteIdentifier($table, $driver).";\n";
             $lines[] = rtrim($createSql, ';').";\n\n";
+        }
+
+        foreach ($tables as $table) {
+            if (in_array($table, $skipDataTables, true)) {
+                $lines[] = "-- (ephemeral table rows omitted: {$table})\n\n";
+
+                continue;
+            }
 
             $stmt = $pdo->query('SELECT * FROM '.$this->quoteIdentifier($table, $driver));
             if ($stmt === false) {
@@ -197,6 +278,43 @@ class PhpDatabaseBackup
         }
 
         return [implode('', $lines), count($tables), $rowCount];
+    }
+
+    /**
+     * Order parent/lookup tables before dependent child tables so drops (reverse)
+     * and creates/inserts (forward) succeed even when foreign keys stay enforced.
+     *
+     * @param  array<int, string>  $tables
+     * @return array<int, string>
+     */
+    private function orderTablesForDependencies(array $tables): array
+    {
+        $priority = [
+            'users',
+            'roles',
+            'permissions',
+            'profiles',
+            'skill_categories',
+            'project_categories',
+            'article_categories',
+            'creative_categories',
+            'experiences',
+            'skills',
+            'projects',
+            'tools',
+            'resume_variants',
+        ];
+
+        $rank = array_flip($priority);
+
+        usort($tables, function (string $a, string $b) use ($rank): int {
+            $rankA = $rank[$a] ?? 999;
+            $rankB = $rank[$b] ?? 999;
+
+            return $rankA !== $rankB ? ($rankA <=> $rankB) : strcmp($a, $b);
+        });
+
+        return $tables;
     }
 
     /**
@@ -262,5 +380,67 @@ class PhpDatabaseBackup
         $quoted = $pdo->quote((string) $value);
 
         return $quoted !== false ? $quoted : "'".str_replace("'", "''", (string) $value)."'";
+    }
+
+    /**
+     * Split a SQL dump into executable statements while respecting string literals and comments.
+     *
+     * @return array<int, string>
+     */
+    private function splitSqlStatements(string $sql): array
+    {
+        $statements = [];
+        $buffer = '';
+        $inSingleQuote = false;
+        $length = strlen($sql);
+
+        for ($i = 0; $i < $length; $i++) {
+            $char = $sql[$i];
+            $next = $i + 1 < $length ? $sql[$i + 1] : '';
+
+            if (! $inSingleQuote && $char === '-' && $next === '-') {
+                while ($i < $length && $sql[$i] !== "\n") {
+                    $i++;
+                }
+
+                continue;
+            }
+
+            if ($char === "'") {
+                if ($inSingleQuote && $next === "'") {
+                    $buffer .= "''";
+                    $i++;
+
+                    continue;
+                }
+
+                $backslashes = 0;
+                for ($j = $i - 1; $j >= 0 && $sql[$j] === '\\'; $j--) {
+                    $backslashes++;
+                }
+                if ($backslashes % 2 === 0) {
+                    $inSingleQuote = ! $inSingleQuote;
+                }
+            }
+
+            if (! $inSingleQuote && $char === ';') {
+                $trimmed = trim($buffer);
+                if ($trimmed !== '') {
+                    $statements[] = $trimmed;
+                }
+                $buffer = '';
+
+                continue;
+            }
+
+            $buffer .= $char;
+        }
+
+        $trailing = trim($buffer);
+        if ($trailing !== '') {
+            $statements[] = $trailing;
+        }
+
+        return $statements;
     }
 }
