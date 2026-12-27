@@ -25,7 +25,12 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('contact.store') }}" class="space-y-5">
+                    @if (! ($contactEnabled ?? true))
+                        <div class="rounded-2xl border border-rule bg-paper-muted p-5 font-sans text-sm text-ink-muted" role="status">
+                            The contact form is currently paused. Please use the direct contact details on this page.
+                        </div>
+                    @else
+                        <form method="POST" action="{{ route('contact.store') }}" class="space-y-5">
                         @csrf
                         <input type="hidden" name="form_loaded_at" value="{{ $formLoadedAt }}" />
 
@@ -136,6 +141,7 @@
                             Your message is stored privately for reply. Only a salted hash of the sender IP is recorded for rate limiting and spam protection.
                         </p>
                     </form>
+                    @endif
                 </div>
 
                 <aside class="google-card h-fit p-6 md:col-span-5 md:p-8" data-reveal data-reveal-delay="80">

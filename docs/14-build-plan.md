@@ -38,7 +38,7 @@ Do tasks in order. Each phase ends with passing tests and a demo note.
 ## Phase 5: Launch
 - [x] 5.1 Contact form and inbox
 - [x] 5.2 SEO, sitemap, redirects
-- [ ] 5.3 Security headers, backups, restore test
+- [x] 5.3 Security headers, backups, restore test
 - [x] 5.4 Accessibility and performance pass
 - [ ] 5.5 Deploy to staging; owner enters real content; deploy to production **after owner approval**
 *Done: launch checklist in `13` complete.*

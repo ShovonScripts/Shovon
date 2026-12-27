@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\SiteSetting;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ class TrackPageView
             || $request->user() !== null
             || $request->is('control', 'control/*', 'settings', 'settings/*', 'login', 'logout', 'up', 'sitemap.xml', 'robots.txt', 'resume/*/download', '_styleguide')
             || $this->isBot((string) $request->userAgent())
+            || (SiteSetting::getValue('system_settings', [])['analytics_enabled'] ?? true) === false
         ) {
             return $response;
         }

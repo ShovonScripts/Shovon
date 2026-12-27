@@ -1,5 +1,6 @@
 @props([
     'items' => [],
+    'brand' => 'SHOVON',
 ])
 
 <header
@@ -30,7 +31,7 @@
                     <span class="h-2.5 w-2.5 rounded-full bg-google-green"></span>
                 </span>
                 <span class="font-display text-xl font-bold tracking-tight text-ink">
-                    SHOVON
+                    {{ $brand }}
                 </span>
             </a>
 

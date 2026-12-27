@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\StoreContactMessageRequest;
 use App\Models\ContactMessage;
 use App\Models\Profile;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Notifications\NewContactMessageNotification;
 use App\ViewModels\ProfileViewModel;
@@ -28,11 +29,16 @@ class ContactController extends Controller
         return view('public.contact', [
             'profile' => ProfileViewModel::fromModel($profile),
             'formLoadedAt' => Crypt::encryptString((string) now()->timestamp),
+            'contactEnabled' => (bool) (SiteSetting::getValue('system_settings', [])['contact_form_enabled'] ?? true),
         ]);
     }
 
     public function store(StoreContactMessageRequest $request): RedirectResponse
     {
+        if ((SiteSetting::getValue('system_settings', [])['contact_form_enabled'] ?? true) === false) {
+            return back()->with('status', 'The contact form is temporarily paused. Please reach out via email.');
+        }
+
         $validated = $request->validated();
 
         $isSpam = $this->looksLikeSpam(

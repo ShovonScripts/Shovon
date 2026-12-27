@@ -82,7 +82,7 @@ it('allows owners to access both /control dashboard and system settings without 
     $this->actingAs($owner)
         ->get('/control/system/settings')
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->component('control/Placeholder'));
+        ->assertInertia(fn ($page) => $page->component('control/system/Settings'));
 });
 
 it('enforces the owner/editor permission matrix via Gates and ContentPolicy', function () {

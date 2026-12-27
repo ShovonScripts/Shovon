@@ -95,7 +95,7 @@
         @endif
 
         <div class="flex min-h-screen flex-col">
-            <x-public.masthead :items="$resolvedNav" />
+            <x-public.masthead :items="$resolvedNav" :brand="$seo['siteName']" />
 
             <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
                 {{ $slot }}
@@ -112,10 +112,10 @@
                                     <span class="h-2.5 w-2.5 rounded-full bg-google-yellow"></span>
                                     <span class="h-2.5 w-2.5 rounded-full bg-google-green"></span>
                                 </span>
-                                <span class="font-display text-xl font-bold tracking-tight text-ink">SHOVON</span>
+                                <span class="font-display text-xl font-bold tracking-tight text-ink">{{ $seo['siteName'] }}</span>
                             </a>
                             <p class="mt-2 font-sans text-sm text-ink-muted">
-                                Johirul Islam Shovon — Full-Stack Digital Professional, Dhaka, Bangladesh.
+                                {{ $seo['footerTagline'] }}
                             </p>
                         </div>
 

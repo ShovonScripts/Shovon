@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\Visibility;
 use App\Models\Profile;
 use App\Models\SeoMeta;
+use App\Models\SiteSetting;
 use App\Models\Skill;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -53,11 +54,18 @@ class PublicSeo
             ? SeoMeta::query()->where('page_key', $pageKey)->first()
             : null;
 
-        $title = trim((string) ($meta?->title ?: ($input['title'] ?? config('app.name', 'SHOVON'))));
+        $systemSettings = SiteSetting::getValue('system_settings', []);
+
+        $title = trim((string) ($meta?->title ?: ($input['title'] ?? ($systemSettings['site_name'] ?? config('app.name', 'SHOVON')))));
         $description = self::cleanDescription((string) ($meta?->description ?: ($input['description'] ?? '')));
         $canonical = self::absoluteUrl((string) ($meta?->canonical_url ?: ($input['canonical'] ?? url()->current())));
 
-        $noindex = (bool) (($input['noindex'] ?? false) || app()->environment('staging') || ($meta?->noindex ?? false));
+        $noindex = (bool) (
+            ($input['noindex'] ?? false)
+            || app()->environment('staging')
+            || ($meta?->noindex ?? false)
+            || ($systemSettings['force_noindex'] ?? false)
+        );
         $robots = $noindex
             ? 'noindex, nofollow'
             : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -103,7 +111,8 @@ class PublicSeo
             'noindex' => $noindex,
             'robots' => $robots,
             'author' => $profile?->full_name,
-            'siteName' => config('app.name', 'SHOVON'),
+            'siteName' => trim((string) ($systemSettings['site_name'] ?? '')) ?: config('app.name', 'SHOVON'),
+            'footerTagline' => trim((string) ($systemSettings['footer_tagline'] ?? '')) ?: 'Johirul Islam Shovon — Full-Stack Digital Professional, Dhaka, Bangladesh.',
             'ogType' => $ogType,
             'ogImage' => $ogImage,
             'ogImageAlt' => $ogImageAlt,

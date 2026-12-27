@@ -30,9 +30,9 @@ use App\Http\Controllers\Control\SkillCategoryController;
 use App\Http\Controllers\Control\SkillController;
 use App\Http\Controllers\Control\SkillEvidenceController;
 use App\Http\Controllers\Control\SocialLinkController;
+use App\Http\Controllers\Control\SystemSettingsController;
 use App\Http\Controllers\Control\ToolController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::prefix('control')
     ->name('control.')
@@ -247,11 +247,8 @@ Route::prefix('control')
             Route::get('/system/export/json', [DataExportController::class, 'json'])->name('system.export.json');
             Route::get('/system/export/csv', [DataExportController::class, 'csv'])->name('system.export.csv');
 
-            Route::get('/system/settings', function () {
-                return Inertia::render('control/Placeholder', [
-                    'title' => 'System settings',
-                    'description' => 'Global platform settings will be added here in later phases.',
-                ]);
-            })->name('system.settings');
+            Route::get('/system/settings', [SystemSettingsController::class, 'edit'])->name('system.settings');
+            Route::post('/system/settings', [SystemSettingsController::class, 'update'])->name('system.settings.update');
+            Route::post('/system/settings/backup', [SystemSettingsController::class, 'runBackup'])->name('system.settings.backup');
         });
     });
