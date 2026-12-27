@@ -75,7 +75,7 @@ const deleteLink = (id: number) => {
 
             <div v-if="!props.hasProfile" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 Create your
-                <Link href="/control/identity/profile" class="font-medium text-accent underline underline-offset-4">profile</Link>
+                <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link>
                 first before adding social links.
             </div>
 
@@ -119,7 +119,7 @@ const deleteLink = (id: number) => {
                                 :href="link.url"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="font-mono text-xs text-ink-muted underline underline-offset-4 hover:text-accent"
+                                class="font-mono text-xs text-ink-muted underline underline-offset-4 hover:text-accent-hover"
                             >
                                 {{ link.url }}
                             </a>

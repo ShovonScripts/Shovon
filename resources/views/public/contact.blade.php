@@ -18,7 +18,7 @@
             </div>
 
             <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-12">
-                <div class="google-card p-6 md:col-span-7 md:p-8">
+                <div class="google-card p-6 md:col-span-7 md:p-8" data-reveal>
                     @if (session('status'))
                         <div class="mb-6 rounded-2xl border border-google-green/30 bg-google-green-soft p-4 font-sans text-sm font-medium text-ink" role="status">
                             {{ session('status') }}
@@ -138,7 +138,7 @@
                     </form>
                 </div>
 
-                <aside class="google-card h-fit p-6 md:col-span-5 md:p-8">
+                <aside class="google-card h-fit p-6 md:col-span-5 md:p-8" data-reveal data-reveal-delay="80">
                     <h2 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
                         Direct details
                     </h2>

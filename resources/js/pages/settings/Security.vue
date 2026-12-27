@@ -176,8 +176,8 @@ const revokeOtherSessions = () => {
 
         <SettingsLayout>
             <div class="space-y-10">
-                <div v-if="props.mfaRequiredNotice" class="border border-accent bg-paper-muted p-4 text-sm text-ink" role="alert">
-                    <p class="font-semibold text-accent">Multi-factor authentication required</p>
+                <div v-if="props.mfaRequiredNotice" class="rounded-2xl border border-destructive/40 bg-google-red-soft p-4 text-sm text-ink" role="alert">
+                    <p class="font-semibold text-destructive">Multi-factor authentication required</p>
                     <p class="mt-1 text-ink-muted">
                         Enable confirmed two-factor authentication (TOTP) or register a passkey before accessing Control Center.
                     </p>
@@ -187,7 +187,7 @@ const revokeOtherSessions = () => {
                     {{ props.status }}
                 </div>
 
-                <div v-if="actionError" class="border border-accent bg-paper-muted p-3 text-sm text-accent" role="alert">
+                <div v-if="actionError" class="rounded-2xl border border-destructive/40 bg-google-red-soft p-3 text-sm text-destructive" role="alert">
                     {{ actionError }}
                 </div>
 
@@ -302,7 +302,7 @@ const revokeOtherSessions = () => {
                                 </p>
                                 <p class="font-mono text-xs text-muted-foreground">
                                     {{ session.ip_address || 'Unknown IP' }} ·
-                                    <span v-if="session.is_current_device" class="font-semibold text-accent">This device</span>
+                                    <span v-if="session.is_current_device" class="font-semibold text-accent-hover">This device</span>
                                     <span v-else>Last active {{ session.last_active }}</span>
                                 </p>
                             </div>

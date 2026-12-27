@@ -141,7 +141,7 @@ const deleteItem = (id: number) => {
             </div>
 
             <div v-if="!props.hasProfile" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
-                Create your <Link href="/control/identity/profile" class="font-medium text-accent underline underline-offset-4">profile</Link> first.
+                Create your <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
             </div>
 
             <template v-else>
@@ -193,7 +193,7 @@ const deleteItem = (id: number) => {
                             id="exp_summary"
                             v-model="form.summary"
                             rows="3"
-                            class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                            class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                         />
                         <InputError :message="form.errors.summary" />
                     </div>
@@ -211,7 +211,7 @@ const deleteItem = (id: number) => {
                         <div v-for="(row, index) in form.responsibilities" :key="index" class="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <select
                                 v-model="row.type"
-                                class="rounded-[2px] border border-rule bg-paper px-2 py-2 text-xs text-ink focus:border-ink focus:outline-none"
+                                class="rounded-xl border border-rule bg-paper px-2 py-2 text-xs text-ink focus:border-ink focus:outline-none"
                             >
                                 <option value="responsibility">Responsibility</option>
                                 <option value="outcome">Outcome</option>
@@ -227,7 +227,7 @@ const deleteItem = (id: number) => {
                             <select
                                 id="exp_status"
                                 v-model="form.status"
-                                class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                             >
                                 <option value="draft">Draft</option>
                                 <option v-if="props.canPublish" value="published">Published</option>
@@ -239,7 +239,7 @@ const deleteItem = (id: number) => {
                             <select
                                 id="exp_visibility"
                                 v-model="form.visibility"
-                                class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                             >
                                 <option value="private">Private</option>
                                 <option value="unlisted">Unlisted</option>

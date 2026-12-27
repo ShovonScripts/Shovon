@@ -6,7 +6,12 @@
     'href' => null,
     'tags' => [],
     'linkLabel' => 'Read case study',
+    'heading' => 'h3',
 ])
+
+@php
+    $headingTag = in_array($heading, ['h2', 'h3', 'h4'], true) ? $heading : 'h3';
+@endphp
 
 <article {{ $attributes->merge(['class' => 'google-card group flex h-full flex-col p-6 md:p-7']) }} data-reveal>
     @if ($category || $period)
@@ -22,7 +27,7 @@
         </div>
     @endif
 
-    <h3 class="display-card mt-4 font-display font-bold leading-snug text-ink">
+    <{{ $headingTag }} class="display-card mt-4 font-display font-bold leading-snug text-ink">
         @if ($href)
             <a
                 href="{{ $href }}"
@@ -33,7 +38,7 @@
         @else
             {{ $title }}
         @endif
-    </h3>
+    </{{ $headingTag }}>
 
     @if ($outcome)
         <p class="mt-3 flex-1 font-sans text-base leading-relaxed text-ink-muted">

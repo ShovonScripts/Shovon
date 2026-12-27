@@ -89,7 +89,7 @@ const deleteCategory = (id: number) => {
             <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">{{ props.status }}</div>
 
             <div v-if="!props.hasProfile" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
-                Create your <Link href="/control/identity/profile" class="font-medium text-accent underline underline-offset-4">profile</Link> first.
+                Create your <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
             </div>
 
             <template v-else>
@@ -112,7 +112,7 @@ const deleteCategory = (id: number) => {
                             <select
                                 id="cat_vis"
                                 v-model="form.visibility"
-                                class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                             >
                                 <option value="private">Private</option>
                                 <option value="unlisted">Unlisted</option>
@@ -131,12 +131,12 @@ const deleteCategory = (id: number) => {
                             id="cat_desc"
                             v-model="form.description"
                             rows="2"
-                            class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                            class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                         />
                     </div>
 
                     <label class="inline-flex items-center gap-2 text-sm text-ink">
-                        <input v-model="form.is_lead" type="checkbox" class="rounded-[2px] border-rule" />
+                        <input v-model="form.is_lead" type="checkbox" class="rounded-md border-rule" />
                         Lead competency pillar (shown first and largest)
                     </label>
 
@@ -157,7 +157,7 @@ const deleteCategory = (id: number) => {
                                 {{ cat.name }}
                                 <span
                                     v-if="cat.is_lead"
-                                    class="ml-2 inline-block border border-accent px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent uppercase"
+                                    class="ml-2 inline-block rounded-full border border-accent-hover/30 bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-hover uppercase"
                                 >
                                     Lead
                                 </span>

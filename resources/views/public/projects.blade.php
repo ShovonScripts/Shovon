@@ -43,6 +43,7 @@
                 <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
                     @foreach ($projects as $index => $project)
                         <x-public.project-card
+                            heading="h2"
                             :category="$project['category_name']"
                             :period="$project['period']"
                             :title="$project['title']"

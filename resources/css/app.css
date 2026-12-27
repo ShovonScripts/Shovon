@@ -29,7 +29,7 @@
     --color-muted-foreground: var(--color-ink-muted);
     --color-accent: var(--color-accent-soft);
     --color-accent-foreground: var(--color-accent-hover);
-    --color-destructive: var(--color-google-red);
+    --color-destructive: #c5221f;
     --color-destructive-foreground: var(--color-paper);
     --color-border: var(--color-rule);
     --color-input: var(--color-rule);

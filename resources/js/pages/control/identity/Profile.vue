@@ -132,7 +132,7 @@ const submit = () => {
                             id="short_bio"
                             v-model="form.short_bio"
                             rows="3"
-                            class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                            class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                         />
                         <InputError :message="form.errors.short_bio" />
                     </div>
@@ -143,7 +143,7 @@ const submit = () => {
                             id="long_bio"
                             v-model="form.long_bio"
                             rows="6"
-                            class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                            class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                         />
                         <InputError :message="form.errors.long_bio" />
                     </div>
@@ -194,7 +194,7 @@ const submit = () => {
                         <div class="flex flex-col gap-2">
                             <p class="text-xs text-ink-muted">Current portrait</p>
                             <label class="inline-flex items-center gap-2 text-xs text-ink">
-                                <input v-model="form.remove_portrait" type="checkbox" class="rounded-[2px] border-rule" />
+                                <input v-model="form.remove_portrait" type="checkbox" class="rounded-md border-rule" />
                                 Remove current portrait
                             </label>
                         </div>

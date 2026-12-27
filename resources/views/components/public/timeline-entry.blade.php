@@ -6,7 +6,12 @@
     'summary' => null,
     'items' => [],
     'isCurrent' => false,
+    'heading' => 'h3',
 ])
+
+@php
+    $headingTag = in_array($heading, ['h2', 'h3', 'h4'], true) ? $heading : 'h3';
+@endphp
 
 <article {{ $attributes->merge(['class' => 'google-card grid grid-cols-1 gap-4 p-6 md:grid-cols-12 md:gap-8 md:p-7']) }} data-reveal>
     <div class="md:col-span-3">
@@ -23,7 +28,7 @@
     </div>
 
     <div class="md:col-span-9">
-        <h3 class="font-display text-xl font-bold leading-snug text-ink">{{ $title }}</h3>
+        <{{ $headingTag }} class="font-display text-xl font-bold leading-snug text-ink">{{ $title }}</{{ $headingTag }}>
         <p class="mt-1 font-sans text-sm font-medium text-accent-hover">{{ $organization }}</p>
 
         @if ($summary)

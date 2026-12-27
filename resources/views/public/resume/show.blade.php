@@ -42,7 +42,7 @@
                 </nav>
             @endif
 
-            <div class="google-card mt-8 p-6 md:p-10">
+            <div class="google-card mt-8 p-6 md:p-10" data-reveal>
                 <header class="border-b border-rule pb-6">
                     @if (! empty($header['full_name']))
                         <h2 class="font-display text-3xl font-bold tracking-tight text-ink">

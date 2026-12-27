@@ -236,9 +236,9 @@ const removeGallery = (projectId: number, mediaId: number) => {
 
             <div v-if="!props.hasProfile || props.categories.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 Ensure your
-                <Link href="/control/identity/profile" class="font-medium text-accent underline underline-offset-4">profile</Link>
+                <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link>
                 and at least one
-                <Link href="/control/work/project-categories" class="font-medium text-accent underline underline-offset-4">project category</Link>
+                <Link href="/control/work/project-categories" class="font-medium text-accent-hover underline underline-offset-4">project category</Link>
                 exist first.
             </div>
 
@@ -258,7 +258,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 id="proj_cat"
                                 v-model="form.project_category_id"
                                 required
-                                class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                             >
                                 <option v-for="cat in props.categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
                             </select>
@@ -276,7 +276,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                             <select
                                 id="proj_exp"
                                 v-model="form.experience_id"
-                                class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                             >
                                 <option value="">None</option>
                                 <option v-for="exp in props.experiences" :key="exp.id" :value="exp.id">{{ exp.label }}</option>
@@ -296,7 +296,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                             <select
                                 id="proj_state"
                                 v-model="form.state"
-                                class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                             >
                                 <option value="live">Live</option>
                                 <option value="building">Building</option>
@@ -326,7 +326,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 id="proj_problem"
                                 v-model="form.problem"
                                 rows="3"
-                                class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                             />
                         </div>
                         <div class="grid gap-2">
@@ -335,7 +335,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 id="proj_constraints"
                                 v-model="form.constraints"
                                 rows="3"
-                                class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                             />
                         </div>
                         <div class="grid gap-2">
@@ -344,7 +344,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 id="proj_approach"
                                 v-model="form.approach"
                                 rows="3"
-                                class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                             />
                         </div>
                         <div class="grid gap-2">
@@ -353,7 +353,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 id="proj_contrib"
                                 v-model="form.contribution"
                                 rows="3"
-                                class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                             />
                         </div>
                         <div class="grid gap-2">
@@ -362,7 +362,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 id="proj_result"
                                 v-model="form.result"
                                 rows="3"
-                                class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                             />
                         </div>
                         <div class="grid gap-2">
@@ -371,7 +371,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 id="proj_retro"
                                 v-model="form.retrospective"
                                 rows="3"
-                                class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                             />
                         </div>
                     </div>
@@ -380,7 +380,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                         <p class="text-xs font-semibold tracking-wider text-ink-muted uppercase">Technologies</p>
                         <div class="flex flex-wrap gap-3">
                             <label v-for="tool in props.tools" :key="tool.id" class="inline-flex items-center gap-2 text-sm text-ink">
-                                <input v-model="form.tool_ids" type="checkbox" :value="tool.id" class="rounded-[2px] border-rule" />
+                                <input v-model="form.tool_ids" type="checkbox" :value="tool.id" class="rounded-md border-rule" />
                                 {{ tool.name }}
                             </label>
                         </div>
@@ -394,7 +394,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 <select
                                     id="proj_perm"
                                     v-model="form.permission_status"
-                                    class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                    class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                                 >
                                     <option v-for="opt in props.permissionOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
                                 </select>
@@ -404,7 +404,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 <select
                                     id="proj_status"
                                     v-model="form.status"
-                                    class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                    class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                                 >
                                     <option value="draft">Draft</option>
                                     <option v-if="props.canPublish" value="published" :disabled="!permissionAllowsPublishing">Published</option>
@@ -417,7 +417,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                 <select
                                     id="proj_vis"
                                     v-model="form.visibility"
-                                    class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                    class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                                 >
                                     <option value="private">Private</option>
                                     <option value="unlisted">Unlisted</option>
@@ -426,13 +426,13 @@ const removeGallery = (projectId: number, mediaId: number) => {
                             </div>
                         </div>
 
-                        <p v-if="!permissionAllowsPublishing" class="border border-accent bg-paper-muted px-3 py-2 text-xs text-accent">
+                        <p v-if="!permissionAllowsPublishing" class="rounded-xl border border-destructive/40 bg-google-red-soft px-3 py-2 text-xs text-destructive">
                             Publishing is blocked while permission status is <strong>{{ form.permission_status }}</strong
                             >. Set permission to Granted or Not required first.
                         </p>
 
                         <label class="inline-flex items-center gap-2 text-sm text-ink">
-                            <input v-model="form.is_featured" type="checkbox" class="rounded-[2px] border-rule" />
+                            <input v-model="form.is_featured" type="checkbox" class="rounded-md border-rule" />
                             Featured project
                         </label>
                     </div>
@@ -455,7 +455,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                     {{ project.title }}
                                     <span
                                         v-if="project.is_featured"
-                                        class="ml-2 inline-block border border-accent px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent uppercase"
+                                        class="ml-2 inline-block rounded-full border border-accent-hover/30 bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-hover uppercase"
                                     >
                                         Featured
                                     </span>
@@ -488,7 +488,7 @@ const removeGallery = (projectId: number, mediaId: number) => {
                                     <button
                                         v-if="props.canDelete"
                                         type="button"
-                                        class="mt-1 text-[11px] text-accent underline underline-offset-4"
+                                        class="mt-1 text-[11px] text-destructive underline underline-offset-4"
                                         @click="removeGallery(project.id, img.id)"
                                     >
                                         Remove

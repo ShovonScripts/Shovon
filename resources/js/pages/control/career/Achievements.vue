@@ -95,7 +95,7 @@ const deleteItem = (id: number) => {
             <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">{{ props.status }}</div>
 
             <div v-if="!props.hasProfile" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
-                Create your <Link href="/control/identity/profile" class="font-medium text-accent underline underline-offset-4">profile</Link> first.
+                Create your <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
             </div>
 
             <template v-else>
@@ -124,7 +124,7 @@ const deleteItem = (id: number) => {
                             id="ach_desc"
                             v-model="form.description"
                             rows="3"
-                            class="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                            class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                         />
                     </div>
 
@@ -134,7 +134,7 @@ const deleteItem = (id: number) => {
                             <select
                                 id="ach_status"
                                 v-model="form.status"
-                                class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                             >
                                 <option value="draft">Draft</option>
                                 <option v-if="props.canPublish" value="published">Published</option>
@@ -146,7 +146,7 @@ const deleteItem = (id: number) => {
                             <select
                                 id="ach_vis"
                                 v-model="form.visibility"
-                                class="h-10 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
                             >
                                 <option value="private">Private</option>
                                 <option value="unlisted">Unlisted</option>

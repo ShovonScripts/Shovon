@@ -108,7 +108,7 @@ const deleteTool = (id: number) => {
                                 :href="tool.url"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="ml-2 text-accent underline underline-offset-4"
+                                class="ml-2 text-destructive underline underline-offset-4"
                             >
                                 Link
                             </a>

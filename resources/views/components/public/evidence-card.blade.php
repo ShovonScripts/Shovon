@@ -4,7 +4,12 @@
     'note' => null,
     'href' => null,
     'meta' => null,
+    'heading' => 'h3',
 ])
+
+@php
+    $headingTag = in_array($heading, ['h2', 'h3', 'h4'], true) ? $heading : 'h3';
+@endphp
 
 <article {{ $attributes->merge(['class' => 'google-card group flex flex-col p-6']) }} data-reveal>
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -16,7 +21,7 @@
         @endif
     </div>
 
-    <h3 class="mt-3 font-display text-lg font-bold leading-snug text-ink">
+    <{{ $headingTag }} class="mt-3 font-display text-lg font-bold leading-snug text-ink">
         @if ($href)
             <a
                 href="{{ $href }}"
@@ -27,7 +32,7 @@
         @else
             {{ $title }}
         @endif
-    </h3>
+    </{{ $headingTag }}>
 
     @if ($note)
         <p class="mt-2 font-sans text-sm leading-relaxed text-ink-muted">

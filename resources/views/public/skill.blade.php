@@ -78,6 +78,7 @@
                                     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                                         @foreach ($group['items'] as $index => $item)
                                             <x-public.evidence-card
+                                                heading="h4"
                                                 :type="$item['type_label']"
                                                 :title="$item['title']"
                                                 :note="$item['note']"

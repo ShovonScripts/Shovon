@@ -24,6 +24,7 @@
                 <div class="mt-10 space-y-5">
                     @foreach ($experiences as $index => $exp)
                         <x-public.timeline-entry
+                            heading="h2"
                             :period="$exp['period']"
                             :location="$exp['location']"
                             :title="$exp['title']"

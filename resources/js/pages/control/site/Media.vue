@@ -174,7 +174,7 @@ const formatSize = (bytes: number) => {
                         </div>
                         <div v-else class="flex items-start justify-between gap-2">
                             <p class="text-xs text-ink-muted">Alt: {{ item.alt || '—' }}</p>
-                            <button type="button" class="text-xs text-accent underline underline-offset-4" @click="startEditAlt(item)">Edit</button>
+                            <button type="button" class="text-xs text-accent-hover underline underline-offset-4" @click="startEditAlt(item)">Edit</button>
                         </div>
                     </div>
 
