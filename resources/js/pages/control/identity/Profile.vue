@@ -4,9 +4,12 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 interface ProfileData {
     id: number;
@@ -67,13 +70,29 @@ const form = useForm<{
     remove_portrait: false,
 });
 
+const portraitPreviewUrl = ref<string | null>(null);
+const slugChanged = computed(() => Boolean(props.profile?.slug && form.slug && form.slug !== props.profile.slug));
+
+useUnsavedChanges(() => form.isDirty);
+
 const onFileChange = (event: Event) => {
     const input = event.target as HTMLInputElement;
     form.portrait = input.files?.[0] ?? null;
+    if (portraitPreviewUrl.value) {
+        URL.revokeObjectURL(portraitPreviewUrl.value);
+        portraitPreviewUrl.value = null;
+    }
     if (form.portrait) {
         form.remove_portrait = false;
+        portraitPreviewUrl.value = URL.createObjectURL(form.portrait);
     }
 };
+
+onBeforeUnmount(() => {
+    if (portraitPreviewUrl.value) {
+        URL.revokeObjectURL(portraitPreviewUrl.value);
+    }
+});
 
 const submit = () => {
     form.post(route('control.profile.update'), {
@@ -82,6 +101,10 @@ const submit = () => {
         onSuccess: () => {
             form.portrait = null;
             form.remove_portrait = false;
+            if (portraitPreviewUrl.value) {
+                URL.revokeObjectURL(portraitPreviewUrl.value);
+                portraitPreviewUrl.value = null;
+            }
         },
     });
 };
@@ -98,7 +121,7 @@ const submit = () => {
                 {{ props.status }}
             </div>
 
-            <form @submit.prevent="submit" class="space-y-8 rounded-2xl border border-rule bg-paper shadow-xs p-5 md:p-6">
+            <form @submit.prevent="submit" class="space-y-8 rounded-2xl border border-rule bg-paper p-5 shadow-xs md:p-6">
                 <section class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div class="grid gap-2">
                         <Label for="full_name">Full name</Label>
@@ -109,6 +132,9 @@ const submit = () => {
                     <div class="grid gap-2">
                         <Label for="slug">Slug (optional, auto-generated)</Label>
                         <Input id="slug" v-model="form.slug" type="text" placeholder="auto-generated" />
+                        <p v-if="slugChanged" class="text-xs font-medium text-destructive">
+                            Changing your profile slug may break bookmarks or links referencing the old slug.
+                        </p>
                         <InputError :message="form.errors.slug" />
                     </div>
 
@@ -128,23 +154,13 @@ const submit = () => {
                 <section class="grid grid-cols-1 gap-4 border-t border-rule pt-6">
                     <div class="grid gap-2">
                         <Label for="short_bio">Short bio (~50 words)</Label>
-                        <textarea
-                            id="short_bio"
-                            v-model="form.short_bio"
-                            rows="3"
-                            class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                        />
+                        <Textarea id="short_bio" v-model="form.short_bio" rows="3" />
                         <InputError :message="form.errors.short_bio" />
                     </div>
 
                     <div class="grid gap-2">
                         <Label for="long_bio">Long bio (~250 words)</Label>
-                        <textarea
-                            id="long_bio"
-                            v-model="form.long_bio"
-                            rows="6"
-                            class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                        />
+                        <Textarea id="long_bio" v-model="form.long_bio" rows="6" />
                         <InputError :message="form.errors.long_bio" />
                     </div>
                 </section>
@@ -185,15 +201,18 @@ const submit = () => {
                     <h2 class="text-sm font-semibold text-ink">Portrait photo</h2>
                     <p class="text-xs text-ink-muted">JPEG, PNG, WebP, or AVIF up to 8 MB. SVG uploads are not allowed.</p>
 
-                    <div v-if="props.profile?.portrait_url" class="flex items-start gap-4 rounded-2xl border border-rule bg-paper-muted p-4">
+                    <div
+                        v-if="portraitPreviewUrl || props.profile?.portrait_url"
+                        class="flex items-start gap-4 rounded-2xl border border-rule bg-paper-muted p-4"
+                    >
                         <img
-                            :src="props.profile.portrait_url"
-                            :alt="props.profile.portrait_alt || props.profile.full_name"
+                            :src="portraitPreviewUrl || props.profile?.portrait_url || ''"
+                            :alt="form.portrait_alt || props.profile?.portrait_alt || props.profile?.full_name || 'Portrait'"
                             class="h-24 w-24 rounded-2xl border border-rule object-cover"
                         />
                         <div class="flex flex-col gap-2">
-                            <p class="text-xs text-ink-muted">Current portrait</p>
-                            <label class="inline-flex items-center gap-2 text-xs text-ink">
+                            <p class="text-xs text-ink-muted">{{ portraitPreviewUrl ? 'New portrait preview' : 'Current portrait' }}</p>
+                            <label v-if="!portraitPreviewUrl && props.profile?.portrait_url" class="inline-flex items-center gap-2 text-xs text-ink">
                                 <input v-model="form.remove_portrait" type="checkbox" class="h-4 w-4 rounded border-rule accent-primary" />
                                 Remove current portrait
                             </label>

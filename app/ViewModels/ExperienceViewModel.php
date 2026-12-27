@@ -30,6 +30,18 @@ class ExperienceViewModel
             }
         }
 
+        $projects = $experience->relationLoaded('projects')
+            ? $experience->projects
+                ->filter(fn ($project) => method_exists($project, 'isPubliclyVisible') && $project->isPubliclyVisible())
+                ->map(fn ($project) => [
+                    'title' => $project->title,
+                    'outcome_line' => $project->outcome_line,
+                    'url' => route('projects.show', ['slug' => $project->slug]),
+                ])
+                ->values()
+                ->all()
+            : [];
+
         return [
             'id' => $experience->id,
             'organization' => $experience->organization,
@@ -43,6 +55,7 @@ class ExperienceViewModel
             'responsibilities' => $responsibilities,
             'outcomes' => $outcomes,
             'bullets' => [...$responsibilities, ...$outcomes],
+            'projects' => $projects,
         ];
     }
 }

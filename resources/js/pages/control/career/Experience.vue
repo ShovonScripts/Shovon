@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Search } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 type ResponsibilityItem = {
     type: 'responsibility' | 'outcome';
@@ -44,7 +49,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Experience', href: '/control/career/experience' },
 ];
 
+const formRef = ref<HTMLFormElement | null>(null);
 const editingId = ref<number | null>(null);
+const confirmTarget = ref<ExperienceRow | null>(null);
+const searchQuery = ref('');
+const filterStatus = ref('all');
 
 const form = useForm<{
     organization: string;
@@ -74,6 +83,17 @@ const form = useForm<{
     published_at: '',
     sort_order: 0,
     responsibilities: [],
+});
+
+useUnsavedChanges(() => form.isDirty);
+
+const filteredItems = computed(() => {
+    const q = searchQuery.value.trim().toLowerCase();
+    return props.items.filter((item) => {
+        if (filterStatus.value !== 'all' && item.status !== filterStatus.value) return false;
+        if (!q) return true;
+        return item.title.toLowerCase().includes(q) || item.organization.toLowerCase().includes(q);
+    });
 });
 
 const resetForm = () => {
@@ -106,6 +126,7 @@ const editItem = (item: ExperienceRow) => {
     form.sort_order = item.sort_order;
     form.responsibilities = item.responsibilities.map((r) => ({ ...r }));
     form.clearErrors();
+    formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 const submit = () => {
@@ -122,9 +143,15 @@ const submit = () => {
     }
 };
 
-const deleteItem = (id: number) => {
+const confirmDelete = () => {
+    if (!confirmTarget.value) return;
+    const id = confirmTarget.value.id;
+    confirmTarget.value = null;
     router.delete(route('control.experience.destroy', { experience: id }), {
         preserveScroll: true,
+        onSuccess: () => {
+            if (editingId.value === id) resetForm();
+        },
     });
 };
 </script>
@@ -141,11 +168,12 @@ const deleteItem = (id: number) => {
             </div>
 
             <div v-if="!props.hasProfile" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
-                Create your <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
+                Create your
+                <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
             </div>
 
             <template v-else>
-                <form @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                <form ref="formRef" @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                     <h2 class="text-sm font-semibold text-ink">{{ editingId ? 'Edit experience' : 'Add experience' }}</h2>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -189,12 +217,7 @@ const deleteItem = (id: number) => {
 
                     <div class="grid gap-2">
                         <Label for="exp_summary">Summary</Label>
-                        <textarea
-                            id="exp_summary"
-                            v-model="form.summary"
-                            rows="3"
-                            class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                        />
+                        <Textarea id="exp_summary" v-model="form.summary" rows="3" />
                         <InputError :message="form.errors.summary" />
                     </div>
 
@@ -258,12 +281,25 @@ const deleteItem = (id: number) => {
                     </div>
                 </form>
 
-                <div v-if="props.items.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
-                    No experience entries added yet.
+                <div v-if="props.items.length > 0" class="flex flex-col gap-3 sm:flex-row">
+                    <div class="relative flex-1">
+                        <Search class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                        <Input v-model="searchQuery" type="search" placeholder="Search experience..." class="pl-10" />
+                    </div>
+                    <Select v-model="filterStatus" aria-label="Filter by status" class="sm:w-40">
+                        <option value="all">All statuses</option>
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                        <option value="archived">Archived</option>
+                    </Select>
+                </div>
+
+                <div v-if="filteredItems.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+                    {{ props.items.length === 0 ? 'No experience entries added yet.' : 'No experience entries match the current filter.' }}
                 </div>
 
                 <ul v-else class="divide-y divide-rule overflow-hidden rounded-2xl border border-rule bg-paper shadow-xs">
-                    <li v-for="item in props.items" :key="item.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
+                    <li v-for="item in filteredItems" :key="item.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                         <div>
                             <p class="font-semibold text-ink">{{ item.title }} — {{ item.organization }}</p>
                             <p class="font-mono text-xs text-ink-muted">
@@ -271,13 +307,25 @@ const deleteItem = (id: number) => {
                             </p>
                             <p v-if="item.summary" class="mt-2 text-sm text-ink-muted">{{ item.summary }}</p>
                         </div>
-                        <div class="flex shrink-0 gap-2">
+                        <div class="flex shrink-0 flex-wrap gap-2">
+                            <Button variant="outline" size="sm" as-child>
+                                <a :href="`/control/preview/experience/${item.id}`" target="_blank" rel="noopener noreferrer">Preview</a>
+                            </Button>
                             <Button type="button" variant="outline" size="sm" @click="editItem(item)">Edit</Button>
-                            <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="deleteItem(item.id)">Delete</Button>
+                            <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="confirmTarget = item">Delete</Button>
                         </div>
                     </li>
                 </ul>
             </template>
+
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete experience"
+                :description="confirmTarget ? `Move '${confirmTarget.title} — ${confirmTarget.organization}' to trash?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDelete"
+            />
         </div>
     </AppLayout>
 </template>

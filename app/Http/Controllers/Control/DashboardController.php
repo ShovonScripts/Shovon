@@ -88,34 +88,42 @@ class DashboardController extends Controller
                 [
                     'label' => 'Portrait photo and short (50 words) and long (250 words) bio',
                     'done' => (bool) ($profile && $profile->getFirstMedia('portrait') && filled($profile->short_bio) && filled($profile->long_bio)),
+                    'href' => '/control/identity/profile',
                 ],
                 [
                     'label' => 'Work history: employer, title, dates, responsibilities, verified outcomes',
                     'done' => Experience::query()->published()->exists(),
+                    'href' => '/control/career/experience',
                 ],
                 [
                     'label' => 'Education, courses, certifications',
                     'done' => Education::query()->published()->exists() || Certification::query()->published()->exists(),
+                    'href' => '/control/career/education',
                 ],
                 [
                     'label' => 'Skill list with honest levels',
                     'done' => Skill::query()->published()->exists(),
+                    'href' => '/control/capabilities/skills',
                 ],
                 [
                     'label' => '3-5 case studies with safe screenshots and permission status',
                     'done' => Project::query()->published()->count() >= 3,
+                    'href' => '/control/work/projects',
                 ],
                 [
                     'label' => '6-12 creative works with client permission where needed',
                     'done' => CreativeWork::query()->published()->count() >= 6,
+                    'href' => '/control/content/creative',
                 ],
                 [
                     'label' => 'Public email, social links, phone (only if public)',
                     'done' => (bool) ($profile && filled($profile->public_email) && $profile->socialLinks->isNotEmpty()),
+                    'href' => '/control/identity/social-links',
                 ],
                 [
                     'label' => 'Domain name',
                     'done' => $hasDomain,
+                    'href' => '/control/system/settings',
                 ],
             ],
             'isOwner' => $request->user()->isOwner(),

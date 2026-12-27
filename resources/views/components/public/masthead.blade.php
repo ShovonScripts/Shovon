@@ -6,7 +6,7 @@
 <header
     data-google-header
     data-scrolled="false"
-    class="google-header sticky top-0 z-40 border-b border-rule"
+    class="print-hidden google-header sticky top-0 z-40 border-b border-rule"
     x-data="{ open: false }"
     @keydown.escape.window="open = false"
     @click.outside="open = false"
@@ -47,6 +47,7 @@
                                     <a
                                         href="{{ $item['href'] }}"
                                         @if ($active) aria-current="page" @endif
+                                        @if (! empty($item['external'])) target="_blank" rel="noopener noreferrer" @endif
                                         class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full px-4 font-sans text-sm font-medium {{ $active ? 'bg-accent-soft font-semibold text-accent-hover' : 'text-ink-muted hover:bg-surface-tonal hover:text-ink' }}"
                                     >
                                         {{ $item['label'] }}
@@ -119,6 +120,7 @@
                             <a
                                 href="{{ $item['href'] }}"
                                 @if ($active) aria-current="page" @endif
+                                @if (! empty($item['external'])) target="_blank" rel="noopener noreferrer" @endif
                                 class="google-pill-interactive flex min-h-[44px] items-center rounded-full px-4 font-sans text-sm font-medium {{ $active ? 'bg-accent-soft font-semibold text-accent-hover' : 'text-ink hover:bg-surface-tonal' }}"
                             >
                                 {{ $item['label'] }}
@@ -135,6 +137,7 @@
                             <li>
                                 <a
                                     href="{{ $item['href'] }}"
+                                    @if (! empty($item['external'])) target="_blank" rel="noopener noreferrer" @endif
                                     class="inline-flex min-h-[44px] items-center rounded-full px-3.5 font-sans text-sm font-medium text-ink hover:bg-surface-tonal"
                                 >
                                     {{ $item['label'] }}

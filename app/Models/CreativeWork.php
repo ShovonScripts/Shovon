@@ -14,8 +14,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class CreativeWork extends Model implements HasMedia
 {
@@ -62,6 +64,17 @@ class CreativeWork extends Model implements HasMedia
                 $q->whereNull('published_at')
                     ->orWhere('published_at', '<=', now());
             });
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        if (! $this->permission_status?->allowsPublishing()) {
+            return false;
+        }
+
+        return $this->status === PublishStatus::Published
+            && $this->visibility === Visibility::Public
+            && (is_null($this->published_at) || $this->published_at->lessThanOrEqualTo(now()));
     }
 
     /**
@@ -136,6 +149,15 @@ class CreativeWork extends Model implements HasMedia
         $this->addMediaCollection('gallery')
             ->useDisk('public')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('webp')
+            ->performOnCollections('gallery')
+            ->format('webp')
+            ->fit(Fit::Max, 1400, 1400)
+            ->nonQueued();
     }
 
     public function getActivitylogOptions(): LogOptions

@@ -25,6 +25,9 @@ class PublicSeo
         'projects.index' => 'projects',
         'resume.index' => 'resume',
         'contact.show' => 'contact',
+        'creative' => 'creative',
+        'insights.index' => 'insights',
+        'now' => 'now',
     ];
 
     /**

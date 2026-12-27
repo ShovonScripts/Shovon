@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Plus, Trash2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface NavRow {
     id: number;
@@ -47,8 +50,12 @@ const toggle = (item: NavRow) => {
     router.put(route('control.navigation.update', { navigationItem: item.id }), { is_enabled: !item.is_enabled }, { preserveScroll: true });
 };
 
-const remove = (item: NavRow) => {
-    if (!confirm(`Delete "${item.label}"?`)) return;
+const confirmTarget = ref<NavRow | null>(null);
+
+const confirmRemove = () => {
+    if (!confirmTarget.value) return;
+    const item = confirmTarget.value;
+    confirmTarget.value = null;
     router.delete(route('control.navigation.destroy', { navigationItem: item.id }), { preserveScroll: true });
 };
 </script>
@@ -66,14 +73,23 @@ const remove = (item: NavRow) => {
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div class="space-y-3 lg:col-span-7">
-                    <div v-if="items.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-6 text-center text-sm text-muted-foreground">
+                    <div
+                        v-if="items.length === 0"
+                        class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-6 text-center text-sm text-muted-foreground"
+                    >
                         No custom navigation links yet. The site uses automatic links for pages with published content.
                     </div>
-                    <div v-for="item in items" :key="item.id" class="flex items-center justify-between gap-4 rounded-2xl border border-rule bg-paper shadow-xs p-4">
+                    <div
+                        v-for="item in items"
+                        :key="item.id"
+                        class="flex items-center justify-between gap-4 rounded-2xl border border-rule bg-paper p-4 shadow-xs"
+                    >
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-semibold">
                                 {{ item.label }}
-                                <span class="ml-1.5 rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase">
+                                <span
+                                    class="ml-1.5 rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase"
+                                >
                                     {{ item.location }}
                                 </span>
                             </p>
@@ -83,7 +99,7 @@ const remove = (item: NavRow) => {
                             <Button type="button" variant="outline" size="sm" @click="toggle(item)">
                                 {{ item.is_enabled ? 'Hide' : 'Show' }}
                             </Button>
-                            <Button v-if="props.canDelete" type="button" variant="outline" size="icon" @click="remove(item)">
+                            <Button v-if="props.canDelete" type="button" variant="outline" size="icon" @click="confirmTarget = item">
                                 <Trash2 class="h-3.5 w-3.5" />
                             </Button>
                         </div>
@@ -91,14 +107,14 @@ const remove = (item: NavRow) => {
                 </div>
 
                 <div class="lg:col-span-5">
-                    <form class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-5" @submit.prevent="add">
+                    <form class="space-y-3 rounded-2xl border border-rule bg-paper p-5 shadow-xs" @submit.prevent="add">
                         <h2 class="text-sm font-semibold">Add link</h2>
                         <div class="space-y-1">
                             <Label for="nav-loc" class="text-xs">Location</Label>
-                            <select id="nav-loc" v-model="form.location" class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none">
+                            <Select id="nav-loc" v-model="form.location">
                                 <option value="header">Header</option>
                                 <option value="footer">Footer</option>
-                            </select>
+                            </Select>
                         </div>
                         <div class="space-y-1">
                             <Label for="nav-label" class="text-xs">Label</Label>
@@ -117,6 +133,14 @@ const remove = (item: NavRow) => {
                     </form>
                 </div>
             </div>
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete navigation item"
+                :description="confirmTarget ? `Remove '${confirmTarget.label}' from navigation?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmRemove"
+            />
         </div>
     </AppLayout>
 </template>

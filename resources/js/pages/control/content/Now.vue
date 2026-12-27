@@ -5,6 +5,7 @@ import MarkdownCodeEditor from '@/components/control/MarkdownCodeEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/vue3';
@@ -30,6 +31,8 @@ const form = useForm({
     body_markdown: props.now.body_markdown,
     is_published: props.now.is_published,
 });
+
+useUnsavedChanges(() => form.isDirty);
 
 const submit = () => {
     form.put(route('control.now.update'), { preserveScroll: true });

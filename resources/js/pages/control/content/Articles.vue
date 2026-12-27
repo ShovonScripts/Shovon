@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import MarkdownCodeEditor from '@/components/control/MarkdownCodeEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
@@ -46,7 +48,10 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Articles & Insights', href: '/control/content/articles' },
 ];
 
+const formRef = ref<HTMLFormElement | null>(null);
 const editingId = ref<number | null>(null);
+const editingPublishedSlug = ref<string | null>(null);
+const confirmTarget = ref<ArticleRow | null>(null);
 const searchQuery = ref('');
 const filterStatus = ref<string>('all');
 
@@ -80,8 +85,15 @@ const form = useForm({
     published_at: '',
 });
 
+useUnsavedChanges(() => form.isDirty);
+
+const publishedSlugWarning = computed(() =>
+    Boolean(editingId.value && editingPublishedSlug.value && form.slug && form.slug !== editingPublishedSlug.value),
+);
+
 const resetForm = () => {
     editingId.value = null;
+    editingPublishedSlug.value = null;
     form.reset();
     form.article_category_id = props.categories[0]?.id ?? '';
     form.clearErrors();
@@ -96,6 +108,7 @@ const addCategory = () => {
 
 const editArticle = (article: ArticleRow) => {
     editingId.value = article.id;
+    editingPublishedSlug.value = article.status === 'published' && article.visibility === 'public' ? article.slug : null;
     form.article_category_id = article.article_category_id;
     form.type = article.type;
     form.title = article.title;
@@ -106,6 +119,7 @@ const editArticle = (article: ArticleRow) => {
     form.visibility = article.visibility;
     form.published_at = article.published_at ?? '';
     form.clearErrors();
+    formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 const submit = () => {
@@ -122,9 +136,16 @@ const submit = () => {
     }
 };
 
-const deleteArticle = (article: ArticleRow) => {
-    if (!confirm(`Delete "${article.title}"?`)) return;
-    router.delete(route('control.articles.destroy', { article: article.id }), { preserveScroll: true });
+const confirmDeleteArticle = () => {
+    if (!confirmTarget.value) return;
+    const article = confirmTarget.value;
+    confirmTarget.value = null;
+    router.delete(route('control.articles.destroy', { article: article.id }), {
+        preserveScroll: true,
+        onSuccess: () => {
+            if (editingId.value === article.id) resetForm();
+        },
+    });
 };
 
 const previewHref = (article: ArticleRow): string => {
@@ -146,7 +167,11 @@ const previewHref = (article: ArticleRow): string => {
                 description="Write blog posts, technical guides, research notes, and documentation with syntax-highlighted code blocks and live preview."
             />
 
-            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink" role="status">
+            <div
+                v-if="status"
+                class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink"
+                role="status"
+            >
                 {{ status }}
             </div>
 
@@ -155,7 +180,11 @@ const previewHref = (article: ArticleRow): string => {
                     <form class="space-y-3 rounded-3xl border border-rule bg-paper p-5 shadow-xs" @submit.prevent="addCategory">
                         <h2 class="text-sm font-semibold text-ink">Categories</h2>
                         <div class="flex flex-wrap gap-1.5">
-                            <span v-for="cat in categories" :key="cat.id" class="rounded-full border border-rule bg-paper-muted px-3 py-0.5 text-xs text-ink">
+                            <span
+                                v-for="cat in categories"
+                                :key="cat.id"
+                                class="rounded-full border border-rule bg-paper-muted px-3 py-0.5 text-xs text-ink"
+                            >
                                 {{ cat.name }} ({{ cat.articles_count }})
                             </span>
                             <span v-if="categories.length === 0" class="text-xs text-ink-muted">No categories yet. Add one first.</span>
@@ -187,11 +216,18 @@ const previewHref = (article: ArticleRow): string => {
                             </select>
                         </div>
 
-                        <div v-if="filteredArticles.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-6 text-center text-sm text-ink-muted">
+                        <div
+                            v-if="filteredArticles.length === 0"
+                            class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-6 text-center text-sm text-ink-muted"
+                        >
                             {{ articles.length === 0 ? 'No articles yet.' : 'No articles match the current filter.' }}
                         </div>
 
-                        <div v-for="article in filteredArticles" :key="article.id" class="rounded-2xl border border-rule bg-paper-muted/40 p-3.5 transition-colors hover:border-primary/40">
+                        <div
+                            v-for="article in filteredArticles"
+                            :key="article.id"
+                            class="rounded-2xl border border-rule bg-paper-muted/40 p-3.5 transition-colors hover:border-primary/40"
+                        >
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
                                     <h3 class="truncate text-sm font-semibold text-ink">{{ article.title }}</h3>
@@ -208,7 +244,14 @@ const previewHref = (article: ArticleRow): string => {
                                     <Button type="button" variant="outline" size="icon" title="Edit article" @click="editArticle(article)">
                                         <Pencil class="h-3.5 w-3.5" />
                                     </Button>
-                                    <Button v-if="canDelete" type="button" variant="outline" size="icon" title="Delete article" @click="deleteArticle(article)">
+                                    <Button
+                                        v-if="canDelete"
+                                        type="button"
+                                        variant="outline"
+                                        size="icon"
+                                        title="Delete article"
+                                        @click="confirmTarget = article"
+                                    >
                                         <Trash2 class="h-3.5 w-3.5" />
                                     </Button>
                                 </div>
@@ -218,7 +261,7 @@ const previewHref = (article: ArticleRow): string => {
                 </div>
 
                 <div class="xl:col-span-8">
-                    <form class="space-y-4 rounded-3xl border border-rule bg-paper p-5 shadow-xs md:p-6" @submit.prevent="submit">
+                    <form ref="formRef" class="space-y-4 rounded-3xl border border-rule bg-paper p-5 shadow-xs md:p-6" @submit.prevent="submit">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 class="font-display text-base font-semibold text-ink">{{ editingId ? 'Edit article' : 'Write new article' }}</h2>
                             <Button v-if="editingId" type="button" size="sm" variant="ghost" @click="resetForm">New article</Button>
@@ -252,19 +295,33 @@ const previewHref = (article: ArticleRow): string => {
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div class="space-y-1.5">
                                 <Label for="art-title">Title</Label>
-                                <Input id="art-title" v-model="form.title" type="text" placeholder="How I structured Laravel queues for cPanel" required />
+                                <Input
+                                    id="art-title"
+                                    v-model="form.title"
+                                    type="text"
+                                    placeholder="How I structured Laravel queues for cPanel"
+                                    required
+                                />
                                 <InputError :message="form.errors.title" />
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="art-slug">Slug (optional)</Label>
                                 <Input id="art-slug" v-model="form.slug" type="text" placeholder="auto-generated-from-title" />
+                                <p v-if="publishedSlugWarning" class="text-xs font-medium text-destructive">
+                                    Changing a published slug may break inbound links; configure a redirect if needed.
+                                </p>
                                 <InputError :message="form.errors.slug" />
                             </div>
                         </div>
 
                         <div class="space-y-1.5">
                             <Label for="art-excerpt">Excerpt / Summary</Label>
-                            <Input id="art-excerpt" v-model="form.excerpt" type="text" placeholder="Concise summary for article cards and SEO meta description" />
+                            <Input
+                                id="art-excerpt"
+                                v-model="form.excerpt"
+                                type="text"
+                                placeholder="Concise summary for article cards and SEO meta description"
+                            />
                             <InputError :message="form.errors.excerpt" />
                         </div>
 
@@ -316,6 +373,15 @@ const previewHref = (article: ArticleRow): string => {
                     </form>
                 </div>
             </div>
+
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete article"
+                :description="confirmTarget ? `Move '${confirmTarget.title}' to trash?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDeleteArticle"
+            />
         </div>
     </AppLayout>
 </template>

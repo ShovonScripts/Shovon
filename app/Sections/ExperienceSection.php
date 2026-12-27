@@ -59,7 +59,10 @@ class ExperienceSection implements SectionType
         $hasMore = (clone $experiencesQuery)->count() > $limit;
 
         $experiences = $experiencesQuery
-            ->with('responsibilities')
+            ->with([
+                'responsibilities',
+                'projects' => fn ($q) => $q->published()->orderBy('sort_order')->orderByDesc('started_on'),
+            ])
             ->orderBy('sort_order')
             ->orderByDesc('started_on')
             ->limit($limit)

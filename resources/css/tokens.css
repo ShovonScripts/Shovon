@@ -14,6 +14,7 @@
     /* Google 4-colour spectrum & soft containers */
     --color-google-blue: #4285f4;
     --color-google-red: #ea4335;
+    --color-danger: #c5221f;
     --color-google-yellow: #fbbc04;
     --color-google-green: #34a853;
     --color-google-blue-soft: #e8f0fe;
@@ -67,6 +68,7 @@
 
     --color-google-blue: #669df6;
     --color-google-red: #f28b82;
+    --color-danger: #f28b82;
     --color-google-yellow: #fdd663;
     --color-google-green: #81c995;
     --color-google-blue-soft: #1a3353;

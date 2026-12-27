@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\Skill;
+use App\Support\PublicPagination;
 use App\ViewModels\ProjectViewModel;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -27,14 +28,18 @@ class ProjectController extends Controller
             ])
             ->all();
 
-        $projects = Project::query()
+        $paginator = Project::query()
             ->published()
             ->with(['category:id,name,slug', 'tools:id,name'])
             ->when($selectedSlug !== '', fn ($q) => $q->whereHas('category', fn ($cq) => $cq->where('slug', $selectedSlug)))
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')
             ->orderByDesc('started_on')
-            ->get()
+            ->paginate(12)
+            ->withQueryString();
+
+        $projects = $paginator
+            ->getCollection()
             ->map(fn (Project $project) => ProjectViewModel::card($project))
             ->values()
             ->all();
@@ -42,6 +47,7 @@ class ProjectController extends Controller
         return view('public.projects', [
             'categories' => $categories,
             'projects' => $projects,
+            'pagination' => PublicPagination::fromPaginator($paginator),
             'selectedCategory' => $selectedSlug,
         ]);
     }

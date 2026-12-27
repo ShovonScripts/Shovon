@@ -22,7 +22,7 @@ class StoreSkillEvidenceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'evidenceable_type' => ['required', Rule::in(['project', 'experience', 'certification', 'achievement'])],
+            'evidenceable_type' => ['required', Rule::in(['project', 'creative_work', 'article', 'experience', 'certification', 'achievement'])],
             'evidenceable_id' => ['required', 'integer', 'min:1'],
             'note' => ['nullable', 'string', 'max:500'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],

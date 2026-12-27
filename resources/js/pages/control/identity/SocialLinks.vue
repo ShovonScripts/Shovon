@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 interface SocialLinkRow {
     id: number;
@@ -28,6 +31,10 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Social links', href: '/control/identity/social-links' },
 ];
 
+const formRef = ref<HTMLFormElement | null>(null);
+const editingId = ref<number | null>(null);
+const confirmTarget = ref<SocialLinkRow | null>(null);
+
 const form = useForm({
     platform: '',
     url: '',
@@ -35,11 +42,37 @@ const form = useForm({
     is_visible: true,
 });
 
-const addLink = () => {
-    form.post(route('control.social-links.store'), {
-        preserveScroll: true,
-        onSuccess: () => form.reset(),
-    });
+useUnsavedChanges(() => form.isDirty);
+
+const resetForm = () => {
+    editingId.value = null;
+    form.reset();
+    form.is_visible = true;
+    form.clearErrors();
+};
+
+const editLink = (link: SocialLinkRow) => {
+    editingId.value = link.id;
+    form.platform = link.platform;
+    form.url = link.url;
+    form.sort_order = link.sort_order;
+    form.is_visible = link.is_visible;
+    form.clearErrors();
+    formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+const submit = () => {
+    if (editingId.value) {
+        form.put(route('control.social-links.update', { socialLink: editingId.value }), {
+            preserveScroll: true,
+            onSuccess: () => resetForm(),
+        });
+    } else {
+        form.post(route('control.social-links.store'), {
+            preserveScroll: true,
+            onSuccess: () => resetForm(),
+        });
+    }
 };
 
 const toggleVisibility = (link: SocialLinkRow) => {
@@ -55,7 +88,10 @@ const toggleVisibility = (link: SocialLinkRow) => {
     );
 };
 
-const deleteLink = (id: number) => {
+const confirmDelete = () => {
+    if (!confirmTarget.value) return;
+    const id = confirmTarget.value.id;
+    confirmTarget.value = null;
     router.delete(route('control.social-links.destroy', { socialLink: id }), {
         preserveScroll: true,
     });
@@ -80,7 +116,11 @@ const deleteLink = (id: number) => {
             </div>
 
             <template v-else>
-                <form @submit.prevent="addLink" class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper shadow-xs p-5 md:grid-cols-12 md:items-end">
+                <form
+                    ref="formRef"
+                    @submit.prevent="submit"
+                    class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper p-5 shadow-xs md:grid-cols-12 md:items-end"
+                >
                     <div class="grid gap-2 md:col-span-3">
                         <Label for="platform">Platform</Label>
                         <Input id="platform" v-model="form.platform" type="text" placeholder="GitHub" required />
@@ -99,8 +139,9 @@ const deleteLink = (id: number) => {
                         <InputError :message="form.errors.sort_order" />
                     </div>
 
-                    <div class="md:col-span-2">
-                        <Button type="submit" class="w-full" :disabled="form.processing">Add</Button>
+                    <div class="flex gap-2 md:col-span-2">
+                        <Button type="submit" class="flex-1" :disabled="form.processing">{{ editingId ? 'Save' : 'Add' }}</Button>
+                        <Button v-if="editingId" type="button" variant="outline" @click="resetForm">Cancel</Button>
                     </div>
                 </form>
 
@@ -126,16 +167,26 @@ const deleteLink = (id: number) => {
                         </div>
 
                         <div class="flex items-center gap-2">
+                            <Button type="button" variant="outline" size="sm" @click="editLink(link)">Edit</Button>
                             <Button type="button" variant="outline" size="sm" @click="toggleVisibility(link)">
                                 {{ link.is_visible ? 'Hide' : 'Show' }}
                             </Button>
-                            <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="deleteLink(link.id)">
+                            <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="confirmTarget = link">
                                 Delete
                             </Button>
                         </div>
                     </li>
                 </ul>
             </template>
+
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete social link"
+                :description="confirmTarget ? `Remove '${confirmTarget.platform}' from your profile links?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDelete"
+            />
         </div>
     </AppLayout>
 </template>

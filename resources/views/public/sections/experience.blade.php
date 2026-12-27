@@ -24,7 +24,9 @@
                         :title="$exp['title']"
                         :organization="$exp['organization']"
                         :summary="$exp['summary']"
-                        :items="$exp['bullets']"
+                        :responsibilities="$exp['responsibilities']"
+                        :outcomes="$exp['outcomes']"
+                        :projects="$exp['projects']"
                         :is-current="$exp['is_current']"
                         data-reveal-delay="{{ $index * 70 }}"
                     />

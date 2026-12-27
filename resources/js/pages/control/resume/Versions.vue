@@ -102,12 +102,14 @@ const retryPdf = (version: VersionRow) => {
                     </div>
 
                     <div v-else class="space-y-3">
-                        <div v-for="ver in versions" :key="ver.id" class="rounded-2xl border border-rule bg-paper shadow-xs p-4">
+                        <div v-for="ver in versions" :key="ver.id" class="rounded-2xl border border-rule bg-paper p-4 shadow-xs">
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="text-sm font-semibold">{{ ver.variant_name }}</span>
-                                        <span class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-xs">v{{ ver.version }}</span>
+                                        <span class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-xs"
+                                            >v{{ ver.version }}</span
+                                        >
                                         <span
                                             v-if="ver.is_public"
                                             class="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-semibold text-primary-foreground uppercase"
@@ -170,7 +172,7 @@ const retryPdf = (version: VersionRow) => {
                 </div>
 
                 <div class="lg:col-span-4">
-                    <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                    <div class="rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                         <h2 class="text-sm font-semibold">Create new version</h2>
                         <form class="mt-4 space-y-4" @submit.prevent="createVersion">
                             <div class="space-y-1.5">
@@ -194,7 +196,11 @@ const retryPdf = (version: VersionRow) => {
                             </div>
 
                             <label class="flex items-center gap-2 text-sm">
-                                <input v-model="form.make_public" type="checkbox" class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
+                                <input
+                                    v-model="form.make_public"
+                                    type="checkbox"
+                                    class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30"
+                                />
                                 <span>Mark as public version for this variant</span>
                             </label>
 
@@ -207,7 +213,11 @@ const retryPdf = (version: VersionRow) => {
                                     {{ selectedVariant.non_public_count === 1 ? 'item' : 'items' }}.
                                 </p>
                                 <label class="flex items-start gap-2">
-                                    <input v-model="form.confirm_non_public" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
+                                    <input
+                                        v-model="form.confirm_non_public"
+                                        type="checkbox"
+                                        class="mt-0.5 h-4 w-4 rounded border-rule text-primary focus:ring-primary/30"
+                                    />
                                     <span>I confirm including these items in a public resume version.</span>
                                 </label>
                                 <InputError :message="form.errors.confirm_non_public" />

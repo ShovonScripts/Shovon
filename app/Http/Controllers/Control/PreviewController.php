@@ -6,9 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Achievement;
 use App\Models\Article;
 use App\Models\Certification;
+use App\Models\CreativeWork;
 use App\Models\Education;
 use App\Models\Experience;
 use App\Models\Project;
+use App\Models\Skill;
+use App\ViewModels\ProjectViewModel;
+use App\ViewModels\SkillViewModel;
 use Illuminate\Contracts\View\View;
 
 class PreviewController extends Controller
@@ -19,16 +23,95 @@ class PreviewController extends Controller
             return $this->article($id);
         }
 
+        if ($type === 'project') {
+            return $this->projectView($id);
+        }
+
+        if ($type === 'skill') {
+            return $this->skillView($id);
+        }
+
         $payload = match ($type) {
             'experience' => $this->experience($id),
             'education' => $this->education($id),
             'certification' => $this->certification($id),
             'achievement' => $this->achievement($id),
-            'project' => $this->project($id),
+            'creative' => $this->creative($id),
             default => abort(404),
         };
 
         return view('public.preview', $payload);
+    }
+
+    private function projectView(int $id): View
+    {
+        $project = Project::query()
+            ->with(['category:id,name,slug', 'tools:id,name', 'media', 'skillEvidences.skill'])
+            ->findOrFail($id);
+
+        $relatedSkills = $project->skillEvidences
+            ->map(fn ($ev) => $ev->skill)
+            ->filter(fn ($skill) => $skill instanceof Skill && $skill->isPubliclyVisible())
+            ->unique('id')
+            ->map(fn (Skill $skill) => [
+                'name' => $skill->name,
+                'slug' => $skill->slug,
+                'url' => route('expertise.show', ['slug' => $skill->slug]),
+            ])
+            ->values()
+            ->all();
+
+        $detail = ProjectViewModel::detail($project, $relatedSkills);
+        $detail['noindex'] = true;
+
+        $isPublic = $project->isPubliclyVisible();
+        $statusLabel = "{$project->status->value} / {$project->visibility->value} / permission: {$project->permission_status->value}";
+
+        return view('public.project', [
+            'project' => $detail,
+            'previewBanner' => $isPublic
+                ? "Preview mode — currently publicly visible ({$statusLabel})"
+                : "Preview mode — not publicly visible ({$statusLabel})",
+        ]);
+    }
+
+    private function skillView(int $id): View
+    {
+        $skill = Skill::query()
+            ->with(['category:id,name,slug', 'tools:id,name', 'evidences.evidenceable'])
+            ->findOrFail($id);
+
+        $detail = SkillViewModel::detail($skill);
+        $detail['noindex'] = true;
+
+        $isPublic = $skill->isPubliclyVisible();
+        $statusLabel = "{$skill->status->value} / {$skill->visibility->value}";
+
+        return view('public.skill', [
+            'skill' => $detail,
+            'previewBanner' => $isPublic
+                ? "Preview mode — currently publicly visible ({$statusLabel})"
+                : "Preview mode — not publicly visible ({$statusLabel})",
+        ]);
+    }
+
+    private function creative(int $id): array
+    {
+        $item = CreativeWork::query()->with('category')->findOrFail($id);
+
+        return [
+            'eyebrow' => 'Creative Work Preview',
+            'title' => $item->title,
+            'subtitle' => trim(implode(' · ', array_filter([$item->category?->name, $item->client_name]))),
+            'statusLabel' => "{$item->status->value} / {$item->visibility->value} / permission: {$item->permission_status->value}",
+            'meta' => $item->published_at?->format('M Y') ?? 'Draft',
+            'location' => null,
+            'body' => $item->description,
+            'bullets' => array_values(array_filter([
+                $item->video_url ? "Video: {$item->video_url}" : null,
+            ])),
+            'isPublic' => $item->isPubliclyVisible(),
+        ];
     }
 
     private function article(int $id): View

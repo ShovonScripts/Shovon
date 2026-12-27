@@ -13,7 +13,10 @@ class ExperienceController extends Controller
     {
         $experiences = Experience::query()
             ->published()
-            ->with('responsibilities')
+            ->with([
+                'responsibilities',
+                'projects' => fn ($q) => $q->published()->orderBy('sort_order')->orderByDesc('started_on'),
+            ])
             ->orderBy('sort_order')
             ->orderByDesc('started_on')
             ->get()

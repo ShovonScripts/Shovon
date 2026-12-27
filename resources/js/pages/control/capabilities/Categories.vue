@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -32,7 +36,9 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Skill categories', href: '/control/capabilities/categories' },
 ];
 
+const formRef = ref<HTMLFormElement | null>(null);
 const editingId = ref<number | null>(null);
+const confirmTarget = ref<CategoryRow | null>(null);
 
 const form = useForm({
     name: '',
@@ -42,6 +48,8 @@ const form = useForm({
     sort_order: 0,
     visibility: 'private',
 });
+
+useUnsavedChanges(() => form.isDirty);
 
 const resetForm = () => {
     editingId.value = null;
@@ -58,6 +66,7 @@ const editCategory = (cat: CategoryRow) => {
     form.sort_order = cat.sort_order;
     form.visibility = cat.visibility;
     form.clearErrors();
+    formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 const submit = () => {
@@ -74,8 +83,16 @@ const submit = () => {
     }
 };
 
-const deleteCategory = (id: number) => {
-    router.delete(route('control.skill-categories.destroy', { skillCategory: id }), { preserveScroll: true });
+const confirmDelete = () => {
+    if (!confirmTarget.value) return;
+    const id = confirmTarget.value.id;
+    confirmTarget.value = null;
+    router.delete(route('control.skill-categories.destroy', { skillCategory: id }), {
+        preserveScroll: true,
+        onSuccess: () => {
+            if (editingId.value === id) resetForm();
+        },
+    });
 };
 </script>
 
@@ -86,14 +103,17 @@ const deleteCategory = (id: number) => {
         <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Skill categories" description="Competency pillars grouping skills. Categories in use cannot be deleted." />
 
-            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">{{ props.status }}</div>
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
+                {{ props.status }}
+            </div>
 
             <div v-if="!props.hasProfile" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
-                Create your <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
+                Create your
+                <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
             </div>
 
             <template v-else>
-                <form @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                <form ref="formRef" @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                     <h2 class="text-sm font-semibold text-ink">{{ editingId ? 'Edit category' : 'Add category' }}</h2>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -109,15 +129,11 @@ const deleteCategory = (id: number) => {
                         </div>
                         <div class="grid gap-2">
                             <Label for="cat_vis">Visibility</Label>
-                            <select
-                                id="cat_vis"
-                                v-model="form.visibility"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            >
+                            <Select id="cat_vis" v-model="form.visibility">
                                 <option value="private">Private</option>
                                 <option value="unlisted">Unlisted</option>
                                 <option value="public">Public</option>
-                            </select>
+                            </Select>
                         </div>
                         <div class="grid gap-2">
                             <Label for="cat_sort">Sort order</Label>
@@ -127,12 +143,7 @@ const deleteCategory = (id: number) => {
 
                     <div class="grid gap-2">
                         <Label for="cat_desc">Description</Label>
-                        <textarea
-                            id="cat_desc"
-                            v-model="form.description"
-                            rows="2"
-                            class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                        />
+                        <Textarea id="cat_desc" v-model="form.description" rows="2" />
                     </div>
 
                     <label class="inline-flex items-center gap-2 text-sm text-ink">
@@ -174,7 +185,7 @@ const deleteCategory = (id: number) => {
                                 variant="destructive"
                                 size="sm"
                                 :disabled="cat.skills_count > 0"
-                                @click="deleteCategory(cat.id)"
+                                @click="confirmTarget = cat"
                             >
                                 Delete
                             </Button>
@@ -182,6 +193,15 @@ const deleteCategory = (id: number) => {
                     </li>
                 </ul>
             </template>
+
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete skill category"
+                :description="confirmTarget ? `Permanently delete '${confirmTarget.name}'?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDelete"
+            />
         </div>
     </AppLayout>
 </template>

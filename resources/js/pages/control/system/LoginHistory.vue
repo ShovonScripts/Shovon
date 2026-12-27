@@ -77,7 +77,11 @@ const breadcrumbs: BreadcrumbItem[] = [
                             <td class="px-4 py-3">
                                 <span
                                     class="inline-block rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium uppercase"
-                                    :class="item.succeeded ? 'border-google-green/40 bg-google-green-soft text-ink' : 'border-destructive/40 bg-google-red-soft text-destructive'"
+                                    :class="
+                                        item.succeeded
+                                            ? 'border-google-green/40 bg-google-green-soft text-ink'
+                                            : 'border-destructive/40 bg-google-red-soft text-destructive'
+                                    "
                                 >
                                     {{ item.succeeded ? 'Succeeded' : 'Failed' }}
                                 </span>

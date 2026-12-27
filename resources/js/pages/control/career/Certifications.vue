@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -35,7 +38,9 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Certifications', href: '/control/career/certifications' },
 ];
 
+const formRef = ref<HTMLFormElement | null>(null);
 const editingId = ref<number | null>(null);
+const confirmTarget = ref<CertificationRow | null>(null);
 
 const form = useForm({
     name: '',
@@ -48,6 +53,8 @@ const form = useForm({
     published_at: '',
     sort_order: 0,
 });
+
+useUnsavedChanges(() => form.isDirty);
 
 const resetForm = () => {
     editingId.value = null;
@@ -67,6 +74,7 @@ const editItem = (item: CertificationRow) => {
     form.published_at = item.published_at ?? '';
     form.sort_order = item.sort_order;
     form.clearErrors();
+    formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 const submit = () => {
@@ -83,8 +91,16 @@ const submit = () => {
     }
 };
 
-const deleteItem = (id: number) => {
-    router.delete(route('control.certifications.destroy', { certification: id }), { preserveScroll: true });
+const confirmDelete = () => {
+    if (!confirmTarget.value) return;
+    const id = confirmTarget.value.id;
+    confirmTarget.value = null;
+    router.delete(route('control.certifications.destroy', { certification: id }), {
+        preserveScroll: true,
+        onSuccess: () => {
+            if (editingId.value === id) resetForm();
+        },
+    });
 };
 </script>
 
@@ -95,14 +111,17 @@ const deleteItem = (id: number) => {
         <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Certifications" description="Verified certificates, courses, and credentials." />
 
-            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">{{ props.status }}</div>
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
+                {{ props.status }}
+            </div>
 
             <div v-if="!props.hasProfile" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
-                Create your <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
+                Create your
+                <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
             </div>
 
             <template v-else>
-                <form @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                <form ref="formRef" @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                     <h2 class="text-sm font-semibold text-ink">{{ editingId ? 'Edit certification' : 'Add certification' }}</h2>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -132,30 +151,26 @@ const deleteItem = (id: number) => {
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 border-t border-rule pt-4 sm:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-4 border-t border-rule pt-4 sm:grid-cols-4">
                         <div class="grid gap-2">
                             <Label for="cert_status">Status</Label>
-                            <select
-                                id="cert_status"
-                                v-model="form.status"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            >
+                            <Select id="cert_status" v-model="form.status">
                                 <option value="draft">Draft</option>
                                 <option v-if="props.canPublish" value="published">Published</option>
                                 <option value="archived">Archived</option>
-                            </select>
+                            </Select>
                         </div>
                         <div class="grid gap-2">
                             <Label for="cert_vis">Visibility</Label>
-                            <select
-                                id="cert_vis"
-                                v-model="form.visibility"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            >
+                            <Select id="cert_vis" v-model="form.visibility">
                                 <option value="private">Private</option>
                                 <option value="unlisted">Unlisted</option>
                                 <option value="public">Public</option>
-                            </select>
+                            </Select>
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="cert_published_at">Publish date</Label>
+                            <Input id="cert_published_at" v-model="form.published_at" type="datetime-local" />
                         </div>
                         <div class="grid gap-2">
                             <Label for="cert_sort">Sort order</Label>
@@ -181,13 +196,25 @@ const deleteItem = (id: number) => {
                                 {{ item.issuer }} · {{ item.issued_on || '—' }} · {{ item.status }} / {{ item.visibility }}
                             </p>
                         </div>
-                        <div class="flex shrink-0 gap-2">
+                        <div class="flex shrink-0 flex-wrap gap-2">
+                            <Button variant="outline" size="sm" as-child>
+                                <a :href="`/control/preview/certification/${item.id}`" target="_blank" rel="noopener noreferrer">Preview</a>
+                            </Button>
                             <Button type="button" variant="outline" size="sm" @click="editItem(item)">Edit</Button>
-                            <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="deleteItem(item.id)">Delete</Button>
+                            <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="confirmTarget = item">Delete</Button>
                         </div>
                     </li>
                 </ul>
             </template>
+
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete certification"
+                :description="confirmTarget ? `Move '${confirmTarget.name}' to trash?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDelete"
+            />
         </div>
     </AppLayout>
 </template>

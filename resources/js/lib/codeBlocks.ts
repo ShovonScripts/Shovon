@@ -46,17 +46,17 @@ export interface CodeLanguageOption {
 
 export const CODE_LANGUAGE_OPTIONS: CodeLanguageOption[] = [
     { label: 'PHP', value: 'php', snippet: "<?php\n\nreturn 'Hello, world';\n" },
-    { label: 'JavaScript', value: 'javascript', snippet: "export function greet(name) {\n  return `Hello, ${name}`;\n}\n" },
-    { label: 'TypeScript', value: 'typescript', snippet: "export const greet = (name: string): string => `Hello, ${name}`;\n" },
-    { label: 'HTML / Blade', value: 'html', snippet: "<section class=\"card\">\n  <h2>Title</h2>\n</section>\n" },
-    { label: 'CSS', value: 'css', snippet: ".card {\n  border-radius: 1.5rem;\n}\n" },
+    { label: 'JavaScript', value: 'javascript', snippet: 'export function greet(name) {\n  return `Hello, ${name}`;\n}\n' },
+    { label: 'TypeScript', value: 'typescript', snippet: 'export const greet = (name: string): string => `Hello, ${name}`;\n' },
+    { label: 'HTML / Blade', value: 'html', snippet: '<section class="card">\n  <h2>Title</h2>\n</section>\n' },
+    { label: 'CSS', value: 'css', snippet: '.card {\n  border-radius: 1.5rem;\n}\n' },
     { label: 'SQL', value: 'sql', snippet: "SELECT id, title, published_at\nFROM articles\nWHERE status = 'published';\n" },
-    { label: 'Bash / CLI', value: 'bash', snippet: "php artisan migrate --force\n" },
-    { label: 'Python', value: 'python', snippet: "def greet(name: str) -> str:\n    return f\"Hello, {name}\"\n" },
-    { label: 'JSON', value: 'json', snippet: "{\n  \"status\": \"ok\"\n}\n" },
-    { label: 'YAML', value: 'yaml', snippet: "app:\n  env: production\n" },
-    { label: 'Diff', value: 'diff', snippet: "- old line\n+ new line\n" },
-    { label: 'Plain Text', value: 'text', snippet: "Plain text block\n" },
+    { label: 'Bash / CLI', value: 'bash', snippet: 'php artisan migrate --force\n' },
+    { label: 'Python', value: 'python', snippet: 'def greet(name: str) -> str:\n    return f"Hello, {name}"\n' },
+    { label: 'JSON', value: 'json', snippet: '{\n  "status": "ok"\n}\n' },
+    { label: 'YAML', value: 'yaml', snippet: 'app:\n  env: production\n' },
+    { label: 'Diff', value: 'diff', snippet: '- old line\n+ new line\n' },
+    { label: 'Plain Text', value: 'text', snippet: 'Plain text block\n' },
 ];
 
 function formatLanguageLabel(codeEl: HTMLElement): string {

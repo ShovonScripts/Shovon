@@ -1,5 +1,6 @@
 @php
     $profile = $data['profile'] ?? null;
+    $hasResume = (bool) ($data['has_resume'] ?? false);
     $hasExperience = (bool) ($data['has_experience'] ?? false);
     $hasProjects = (bool) ($data['has_projects'] ?? false);
     $showSocialLinks = (bool) ($data['show_social_links'] ?? true);
@@ -36,13 +37,16 @@
                     {{ $subheadline }}
                 </p>
 
-                @if (! empty($profile) || $hasExperience || $hasProjects)
+                @if (! empty($profile) || $hasResume || $hasExperience || $hasProjects)
                     <div class="mt-8 flex flex-wrap gap-3">
+                        @if ($hasResume)
+                            <x-public.button variant="primary" :href="route('resume.index')">View Resume</x-public.button>
+                        @endif
                         @if ($hasProjects)
-                            <x-public.button variant="primary" :href="route('projects.index')">See Projects</x-public.button>
+                            <x-public.button :variant="$hasResume ? 'secondary' : 'primary'" :href="route('projects.index')">See Projects</x-public.button>
                         @endif
                         @if ($hasExperience)
-                            <x-public.button :variant="$hasProjects ? 'secondary' : 'primary'" :href="route('experience')">View Experience</x-public.button>
+                            <x-public.button :variant="($hasResume || $hasProjects) ? 'secondary' : 'primary'" :href="route('experience')">View Experience</x-public.button>
                         @endif
                         @if (! empty($profile))
                             <x-public.button variant="secondary" :href="route('about')">About &amp; Journey</x-public.button>
@@ -54,15 +58,20 @@
             @if (! empty($profile['portrait_url']))
                 <div class="md:col-span-4 md:flex md:justify-end">
                     <div class="google-card overflow-hidden p-2">
-                        <img
-                            src="{{ $profile['portrait_url'] }}"
-                            alt="{{ $profile['portrait_alt'] ?? $name }}"
-                            width="320"
-                            height="320"
-                            fetchpriority="high"
-                            decoding="async"
-                            class="aspect-square w-full max-w-[260px] rounded-2xl object-cover md:max-w-[288px]"
-                        />
+                        <picture>
+                            @if (! empty($profile['portrait_webp_url']))
+                                <source srcset="{{ $profile['portrait_webp_url'] }}" type="image/webp" />
+                            @endif
+                            <img
+                                src="{{ $profile['portrait_url'] }}"
+                                alt="{{ $profile['portrait_alt'] ?? $name }}"
+                                width="320"
+                                height="320"
+                                fetchpriority="high"
+                                decoding="async"
+                                class="aspect-square w-full max-w-[260px] rounded-2xl object-cover md:max-w-[288px]"
+                            />
+                        </picture>
                     </div>
                 </div>
             @elseif (! $hasExperience && ! $hasProjects)

@@ -25,12 +25,13 @@
     :ogImage="$firstImage['url'] ?? null"
     :ogImageAlt="$firstImage['alt'] ?? $project['title']"
     :schemas="$projectSchemas"
+    :previewBanner="$previewBanner ?? null"
     :noindex="$project['noindex']"
 >
     <section class="google-hero-surface bg-paper py-14 md:py-20">
         <div class="editorial-container">
             <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-sans text-xs font-medium text-ink-muted">
-                <a href="{{ route('projects.index') }}" class="rounded-full px-3 py-1 transition-colors hover:bg-surface-tonal hover:text-accent-hover">
+                <a href="{{ route('projects.index') }}" class="inline-flex min-h-[44px] items-center rounded-full px-3 transition-colors hover:bg-surface-tonal hover:text-accent-hover">
                     Projects
                 </a>
                 @if (! empty($project['category_name']))
@@ -70,13 +71,13 @@
                 @if (! empty($project['live_url']) || ! empty($project['repo_url']))
                     <div>
                         <dt class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Links</dt>
-                        <dd class="mt-1 flex flex-wrap gap-3 font-sans text-sm font-medium">
+                        <dd class="mt-1 flex flex-wrap gap-2 font-sans text-sm font-medium">
                             @if (! empty($project['live_url']))
                                 <a
                                     href="{{ $project['live_url'] }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="text-accent-hover transition-colors hover:text-accent hover:underline"
+                                    class="inline-flex min-h-[44px] items-center rounded-full px-2 -ml-2 text-accent-hover transition-colors hover:bg-surface-tonal hover:text-accent hover:underline"
                                 >
                                     Live site &rarr;
                                 </a>
@@ -86,7 +87,7 @@
                                     href="{{ $project['repo_url'] }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="text-accent-hover transition-colors hover:text-accent hover:underline"
+                                    class="inline-flex min-h-[44px] items-center rounded-full px-2 text-accent-hover transition-colors hover:bg-surface-tonal hover:text-accent hover:underline"
                                 >
                                     Repository &rarr;
                                 </a>
@@ -135,24 +136,38 @@
             @if (! empty($project['gallery']))
                 <section class="mt-12 border-t border-rule pt-8" data-reveal>
                     <h2 class="font-display text-2xl font-bold text-ink">Gallery</h2>
-                    <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-                        @foreach ($project['gallery'] as $image)
-                            <figure class="google-card overflow-hidden p-3">
-                                <img
-                                    src="{{ $image['url'] }}"
-                                    alt="{{ $image['alt'] }}"
-                                    width="1200"
-                                    height="750"
-                                    loading="lazy"
-                                    decoding="async"
-                                    class="h-auto w-full rounded-2xl object-cover"
-                                />
-                                @if (! empty($image['alt']))
-                                    <figcaption class="px-2 pt-3 font-sans text-xs text-ink-muted">{{ $image['alt'] }}</figcaption>
-                                @endif
-                            </figure>
-                        @endforeach
-                    </div>
+                    <x-public.lightbox :items="$project['gallery']">
+                        <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+                            @foreach ($project['gallery'] as $index => $image)
+                                <figure class="google-card overflow-hidden p-3">
+                                    <button
+                                        type="button"
+                                        @click="show({{ $index }})"
+                                        class="group block w-full cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                        aria-label="Inspect image: {{ $image['alt'] }}"
+                                    >
+                                        <picture>
+                                            @if (! empty($image['webp_url']))
+                                                <source srcset="{{ $image['webp_url'] }}" type="image/webp" />
+                                            @endif
+                                            <img
+                                                src="{{ $image['url'] }}"
+                                                alt="{{ $image['alt'] }}"
+                                                width="{{ $image['width'] }}"
+                                                height="{{ $image['height'] }}"
+                                                loading="lazy"
+                                                decoding="async"
+                                                class="h-auto w-full rounded-2xl object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                                            />
+                                        </picture>
+                                    </button>
+                                    @if (! empty($image['alt']))
+                                        <figcaption class="px-2 pt-3 font-sans text-xs text-ink-muted">{{ $image['alt'] }}</figcaption>
+                                    @endif
+                                </figure>
+                            @endforeach
+                        </div>
+                    </x-public.lightbox>
                 </section>
             @endif
 

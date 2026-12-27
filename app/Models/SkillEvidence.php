@@ -56,6 +56,8 @@ class SkillEvidence extends Model
 
         return match (true) {
             $target instanceof Project => $target->title,
+            $target instanceof CreativeWork => $target->title,
+            $target instanceof Article => $target->title,
             $target instanceof Experience => "{$target->title} — {$target->organization}",
             $target instanceof Certification => $target->name,
             $target instanceof Achievement => $target->title,
@@ -67,6 +69,8 @@ class SkillEvidence extends Model
     {
         return match ($this->evidenceable_type) {
             'project' => 'Project',
+            'creative_work' => 'Creative Work',
+            'article' => 'Article',
             'experience' => 'Experience',
             'certification' => 'Certification',
             'achievement' => 'Achievement',

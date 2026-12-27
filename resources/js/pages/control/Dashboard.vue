@@ -15,6 +15,7 @@ interface DashboardStats {
 interface ChecklistItem {
     label: string;
     done: boolean;
+    href?: string;
 }
 
 const props = defineProps<{
@@ -40,9 +41,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <Heading
                     title="Shovon Control Center"
                     :description="
-                        props.isOwner
-                            ? 'Signed in as owner — full publishing and system access.'
-                            : 'Signed in as editor — create and edit access.'
+                        props.isOwner ? 'Signed in as owner — full publishing and system access.' : 'Signed in as editor — create and edit access.'
                     "
                 />
                 <div class="flex flex-wrap gap-2">
@@ -63,7 +62,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <Link
-                    href="/control/work/projects"
+                    href="/control/work/projects?status=draft"
                     class="group rounded-3xl border border-rule bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                 >
                     <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-google-blue-soft">
@@ -77,7 +76,8 @@ const breadcrumbs: BreadcrumbItem[] = [
                 </Link>
 
                 <Link
-                    href="/control/site/inbox"
+                    v-if="props.isOwner"
+                    href="/control/site/inbox?status=new"
                     class="group rounded-3xl border border-rule bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                 >
                     <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-google-green-soft">
@@ -90,8 +90,17 @@ const breadcrumbs: BreadcrumbItem[] = [
                     </p>
                 </Link>
 
+                <div v-else class="rounded-3xl border border-rule bg-paper p-5 shadow-xs">
+                    <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-google-green-soft">
+                        <span class="h-2 w-2 rounded-full bg-google-green" aria-hidden="true"></span>
+                    </div>
+                    <p class="text-xs font-medium tracking-wider text-ink-muted uppercase">Unread messages</p>
+                    <p class="mt-2 font-mono text-2xl font-semibold text-ink">{{ props.stats.unread_messages }}</p>
+                    <p class="mt-1 text-xs text-ink-muted">Owner-only inbox access</p>
+                </div>
+
                 <Link
-                    href="/control/capabilities/skills"
+                    href="/control/capabilities/skills?missing_evidence=1"
                     class="group rounded-3xl border border-rule bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                 >
                     <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-google-red-soft">
@@ -105,7 +114,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                 </Link>
 
                 <Link
-                    href="/control/work/projects"
+                    href="/control/work/projects?permission=pending"
                     class="group rounded-3xl border border-rule bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                 >
                     <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-google-yellow-soft">
@@ -118,7 +127,20 @@ const breadcrumbs: BreadcrumbItem[] = [
                     </p>
                 </Link>
 
-                <div class="rounded-3xl border border-rule bg-paper p-5 shadow-xs">
+                <Link
+                    v-if="props.isOwner"
+                    href="/control/system/settings"
+                    class="group rounded-3xl border border-rule bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                >
+                    <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface-tonal">
+                        <span class="h-2 w-2 rounded-full bg-ink-muted" aria-hidden="true"></span>
+                    </div>
+                    <p class="text-xs font-medium tracking-wider text-ink-muted uppercase">Last backup</p>
+                    <p class="mt-2 font-mono text-lg font-semibold text-ink">{{ props.stats.last_backup_status || 'Not configured' }}</p>
+                    <p class="mt-1 text-xs text-ink-muted">Automated schedule ready</p>
+                </Link>
+
+                <div v-else class="rounded-3xl border border-rule bg-paper p-5 shadow-xs">
                     <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface-tonal">
                         <span class="h-2 w-2 rounded-full bg-ink-muted" aria-hidden="true"></span>
                     </div>
@@ -145,15 +167,34 @@ const breadcrumbs: BreadcrumbItem[] = [
                 </div>
 
                 <ul class="mt-4 divide-y divide-rule border-t border-rule">
-                    <li v-for="item in props.checklist" :key="item.label" class="flex items-start gap-3 py-3 text-sm">
-                        <span
-                            class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-semibold"
-                            :class="item.done ? 'border-primary bg-primary text-primary-foreground' : 'border-rule bg-paper text-transparent'"
-                            aria-hidden="true"
+                    <li v-for="item in props.checklist" :key="item.label" class="py-3 text-sm">
+                        <Link
+                            v-if="item.href"
+                            :href="item.href"
+                            class="group flex items-start justify-between gap-3 transition-colors hover:text-accent-hover"
                         >
-                            ✓
-                        </span>
-                        <span class="text-ink">{{ item.label }}</span>
+                            <span class="flex items-start gap-3">
+                                <span
+                                    class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-semibold"
+                                    :class="item.done ? 'border-primary bg-primary text-primary-foreground' : 'border-rule bg-paper text-transparent'"
+                                    aria-hidden="true"
+                                >
+                                    ✓
+                                </span>
+                                <span class="text-ink group-hover:text-accent-hover">{{ item.label }}</span>
+                            </span>
+                            <span class="shrink-0 font-mono text-xs text-ink-muted group-hover:text-accent-hover">Open &rarr;</span>
+                        </Link>
+                        <div v-else class="flex items-start gap-3">
+                            <span
+                                class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-semibold"
+                                :class="item.done ? 'border-primary bg-primary text-primary-foreground' : 'border-rule bg-paper text-transparent'"
+                                aria-hidden="true"
+                            >
+                                ✓
+                            </span>
+                            <span class="text-ink">{{ item.label }}</span>
+                        </div>
                     </li>
                 </ul>
             </section>

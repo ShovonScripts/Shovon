@@ -6,6 +6,7 @@ use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleCategory;
+use App\Support\PublicPagination;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -31,8 +32,10 @@ class InsightsController extends Controller
             $query->where('type', $activeType);
         }
 
-        $articles = $query
-            ->get()
+        $paginator = $query->paginate(12)->withQueryString();
+
+        $articles = $paginator
+            ->getCollection()
             ->map(fn (Article $article) => [
                 'title' => $article->title,
                 'slug' => $article->slug,
@@ -55,6 +58,7 @@ class InsightsController extends Controller
 
         return view('public.insights.index', [
             'articles' => $articles,
+            'pagination' => PublicPagination::fromPaginator($paginator),
             'categories' => $categories,
             'types' => Article::TYPES,
             'activeCategory' => $activeCategory,

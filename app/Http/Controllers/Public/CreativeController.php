@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\CreativeCategory;
 use App\Models\CreativeWork;
+use App\Support\MediaHelper;
+use App\Support\PublicPagination;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -25,18 +27,17 @@ class CreativeController extends Controller
             $query->whereHas('category', fn ($q) => $q->where('slug', $activeCategory));
         }
 
-        $works = $query
-            ->get()
+        $paginator = $query->paginate(12)->withQueryString();
+
+        $works = $paginator
+            ->getCollection()
             ->map(fn (CreativeWork $work) => [
                 'title' => $work->title,
                 'category_name' => $work->category?->name,
                 'client_name' => $work->client_name,
                 'description' => $work->description,
                 'embed_url' => $work->embedUrl(),
-                'gallery' => $work->getMedia('gallery')->map(fn (Media $m) => [
-                    'url' => $m->getUrl(),
-                    'alt' => (string) $m->getCustomProperty('alt', $work->title),
-                ])->values()->all(),
+                'gallery' => $work->getMedia('gallery')->map(fn (Media $m) => MediaHelper::imagePayload($m, $work->title, 800, 600))->values()->all(),
             ])
             ->values()
             ->all();
@@ -51,6 +52,7 @@ class CreativeController extends Controller
 
         return view('public.creative', [
             'works' => $works,
+            'pagination' => PublicPagination::fromPaginator($paginator),
             'categories' => $categories,
             'activeCategory' => $activeCategory,
         ]);

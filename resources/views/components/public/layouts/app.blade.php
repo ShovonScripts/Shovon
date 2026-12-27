@@ -16,6 +16,7 @@
 
 @php
     $resolvedNav = $navItems ?? \App\ViewModels\PublicNavigation::items();
+    $resolvedFooterNav = $navItems ?? \App\ViewModels\PublicNavigation::footerItems();
     $seo = \App\Support\PublicSeo::resolve([
         'title' => $title,
         'description' => $description,
@@ -43,6 +44,8 @@
         @endif
         <meta name="robots" content="{{ $seo['robots'] }}" />
         <link rel="canonical" href="{{ $seo['canonical'] }}" />
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any" />
+        <link rel="icon" type="image/svg+xml" href="{{ asset('logo.svg') }}" />
 
         <meta property="og:site_name" content="{{ $seo['siteName'] }}" />
         <meta property="og:locale" content="en_US" />
@@ -89,7 +92,7 @@
         </a>
 
         @if ($previewBanner)
-            <div class="border-b border-accent/20 bg-accent-soft px-4 py-2 text-center font-sans text-xs font-semibold tracking-wide text-accent-hover" role="status">
+            <div class="print-hidden border-b border-accent/20 bg-accent-soft px-4 py-2 text-center font-sans text-xs font-semibold tracking-wide text-accent-hover" role="status">
                 {{ $previewBanner }}
             </div>
         @endif
@@ -101,11 +104,11 @@
                 {{ $slot }}
             </main>
 
-            <footer class="border-t border-rule bg-paper-muted">
+            <footer class="print-hidden border-t border-rule bg-paper-muted">
                 <div class="editorial-container py-10 md:py-12">
                     <div class="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center">
                         <div class="md:col-span-6">
-                            <a href="{{ route('home') }}" class="group inline-flex items-center gap-2.5">
+                            <a href="{{ route('home') }}" class="group inline-flex min-h-[44px] items-center gap-2.5">
                                 <span class="google-dot-cluster inline-flex items-center gap-1" aria-hidden="true">
                                     <span class="h-2.5 w-2.5 rounded-full bg-google-blue"></span>
                                     <span class="h-2.5 w-2.5 rounded-full bg-google-red"></span>
@@ -120,11 +123,12 @@
                         </div>
 
                         <div class="flex flex-col gap-3 md:col-span-6 md:items-end">
-                            @if (! empty($resolvedNav))
+                            @if (! empty($resolvedFooterNav))
                                 <div class="flex flex-wrap gap-1.5 font-sans text-sm font-medium text-ink-muted">
-                                    @foreach ($resolvedNav as $item)
+                                    @foreach ($resolvedFooterNav as $item)
                                         <a
                                             href="{{ $item['href'] }}"
+                                            @if (! empty($item['external'])) target="_blank" rel="noopener noreferrer" @endif
                                             class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full px-3.5 transition-colors hover:bg-surface-tonal hover:text-ink"
                                         >
                                             {{ $item['label'] }}

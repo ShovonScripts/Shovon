@@ -23,6 +23,9 @@ class SeoMeta extends Model
         'projects' => 'Projects',
         'resume' => 'Resume',
         'contact' => 'Contact',
+        'creative' => 'Creative Works',
+        'insights' => 'Insights',
+        'now' => 'Now',
     ];
 
     protected $fillable = [

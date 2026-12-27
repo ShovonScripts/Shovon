@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { ExternalLink, Pencil, Plus, Search, Trash2 } from 'lucide-vue-next';
+import { computed, reactive, ref } from 'vue';
 
 interface CategoryRow {
     id: number;
@@ -52,9 +56,24 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Creative works', href: '/control/content/creative' },
 ];
 
+const formRef = ref<HTMLFormElement | null>(null);
 const editingId = ref<number | null>(null);
-const categoryForm = useForm({ name: '' });
+const editingPublishedSlug = ref<string | null>(null);
+const searchQuery = ref('');
+const filterStatus = ref('all');
 
+const confirmState = ref<{
+    title: string;
+    description: string;
+    action: () => void;
+} | null>(null);
+
+const galleryFiles = reactive<Record<number, File | null>>({});
+const galleryAlts = reactive<Record<number, string>>({});
+const galleryErrors = reactive<Record<number, string | null>>({});
+const galleryBusy = reactive<Record<number, boolean>>({});
+
+const categoryForm = useForm({ name: '' });
 const form = useForm({
     creative_category_id: props.categories[0]?.id ?? ('' as number | ''),
     title: '',
@@ -68,8 +87,32 @@ const form = useForm({
     sort_order: 0,
 });
 
+useUnsavedChanges(() => form.isDirty);
+
+const publishedSlugWarning = computed(() =>
+    Boolean(editingId.value && editingPublishedSlug.value && form.slug && form.slug !== editingPublishedSlug.value),
+);
+
+const permissionAllowsPublishing = computed(() => form.permission_status === 'granted' || form.permission_status === 'not_required');
+
+const filteredWorks = computed(() => {
+    const q = searchQuery.value.trim().toLowerCase();
+    return props.works.filter((work) => {
+        if (filterStatus.value !== 'all' && work.status !== filterStatus.value) {
+            return false;
+        }
+        if (!q) return true;
+        return (
+            work.title.toLowerCase().includes(q) ||
+            (work.category_name ?? '').toLowerCase().includes(q) ||
+            (work.client_name ?? '').toLowerCase().includes(q)
+        );
+    });
+});
+
 const resetForm = () => {
     editingId.value = null;
+    editingPublishedSlug.value = null;
     form.reset();
     form.creative_category_id = props.categories[0]?.id ?? '';
     form.clearErrors();
@@ -84,6 +127,7 @@ const addCategory = () => {
 
 const editWork = (work: WorkRow) => {
     editingId.value = work.id;
+    editingPublishedSlug.value = work.status === 'published' && work.visibility === 'public' ? work.slug : null;
     form.creative_category_id = work.creative_category_id;
     form.title = work.title;
     form.slug = work.slug;
@@ -95,6 +139,7 @@ const editWork = (work: WorkRow) => {
     form.visibility = work.visibility;
     form.sort_order = work.sort_order;
     form.clearErrors();
+    formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 const submit = () => {
@@ -111,9 +156,76 @@ const submit = () => {
     }
 };
 
-const deleteWork = (work: WorkRow) => {
-    if (!confirm(`Delete "${work.title}"?`)) return;
-    router.delete(route('control.creative.destroy', { creativeWork: work.id }), { preserveScroll: true });
+const askDeleteWork = (work: WorkRow) => {
+    confirmState.value = {
+        title: 'Delete creative work',
+        description: `Move "${work.title}" to trash?`,
+        action: () => {
+            router.delete(route('control.creative.destroy', { creativeWork: work.id }), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    if (editingId.value === work.id) resetForm();
+                },
+            });
+        },
+    };
+};
+
+const onGalleryFile = (workId: number, event: Event) => {
+    const input = event.target as HTMLInputElement;
+    galleryFiles[workId] = input.files?.[0] ?? null;
+    galleryErrors[workId] = null;
+};
+
+const uploadGallery = (workId: number) => {
+    const file = galleryFiles[workId];
+    if (!file) {
+        galleryErrors[workId] = 'Please select an image file.';
+        return;
+    }
+
+    galleryBusy[workId] = true;
+    galleryErrors[workId] = null;
+
+    router.post(
+        route('control.creative.gallery.store', { creativeWork: workId }),
+        {
+            image: file,
+            alt: galleryAlts[workId] || 'Creative work image',
+        },
+        {
+            forceFormData: true,
+            preserveScroll: true,
+            onError: (errors) => {
+                galleryErrors[workId] = errors.image || errors.alt || 'Upload failed.';
+            },
+            onSuccess: () => {
+                galleryFiles[workId] = null;
+                galleryAlts[workId] = '';
+            },
+            onFinish: () => {
+                galleryBusy[workId] = false;
+            },
+        },
+    );
+};
+
+const askRemoveGallery = (work: WorkRow, media: GalleryImage) => {
+    confirmState.value = {
+        title: 'Remove image',
+        description: `Remove "${media.alt}" from "${work.title}"?`,
+        action: () => {
+            router.delete(route('control.creative.gallery.destroy', { creativeWork: work.id, media: media.id }), {
+                preserveScroll: true,
+            });
+        },
+    };
+};
+
+const runConfirmed = () => {
+    const fn = confirmState.value?.action;
+    confirmState.value = null;
+    fn?.();
 };
 </script>
 
@@ -133,13 +245,17 @@ const deleteWork = (work: WorkRow) => {
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div class="space-y-6 lg:col-span-5">
-                    <form class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-4" @submit.prevent="addCategory">
+                    <form class="space-y-3 rounded-2xl border border-rule bg-paper p-4 shadow-xs" @submit.prevent="addCategory">
                         <h2 class="text-sm font-semibold">Categories</h2>
                         <div class="flex flex-wrap gap-1.5">
-                            <span v-for="cat in categories" :key="cat.id" class="rounded-full border border-rule bg-paper-muted px-3 py-0.5 text-xs text-ink">
+                            <span
+                                v-for="cat in categories"
+                                :key="cat.id"
+                                class="rounded-full border border-rule bg-paper-muted px-3 py-0.5 text-xs text-ink"
+                            >
                                 {{ cat.name }} ({{ cat.works_count }})
                             </span>
-                            <span v-if="categories.length === 0" class="text-xs text-muted-foreground">No categories yet.</span>
+                            <span v-if="categories.length === 0" class="text-xs text-ink-muted">No categories yet.</span>
                         </div>
                         <div class="flex gap-2">
                             <Input v-model="categoryForm.name" type="text" placeholder="New category name" required />
@@ -151,45 +267,104 @@ const deleteWork = (work: WorkRow) => {
                     </form>
 
                     <div class="space-y-3">
-                        <div v-if="works.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-6 text-center text-sm text-muted-foreground">
-                            No creative works yet.
+                        <div v-if="works.length > 0" class="flex gap-2">
+                            <div class="relative flex-1">
+                                <Search class="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+                                <Input v-model="searchQuery" type="search" placeholder="Search creative works..." class="h-9 pl-8 text-xs" />
+                            </div>
+                            <Select v-model="filterStatus" aria-label="Filter by status" class="h-9 w-32 text-xs">
+                                <option value="all">All</option>
+                                <option value="draft">Draft</option>
+                                <option value="published">Published</option>
+                                <option value="archived">Archived</option>
+                            </Select>
                         </div>
-                        <div v-for="work in works" :key="work.id" class="rounded-2xl border border-rule bg-paper shadow-xs p-4">
+
+                        <div
+                            v-if="filteredWorks.length === 0"
+                            class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-6 text-center text-sm text-ink-muted"
+                        >
+                            {{ works.length === 0 ? 'No creative works yet.' : 'No creative works match the current filter.' }}
+                        </div>
+
+                        <div v-for="work in filteredWorks" :key="work.id" class="space-y-3 rounded-2xl border border-rule bg-paper p-4 shadow-xs">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="text-sm font-semibold">{{ work.title }}</h3>
-                                    <p class="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                                    <h3 class="text-sm font-semibold text-ink">{{ work.title }}</h3>
+                                    <p class="mt-0.5 font-mono text-[11px] text-ink-muted">
                                         {{ work.category_name }} &middot; {{ work.status }} &middot; permission: {{ work.permission_status }}
                                     </p>
                                 </div>
                                 <div class="flex shrink-0 gap-1">
-                                    <Button type="button" variant="outline" size="icon" @click="editWork(work)">
+                                    <Button variant="outline" size="icon" as-child title="Preview">
+                                        <a :href="`/control/preview/creative/${work.id}`" target="_blank" rel="noopener noreferrer">
+                                            <ExternalLink class="h-3.5 w-3.5" />
+                                        </a>
+                                    </Button>
+                                    <Button type="button" variant="outline" size="icon" title="Edit" @click="editWork(work)">
                                         <Pencil class="h-3.5 w-3.5" />
                                     </Button>
-                                    <Button v-if="canDelete" type="button" variant="outline" size="icon" @click="deleteWork(work)">
+                                    <Button v-if="canDelete" type="button" variant="outline" size="icon" title="Delete" @click="askDeleteWork(work)">
                                         <Trash2 class="h-3.5 w-3.5" />
                                     </Button>
                                 </div>
+                            </div>
+
+                            <!-- Creative Work Gallery -->
+                            <div class="space-y-2 border-t border-rule pt-3">
+                                <p class="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">Gallery ({{ work.gallery.length }})</p>
+                                <div v-if="work.gallery.length > 0" class="grid grid-cols-2 gap-2">
+                                    <div v-for="img in work.gallery" :key="img.id" class="rounded-xl border border-rule bg-paper-muted p-1.5">
+                                        <img :src="img.url" :alt="img.alt" class="h-20 w-full rounded-lg object-cover" />
+                                        <p class="mt-1 truncate text-[10px] text-ink-muted">{{ img.alt }}</p>
+                                        <button
+                                            v-if="canDelete"
+                                            type="button"
+                                            class="mt-0.5 text-[10px] text-destructive underline underline-offset-4"
+                                            @click="askRemoveGallery(work, img)"
+                                        >
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                                <form @submit.prevent="uploadGallery(work.id)" class="flex flex-col gap-2">
+                                    <input
+                                        type="file"
+                                        required
+                                        accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif"
+                                        class="text-xs text-ink"
+                                        @change="onGalleryFile(work.id, $event)"
+                                    />
+                                    <div class="flex gap-2">
+                                        <Input
+                                            v-model="galleryAlts[work.id]"
+                                            type="text"
+                                            placeholder="Alt text (required)"
+                                            required
+                                            class="h-8 text-xs"
+                                        />
+                                        <Button type="submit" size="sm" variant="secondary" :disabled="Boolean(galleryBusy[work.id])">Add</Button>
+                                    </div>
+                                    <InputError :message="galleryErrors[work.id] ?? undefined" />
+                                </form>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="lg:col-span-7">
-                    <form class="space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5" @submit.prevent="submit">
-                        <h2 class="text-sm font-semibold">{{ editingId ? 'Edit creative work' : 'New creative work' }}</h2>
+                    <form ref="formRef" class="space-y-4 rounded-2xl border border-rule bg-paper p-5 shadow-xs" @submit.prevent="submit">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-semibold">{{ editingId ? 'Edit creative work' : 'New creative work' }}</h2>
+                            <Button v-if="editingId" type="button" size="sm" variant="ghost" @click="resetForm">New work</Button>
+                        </div>
 
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div class="space-y-1.5">
                                 <Label for="crv-cat">Category</Label>
-                                <select
-                                    id="crv-cat"
-                                    v-model="form.creative_category_id"
-                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                                    required
-                                >
+                                <Select id="crv-cat" v-model="form.creative_category_id" required>
                                     <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-                                </select>
+                                </Select>
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="crv-client">Client (optional)</Label>
@@ -197,10 +372,20 @@ const deleteWork = (work: WorkRow) => {
                             </div>
                         </div>
 
-                        <div class="space-y-1.5">
-                            <Label for="crv-title">Title</Label>
-                            <Input id="crv-title" v-model="form.title" type="text" required />
-                            <InputError :message="form.errors.title" />
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div class="space-y-1.5">
+                                <Label for="crv-title">Title</Label>
+                                <Input id="crv-title" v-model="form.title" type="text" required />
+                                <InputError :message="form.errors.title" />
+                            </div>
+                            <div class="space-y-1.5">
+                                <Label for="crv-slug">Slug (optional)</Label>
+                                <Input id="crv-slug" v-model="form.slug" type="text" placeholder="auto-generated" />
+                                <p v-if="publishedSlugWarning" class="text-xs font-medium text-destructive">
+                                    Changing a published slug may break inbound links.
+                                </p>
+                                <InputError :message="form.errors.slug" />
+                            </div>
                         </div>
 
                         <div class="space-y-1.5">
@@ -211,46 +396,49 @@ const deleteWork = (work: WorkRow) => {
 
                         <div class="space-y-1.5">
                             <Label for="crv-desc">Description</Label>
-                            <textarea
-                                id="crv-desc"
-                                v-model="form.description"
-                                rows="4"
-                                class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            />
+                            <Textarea id="crv-desc" v-model="form.description" rows="4" />
                         </div>
 
-                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
                             <div class="space-y-1.5">
                                 <Label for="crv-perm">Permission</Label>
-                                <select
-                                    id="crv-perm"
-                                    v-model="form.permission_status"
-                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                                >
+                                <Select id="crv-perm" v-model="form.permission_status">
                                     <option value="pending">Pending</option>
                                     <option value="granted">Granted</option>
                                     <option value="not_required">Not required</option>
                                     <option value="denied">Denied</option>
-                                </select>
+                                </Select>
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="crv-status">Status</Label>
-                                <select id="crv-status" v-model="form.status" class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none">
+                                <Select id="crv-status" v-model="form.status">
                                     <option value="draft">Draft</option>
-                                    <option value="published" :disabled="!canPublish">Published</option>
+                                    <option value="published" :disabled="!canPublish || !permissionAllowsPublishing">Published</option>
                                     <option value="archived">Archived</option>
-                                </select>
+                                </Select>
                                 <InputError :message="form.errors.status" />
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="crv-vis">Visibility</Label>
-                                <select id="crv-vis" v-model="form.visibility" class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none">
+                                <Select id="crv-vis" v-model="form.visibility">
                                     <option value="private">Private</option>
                                     <option value="unlisted">Unlisted</option>
                                     <option value="public">Public</option>
-                                </select>
+                                </Select>
+                            </div>
+                            <div class="space-y-1.5">
+                                <Label for="crv-sort">Order</Label>
+                                <Input id="crv-sort" v-model.number="form.sort_order" type="number" min="0" />
                             </div>
                         </div>
+
+                        <p
+                            v-if="!permissionAllowsPublishing"
+                            class="rounded-xl border border-destructive/40 bg-google-red-soft px-3 py-2 text-xs text-destructive"
+                        >
+                            Publishing is blocked while permission is <strong>{{ form.permission_status }}</strong
+                            >. Set permission to Granted or Not required first.
+                        </p>
 
                         <div class="flex gap-2">
                             <Button type="submit" :disabled="form.processing || categories.length === 0">
@@ -261,6 +449,15 @@ const deleteWork = (work: WorkRow) => {
                     </form>
                 </div>
             </div>
+
+            <ConfirmDialog
+                :open="confirmState !== null"
+                :title="confirmState?.title ?? 'Confirm'"
+                :description="confirmState?.description ?? ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmState = null;"
+                @confirm="runConfirmed"
+            />
         </div>
     </AppLayout>
 </template>

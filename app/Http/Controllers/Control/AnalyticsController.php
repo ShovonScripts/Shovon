@@ -24,6 +24,30 @@ class AnalyticsController extends Controller
         $totalViews = (int) PageViewDaily::query()->where('date', '>=', $since)->sum('views');
         $totalDownloads = (int) DownloadDaily::query()->where('date', '>=', $since)->sum('count');
 
+        $viewsByDate = PageViewDaily::query()
+            ->select('date', DB::raw('SUM(views) as total_views'))
+            ->where('date', '>=', $since)
+            ->groupBy('date')
+            ->pluck('total_views', 'date');
+
+        $downloadsByDate = DownloadDaily::query()
+            ->select('date', DB::raw('SUM(count) as total_downloads'))
+            ->where('date', '>=', $since)
+            ->groupBy('date')
+            ->pluck('total_downloads', 'date');
+
+        $dailyTrend = [];
+        for ($offset = $days - 1; $offset >= 0; $offset--) {
+            $day = now()->subDays($offset);
+            $dateKey = $day->toDateString();
+            $dailyTrend[] = [
+                'date' => $dateKey,
+                'label' => $day->format('M j'),
+                'views' => (int) ($viewsByDate[$dateKey] ?? 0),
+                'downloads' => (int) ($downloadsByDate[$dateKey] ?? 0),
+            ];
+        }
+
         $topPages = PageViewDaily::query()
             ->select('path', DB::raw('SUM(views) as total_views'))
             ->where('date', '>=', $since)
@@ -68,6 +92,7 @@ class AnalyticsController extends Controller
             'days' => $days,
             'totalViews' => $totalViews,
             'totalDownloads' => $totalDownloads,
+            'dailyTrend' => $dailyTrend,
             'topPages' => $topPages,
             'topReferrers' => $topReferrers,
             'downloads' => $downloads,

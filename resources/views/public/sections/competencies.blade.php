@@ -51,7 +51,7 @@
                                 <li>
                                     <a
                                         href="{{ $skill['url'] }}"
-                                        class="group flex items-center justify-between gap-4 rounded-xl px-3 py-2.5 -mx-3 transition-colors duration-200 hover:bg-surface-tonal"
+                                        class="group -mx-3 flex min-h-[44px] items-center justify-between gap-4 rounded-xl px-3 py-2 transition-colors duration-200 hover:bg-surface-tonal"
                                     >
                                         <span class="font-sans text-sm font-medium text-ink transition-colors group-hover:text-accent-hover">
                                             {{ $skill['name'] }}

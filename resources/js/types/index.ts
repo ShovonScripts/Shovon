@@ -20,6 +20,9 @@ export interface SharedData {
     [key: string]: unknown;
     name: string;
     quote: { message: string; author: string };
+    flash?: {
+        status?: string | null;
+    };
     auth: Auth;
     ziggy: {
         location: string;

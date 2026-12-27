@@ -54,6 +54,18 @@
                         />
                     @endforeach
                 </div>
+
+                @if (! empty($pagination))
+                    <div class="mt-10">
+                        <x-public.pagination
+                            :current-page="$pagination['currentPage']"
+                            :last-page="$pagination['lastPage']"
+                            :prev-url="$pagination['prevUrl']"
+                            :next-url="$pagination['nextUrl']"
+                            :pages="$pagination['pages']"
+                        />
+                    </div>
+                @endif
             @endif
         </div>
     </section>

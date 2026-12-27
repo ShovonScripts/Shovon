@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { ExternalLink, Plus, Trash2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface PageSeoRow {
     page_key: string;
@@ -64,8 +68,12 @@ const addRedirect = () => {
     });
 };
 
-const deleteRedirect = (item: RedirectRow) => {
-    if (!confirm(`Delete redirect from ${item.from_path}?`)) return;
+const confirmTarget = ref<RedirectRow | null>(null);
+
+const confirmDeleteRedirect = () => {
+    if (!confirmTarget.value) return;
+    const item = confirmTarget.value;
+    confirmTarget.value = null;
     router.delete(route('control.seo.redirects.destroy', { redirect: item.id }), { preserveScroll: true });
 };
 </script>
@@ -112,7 +120,7 @@ const deleteRedirect = (item: RedirectRow) => {
                     <form
                         v-for="page in props.pages"
                         :key="page.page_key"
-                        class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-4"
+                        class="space-y-3 rounded-2xl border border-rule bg-paper p-4 shadow-xs"
                         @submit.prevent="savePage(page)"
                     >
                         <div class="flex items-center justify-between">
@@ -132,12 +140,12 @@ const deleteRedirect = (item: RedirectRow) => {
 
                         <div class="space-y-1">
                             <Label :for="`seo-desc-${page.page_key}`" class="text-xs">Meta description</Label>
-                            <textarea
+                            <Textarea
                                 :id="`seo-desc-${page.page_key}`"
                                 v-model="page.description"
                                 rows="2"
                                 placeholder="Concise summary for search engines and link previews"
-                                class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
+                                class="text-xs"
                             />
                         </div>
 
@@ -148,7 +156,11 @@ const deleteRedirect = (item: RedirectRow) => {
 
                         <div class="flex items-center justify-between pt-1">
                             <label class="flex items-center gap-2 text-xs">
-                                <input v-model="page.noindex" type="checkbox" class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
+                                <input
+                                    v-model="page.noindex"
+                                    type="checkbox"
+                                    class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30"
+                                />
                                 <span>noindex</span>
                             </label>
                             <Button type="submit" size="sm" variant="outline">Save</Button>
@@ -176,7 +188,7 @@ const deleteRedirect = (item: RedirectRow) => {
                                 variant="outline"
                                 size="icon"
                                 aria-label="Delete redirect"
-                                @click="deleteRedirect(item)"
+                                @click="confirmTarget = item"
                             >
                                 <Trash2 class="h-3.5 w-3.5" />
                             </Button>
@@ -185,7 +197,7 @@ const deleteRedirect = (item: RedirectRow) => {
                 </div>
 
                 <div class="lg:col-span-5">
-                    <form class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-5" @submit.prevent="addRedirect">
+                    <form class="space-y-3 rounded-2xl border border-rule bg-paper p-5 shadow-xs" @submit.prevent="addRedirect">
                         <h3 class="text-sm font-semibold">Add redirect</h3>
 
                         <div class="space-y-1">
@@ -202,14 +214,10 @@ const deleteRedirect = (item: RedirectRow) => {
 
                         <div class="space-y-1">
                             <Label for="redir-code" class="text-xs">HTTP status</Label>
-                            <select
-                                id="redir-code"
-                                v-model.number="redirectForm.code"
-                                class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            >
+                            <Select id="redir-code" v-model.number="redirectForm.code">
                                 <option :value="301">301 (Permanent)</option>
                                 <option :value="302">302 (Temporary)</option>
-                            </select>
+                            </Select>
                         </div>
 
                         <Button type="submit" class="w-full" :disabled="redirectForm.processing">
@@ -219,6 +227,14 @@ const deleteRedirect = (item: RedirectRow) => {
                     </form>
                 </div>
             </section>
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete redirect"
+                :description="confirmTarget ? `Delete redirect from '${confirmTarget.from_path}'?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDeleteRedirect"
+            />
         </div>
     </AppLayout>
 </template>

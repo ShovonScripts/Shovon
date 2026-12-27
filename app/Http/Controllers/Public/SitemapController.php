@@ -93,16 +93,18 @@ class SitemapController extends Controller
             $urls[] = ['loc' => route('contact.show'), 'lastmod' => $profile->updated_at?->toAtomString()];
         }
 
-        if ($latestCreativeAt) {
+        if ($latestCreativeAt && $isIndexable('creative')) {
             $urls[] = ['loc' => route('creative'), 'lastmod' => Carbon::parse((string) $latestCreativeAt)->toAtomString()];
         }
 
-        if (! empty($now['is_published'])) {
+        if (! empty($now['is_published']) && $isIndexable('now')) {
             $urls[] = ['loc' => route('now'), 'lastmod' => $now['updated_at'] ?? null];
         }
 
         if ($articles->isNotEmpty()) {
-            $urls[] = ['loc' => route('insights.index'), 'lastmod' => $articles->max('updated_at')?->toAtomString()];
+            if ($isIndexable('insights')) {
+                $urls[] = ['loc' => route('insights.index'), 'lastmod' => $articles->max('updated_at')?->toAtomString()];
+            }
             foreach ($articles as $article) {
                 $urls[] = ['loc' => route('insights.show', ['slug' => $article->slug]), 'lastmod' => $article->updated_at?->toAtomString()];
             }

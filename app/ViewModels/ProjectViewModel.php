@@ -4,6 +4,7 @@ namespace App\ViewModels;
 
 use App\Enums\Visibility;
 use App\Models\Project;
+use App\Support\MediaHelper;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class ProjectViewModel
@@ -36,10 +37,7 @@ class ProjectViewModel
     public static function detail(Project $project, array $relatedSkills): array
     {
         $gallery = $project->relationLoaded('media')
-            ? $project->getMedia('gallery')->map(fn (Media $m) => [
-                'url' => $m->getUrl(),
-                'alt' => (string) $m->getCustomProperty('alt', $project->title),
-            ])->values()->all()
+            ? $project->getMedia('gallery')->map(fn (Media $m) => MediaHelper::imagePayload($m, $project->title))->values()->all()
             : [];
 
         return [

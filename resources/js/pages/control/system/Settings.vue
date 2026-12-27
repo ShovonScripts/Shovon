@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 interface SystemSettingsData {
     site_name: string;
@@ -59,6 +60,8 @@ const form = useForm({
 
 const backupForm = useForm<Record<string, never>>({});
 
+const backupError = computed(() => (backupForm.errors as Record<string, string | undefined>).backup);
+
 const submit = () => {
     form.post('/control/system/settings', {
         preserveScroll: true,
@@ -82,12 +85,20 @@ const runBackupNow = () => {
                 description="Owner-only global platform controls, database backup verification, and hosting diagnostics."
             />
 
-            <div v-if="props.status" class="rounded-2xl border border-google-green/35 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink" role="status">
+            <div
+                v-if="props.status"
+                class="rounded-2xl border border-google-green/35 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink"
+                role="status"
+            >
                 {{ props.status }}
             </div>
 
-            <div v-if="(backupForm.errors as Record<string, string>).backup" class="rounded-2xl border border-destructive/40 bg-google-red-soft px-4 py-3 text-sm text-destructive" role="alert">
-                {{ (backupForm.errors as Record<string, string>).backup }}
+            <div
+                v-if="backupError"
+                class="rounded-2xl border border-destructive/40 bg-google-red-soft px-4 py-3 text-sm text-destructive"
+                role="alert"
+            >
+                {{ backupError }}
             </div>
 
             <form @submit.prevent="submit" class="space-y-6 rounded-3xl border border-rule bg-paper p-6 shadow-xs">
@@ -123,7 +134,9 @@ const runBackupNow = () => {
                         <input v-model="form.contact_form_enabled" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-rule accent-primary" />
                         <span>
                             <span class="font-medium">Accept public contact form submissions</span>
-                            <span class="block text-xs text-ink-muted">When unchecked, `/contact` shows direct email/location details without the message form.</span>
+                            <span class="block text-xs text-ink-muted"
+                                >When unchecked, `/contact` shows direct email/location details without the message form.</span
+                            >
                         </span>
                     </label>
 
@@ -131,7 +144,9 @@ const runBackupNow = () => {
                         <input v-model="form.force_noindex" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-rule accent-primary" />
                         <span>
                             <span class="font-medium">Discourage search engines (`noindex` across public site)</span>
-                            <span class="block text-xs text-ink-muted">Turn on temporarily while entering drafts; turn off when ready for Google Search.</span>
+                            <span class="block text-xs text-ink-muted"
+                                >Turn on temporarily while entering drafts; turn off when ready for Google Search.</span
+                            >
                         </span>
                     </label>
                 </div>
@@ -162,11 +177,7 @@ const runBackupNow = () => {
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span
                             class="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 font-mono text-xs font-semibold uppercase"
-                            :class="
-                                props.lastBackup.status === 'ok'
-                                    ? 'bg-google-green-soft text-ink'
-                                    : 'bg-google-red-soft text-destructive'
-                            "
+                            :class="props.lastBackup.status === 'ok' ? 'bg-google-green-soft text-ink' : 'bg-google-red-soft text-destructive'"
                         >
                             {{ props.lastBackup.status === 'ok' ? 'Healthy' : 'Failed' }}
                         </span>

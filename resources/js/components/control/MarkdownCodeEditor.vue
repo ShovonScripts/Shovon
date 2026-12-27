@@ -521,23 +521,12 @@ const onInput = (event: Event) => {
                 />
             </div>
 
-            <div
-                v-show="viewMode !== 'write'"
-                :class="[
-                    'overflow-y-auto bg-paper p-5',
-                    isFullscreen ? 'h-full' : 'min-h-[340px] max-h-[540px]',
-                ]"
-            >
+            <div v-show="viewMode !== 'write'" :class="['overflow-y-auto bg-paper p-5', isFullscreen ? 'h-full' : 'max-h-[540px] min-h-[340px]']">
                 <div v-if="previewLoading" class="mb-2 font-mono text-[11px] text-ink-muted">Rendering preview…</div>
                 <div v-if="previewError" class="rounded-xl border border-destructive/30 bg-google-red-soft px-3 py-2 text-xs text-destructive">
                     {{ previewError }}
                 </div>
-                <div
-                    v-if="previewHtml"
-                    ref="previewRef"
-                    class="markdown-prose text-sm"
-                    v-html="previewHtml"
-                />
+                <div v-if="previewHtml" ref="previewRef" class="markdown-prose text-sm" v-html="previewHtml" />
                 <p v-else-if="!previewLoading" class="text-sm text-ink-muted">
                     Nothing to preview yet. Start typing Markdown or insert a code block.
                 </p>
@@ -545,7 +534,9 @@ const onInput = (event: Event) => {
         </div>
 
         <!-- Bottom Editor Status Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-rule bg-paper-muted px-4 py-2 font-mono text-[11px] text-ink-muted">
+        <div
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-rule bg-paper-muted px-4 py-2 font-mono text-[11px] text-ink-muted"
+        >
             <div class="flex flex-wrap items-center gap-3">
                 <span>{{ wordCount }} words</span>
                 <span>{{ lineCount }} lines</span>

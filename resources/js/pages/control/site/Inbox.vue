@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Archive, Check, Mail, ShieldAlert, Trash2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface MessageRow {
     id: number;
@@ -43,12 +45,16 @@ const filters = [
     { key: 'spam', label: 'Spam' },
 ];
 
+const confirmTarget = ref<MessageRow | null>(null);
+
 const setStatus = (msg: MessageRow, newStatus: 'new' | 'read' | 'archived' | 'spam') => {
     router.patch(route('control.inbox.update', { contactMessage: msg.id }), { status: newStatus }, { preserveScroll: true });
 };
 
-const deleteMessage = (msg: MessageRow) => {
-    if (!confirm(`Permanently delete message from "${msg.name}"?`)) return;
+const confirmDeleteMessage = () => {
+    if (!confirmTarget.value) return;
+    const msg = confirmTarget.value;
+    confirmTarget.value = null;
     router.delete(route('control.inbox.destroy', { contactMessage: msg.id }), { preserveScroll: true });
 };
 </script>
@@ -90,7 +96,7 @@ const deleteMessage = (msg: MessageRow) => {
             </div>
 
             <div v-else class="space-y-3">
-                <article v-for="msg in messages.data" :key="msg.id" class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                <article v-for="msg in messages.data" :key="msg.id" class="rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
@@ -132,7 +138,7 @@ const deleteMessage = (msg: MessageRow) => {
                                 <ShieldAlert class="mr-1 h-3.5 w-3.5" />
                                 Spam
                             </Button>
-                            <Button type="button" variant="outline" size="icon" aria-label="Delete message" @click="deleteMessage(msg)">
+                            <Button type="button" variant="outline" size="icon" aria-label="Delete message" @click="confirmTarget = msg">
                                 <Trash2 class="h-3.5 w-3.5" />
                             </Button>
                         </div>
@@ -149,6 +155,14 @@ const deleteMessage = (msg: MessageRow) => {
                     <Link :href="messages.next_page_url">Next</Link>
                 </Button>
             </div>
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete message"
+                :description="confirmTarget ? `Permanently delete message from '${confirmTarget.name}'?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDeleteMessage"
+            />
         </div>
     </AppLayout>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,6 +49,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 const search = ref(props.filters.search);
 const editingAltId = ref<number | null>(null);
 const editingAltValue = ref('');
+const confirmTarget = ref<MediaRow | null>(null);
 
 const uploadForm = useForm<{
     file: File | null;
@@ -92,7 +94,10 @@ const saveAlt = (id: number) => {
     );
 };
 
-const deleteItem = (id: number) => {
+const confirmDelete = () => {
+    if (!confirmTarget.value) return;
+    const id = confirmTarget.value.id;
+    confirmTarget.value = null;
     router.delete(route('control.media.destroy', { media: id }), {
         preserveScroll: true,
     });
@@ -116,7 +121,10 @@ const formatSize = (bytes: number) => {
                 {{ props.status }}
             </div>
 
-            <form @submit.prevent="upload" class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper shadow-xs p-5 md:grid-cols-12 md:items-end">
+            <form
+                @submit.prevent="upload"
+                class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper p-5 shadow-xs md:grid-cols-12 md:items-end"
+            >
                 <div class="grid gap-2 md:col-span-5">
                     <Label for="media_file">File (JPEG, PNG, WebP, AVIF, PDF)</Label>
                     <input
@@ -151,7 +159,7 @@ const formatSize = (bytes: number) => {
             </div>
 
             <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <article v-for="item in props.media.data" :key="item.id" class="flex flex-col rounded-2xl border border-rule bg-paper shadow-xs p-4">
+                <article v-for="item in props.media.data" :key="item.id" class="flex flex-col rounded-2xl border border-rule bg-paper p-4 shadow-xs">
                     <div class="flex h-36 items-center justify-center overflow-hidden border border-rule bg-paper-muted">
                         <img v-if="item.is_image" :src="item.preview_url" :alt="item.alt || item.name" class="h-full w-full object-cover" />
                         <span v-else class="font-mono text-xs text-ink-muted uppercase">{{ item.mime_type }}</span>
@@ -174,7 +182,9 @@ const formatSize = (bytes: number) => {
                         </div>
                         <div v-else class="flex items-start justify-between gap-2">
                             <p class="text-xs text-ink-muted">Alt: {{ item.alt || '—' }}</p>
-                            <button type="button" class="text-xs text-accent-hover underline underline-offset-4" @click="startEditAlt(item)">Edit</button>
+                            <button type="button" class="text-xs text-accent-hover underline underline-offset-4" @click="startEditAlt(item)">
+                                Edit
+                            </button>
                         </div>
                     </div>
 
@@ -185,7 +195,7 @@ const formatSize = (bytes: number) => {
                             size="sm"
                             :disabled="item.in_use"
                             :title="item.in_use ? 'Cannot delete while in use' : 'Delete file'"
-                            @click="deleteItem(item.id)"
+                            @click="confirmTarget = item"
                         >
                             Delete
                         </Button>
@@ -204,6 +214,14 @@ const formatSize = (bytes: number) => {
                     </Button>
                 </div>
             </div>
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete media file"
+                :description="confirmTarget ? `Permanently delete '${confirmTarget.file_name}'?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDelete"
+            />
         </div>
     </AppLayout>
 </template>

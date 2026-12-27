@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { AlertTriangle, ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from 'lucide-vue-next';
+import { AlertTriangle, ArrowDown, ArrowUp, ExternalLink, GripVertical, Plus, Trash2 } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 
 interface VariantData {
@@ -69,9 +73,13 @@ const saveMeta = () => {
     });
 };
 
+useUnsavedChanges(() => metaForm.isDirty);
+
 const selectedCandidate = reactive<Record<string, number | ''>>({});
 const editingOverrideId = ref<number | null>(null);
 const overrideDraft = ref('');
+const confirmTarget = ref<ResumeItemRow | null>(null);
+const dragItem = ref<{ section: string; index: number } | null>(null);
 
 const availableCandidates = (sectionKey: string): CandidateItem[] => {
     const selectedIds = new Set((props.groupedItems[sectionKey] ?? []).map((item) => item.itemable_id));
@@ -124,7 +132,27 @@ const saveOverride = (item: ResumeItemRow) => {
     );
 };
 
-const removeItem = (item: ResumeItemRow) => {
+const onDragStartItem = (sectionKey: string, index: number) => {
+    dragItem.value = { section: sectionKey, index };
+};
+
+const onDropItem = (sectionKey: string, targetIndex: number) => {
+    if (!dragItem.value || dragItem.value.section !== sectionKey || dragItem.value.index === targetIndex) {
+        dragItem.value = null;
+        return;
+    }
+    const list = props.groupedItems[sectionKey] ?? [];
+    const ids = list.map((item) => item.id);
+    const [moved] = ids.splice(dragItem.value.index, 1);
+    ids.splice(targetIndex, 0, moved);
+    dragItem.value = null;
+    router.post(route('control.resume-items.reorder', { resumeVariant: props.variant.id }), { section: sectionKey, ids }, { preserveScroll: true });
+};
+
+const confirmRemoveItem = () => {
+    if (!confirmTarget.value) return;
+    const item = confirmTarget.value;
+    confirmTarget.value = null;
     router.delete(route('control.resume-items.destroy', { resumeVariant: props.variant.id, resumeItem: item.id }), { preserveScroll: true });
 };
 </script>
@@ -172,7 +200,7 @@ const removeItem = (item: ResumeItemRow) => {
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div class="lg:col-span-4">
-                    <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                    <div class="rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                         <h2 class="text-sm font-semibold">Variant settings</h2>
                         <form class="mt-4 space-y-4" @submit.prevent="saveMeta">
                             <div class="space-y-1.5">
@@ -195,40 +223,27 @@ const removeItem = (item: ResumeItemRow) => {
 
                             <div class="space-y-1.5">
                                 <Label for="edit-summary">Summary</Label>
-                                <textarea
-                                    id="edit-summary"
-                                    v-model="metaForm.summary"
-                                    rows="5"
-                                    class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                                />
+                                <Textarea id="edit-summary" v-model="metaForm.summary" rows="5" />
                                 <InputError :message="metaForm.errors.summary" />
                             </div>
 
                             <div class="space-y-1.5">
                                 <Label for="edit-visibility">Visibility</Label>
-                                <select
-                                    id="edit-visibility"
-                                    v-model="metaForm.visibility"
-                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                                >
+                                <Select id="edit-visibility" v-model="metaForm.visibility">
                                     <option value="private">Private</option>
                                     <option value="unlisted">Unlisted</option>
                                     <option value="public">Public</option>
-                                </select>
+                                </Select>
                                 <InputError :message="metaForm.errors.visibility" />
                             </div>
 
                             <div class="space-y-1.5">
                                 <Label for="edit-template">Template</Label>
-                                <select
-                                    id="edit-template"
-                                    v-model="metaForm.template"
-                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                                >
+                                <Select id="edit-template" v-model="metaForm.template">
                                     <option v-for="(label, key) in props.templates" :key="key" :value="key">
                                         {{ label }}
                                     </option>
-                                </select>
+                                </Select>
                                 <InputError :message="metaForm.errors.template" />
                             </div>
 
@@ -238,7 +253,11 @@ const removeItem = (item: ResumeItemRow) => {
                 </div>
 
                 <div class="space-y-6 lg:col-span-8">
-                    <div v-for="(sectionLabel, sectionKey) in props.sections" :key="sectionKey" class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                    <div
+                        v-for="(sectionLabel, sectionKey) in props.sections"
+                        :key="sectionKey"
+                        class="rounded-2xl border border-rule bg-paper p-5 shadow-xs"
+                    >
                         <div class="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
                             <h2 class="text-sm font-semibold">
                                 {{ sectionLabel }}
@@ -270,10 +289,19 @@ const removeItem = (item: ResumeItemRow) => {
                         </p>
 
                         <ul v-else class="mt-3 divide-y divide-border">
-                            <li v-for="(item, index) in props.groupedItems[sectionKey]" :key="item.id" class="py-3">
+                            <li
+                                v-for="(item, index) in props.groupedItems[sectionKey]"
+                                :key="item.id"
+                                draggable="true"
+                                class="py-3"
+                                @dragstart="onDragStartItem(sectionKey, index)"
+                                @dragover.prevent
+                                @drop.prevent="onDropItem(sectionKey, index)"
+                            >
                                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-2">
+                                            <GripVertical class="hidden h-3.5 w-3.5 cursor-grab text-ink-muted sm:inline-block" aria-hidden="true" />
                                             <span class="text-sm font-medium">{{ item.title }}</span>
                                             <span
                                                 v-if="!item.is_publicly_visible"
@@ -321,7 +349,7 @@ const removeItem = (item: ResumeItemRow) => {
                                             variant="outline"
                                             size="icon"
                                             aria-label="Remove item"
-                                            @click="removeItem(item)"
+                                            @click="confirmTarget = item"
                                         >
                                             <Trash2 class="h-3.5 w-3.5" />
                                         </Button>
@@ -347,6 +375,14 @@ const removeItem = (item: ResumeItemRow) => {
                     </div>
                 </div>
             </div>
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Remove resume item"
+                :description="confirmTarget ? `Remove '${confirmTarget.title}' from this resume variant?` : ''"
+                confirm-label="Remove"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmRemoveItem"
+            />
         </div>
     </AppLayout>
 </template>

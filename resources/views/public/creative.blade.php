@@ -73,23 +73,49 @@
                             @endif
 
                             @if (! empty($work['gallery']))
-                                <div class="mt-5 space-y-3">
-                                    @foreach ($work['gallery'] as $image)
-                                        <img
-                                            src="{{ $image['url'] }}"
-                                            alt="{{ $image['alt'] }}"
-                                            width="800"
-                                            height="600"
-                                            loading="lazy"
-                                            decoding="async"
-                                            class="h-auto w-full rounded-2xl border border-rule object-cover"
-                                        />
-                                    @endforeach
-                                </div>
+                                <x-public.lightbox :items="$work['gallery']">
+                                    <div class="mt-5 space-y-3">
+                                        @foreach ($work['gallery'] as $imgIndex => $image)
+                                            <button
+                                                type="button"
+                                                @click="show({{ $imgIndex }})"
+                                                class="group block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                                aria-label="Inspect image: {{ $image['alt'] }}"
+                                            >
+                                                <picture>
+                                                    @if (! empty($image['webp_url']))
+                                                        <source srcset="{{ $image['webp_url'] }}" type="image/webp" />
+                                                    @endif
+                                                    <img
+                                                        src="{{ $image['url'] }}"
+                                                        alt="{{ $image['alt'] }}"
+                                                        width="{{ $image['width'] }}"
+                                                        height="{{ $image['height'] }}"
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        class="h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                                                    />
+                                                </picture>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </x-public.lightbox>
                             @endif
                         </article>
                     @endforeach
                 </div>
+
+                @if (! empty($pagination))
+                    <div class="mt-10">
+                        <x-public.pagination
+                            :current-page="$pagination['currentPage']"
+                            :last-page="$pagination['lastPage']"
+                            :prev-url="$pagination['prevUrl']"
+                            :next-url="$pagination['nextUrl']"
+                            :pages="$pagination['pages']"
+                        />
+                    </div>
+                @endif
             @endif
         </div>
     </section>

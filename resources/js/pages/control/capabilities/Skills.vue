@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Search } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
 
 interface CategoryOption {
     id: number;
@@ -82,11 +87,34 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Skills', href: '/control/capabilities/skills' },
 ];
 
+const formRef = ref<HTMLFormElement | null>(null);
 const editingId = ref<number | null>(null);
+const editingPublishedSlug = ref<string | null>(null);
 const linkingSkillId = ref<number | null>(null);
 const evidenceFilterType = ref<string>('');
 const evidenceSearch = ref<string>('');
 const selectedTargetKey = ref<string>('');
+
+const searchQuery = ref('');
+const filterStatus = ref('all');
+const onlyMissingEvidence = ref(false);
+
+const confirmState = ref<{
+    title: string;
+    description: string;
+    action: () => void;
+} | null>(null);
+
+onMounted(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('missing_evidence') === '1') {
+        onlyMissingEvidence.value = true;
+    }
+    const initialStatus = params.get('status');
+    if (initialStatus && ['draft', 'published', 'archived'].includes(initialStatus)) {
+        filterStatus.value = initialStatus;
+    }
+});
 
 const form = useForm({
     skill_category_id: props.categories[0]?.id ?? ('' as string | number),
@@ -103,10 +131,34 @@ const form = useForm({
     tool_ids: [] as number[],
 });
 
+useUnsavedChanges(() => form.isDirty);
+
 const evidenceForm = useForm({
     evidenceable_type: '',
     evidenceable_id: 0,
     note: '',
+});
+
+const publishedSlugWarning = computed(() =>
+    Boolean(editingId.value && editingPublishedSlug.value && form.slug && form.slug !== editingPublishedSlug.value),
+);
+
+const filteredSkills = computed(() => {
+    const q = searchQuery.value.trim().toLowerCase();
+    return props.skills.filter((skill) => {
+        if (onlyMissingEvidence.value && !skill.missing_evidence_warning) {
+            return false;
+        }
+        if (filterStatus.value !== 'all' && skill.status !== filterStatus.value) {
+            return false;
+        }
+        if (!q) return true;
+        return (
+            skill.name.toLowerCase().includes(q) ||
+            (skill.category_name ?? '').toLowerCase().includes(q) ||
+            skill.tool_names.some((t) => t.toLowerCase().includes(q))
+        );
+    });
 });
 
 const filteredTargets = computed(() => {
@@ -127,6 +179,7 @@ const filteredTargets = computed(() => {
 
 const resetForm = () => {
     editingId.value = null;
+    editingPublishedSlug.value = null;
     form.reset();
     form.skill_category_id = props.categories[0]?.id ?? '';
     form.clearErrors();
@@ -134,6 +187,7 @@ const resetForm = () => {
 
 const editSkill = (skill: SkillRow) => {
     editingId.value = skill.id;
+    editingPublishedSlug.value = skill.status === 'published' && skill.visibility === 'public' ? skill.slug : null;
     form.skill_category_id = skill.skill_category_id;
     form.name = skill.name;
     form.slug = skill.slug;
@@ -147,25 +201,23 @@ const editSkill = (skill: SkillRow) => {
     form.sort_order = skill.sort_order;
     form.tool_ids = [...skill.tool_ids];
     form.clearErrors();
+    formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 const submit = () => {
-    const transformPayload = (data: {
-        skill_category_id: number | string;
-        name: string;
-        slug: string;
-        level: string | number;
-        started_on: string;
-        description: string;
-        is_featured: boolean;
-        status: string;
-        visibility: string;
-        published_at: string;
-        sort_order: number;
-        tool_ids: number[];
-    }) => ({
-        ...data,
+    const transformPayload = (data: typeof form) => ({
+        skill_category_id: data.skill_category_id,
+        name: data.name,
+        slug: data.slug,
         level: data.level === '' ? null : Number(data.level),
+        started_on: data.started_on,
+        description: data.description,
+        is_featured: data.is_featured,
+        status: data.status,
+        visibility: data.visibility,
+        published_at: data.published_at,
+        sort_order: data.sort_order,
+        tool_ids: data.tool_ids,
     });
 
     if (editingId.value) {
@@ -181,8 +233,19 @@ const submit = () => {
     }
 };
 
-const deleteSkill = (id: number) => {
-    router.delete(route('control.skills.destroy', { skill: id }), { preserveScroll: true });
+const askDeleteSkill = (skill: SkillRow) => {
+    confirmState.value = {
+        title: 'Delete skill',
+        description: `Move "${skill.name}" to trash?`,
+        action: () => {
+            router.delete(route('control.skills.destroy', { skill: skill.id }), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    if (editingId.value === skill.id) resetForm();
+                },
+            });
+        },
+    };
 };
 
 const openEvidencePicker = (skillId: number) => {
@@ -209,8 +272,20 @@ const linkEvidence = (skillId: number) => {
     });
 };
 
-const unlinkEvidence = (skillId: number, evidenceId: number) => {
-    router.delete(route('control.skills.evidences.destroy', { skill: skillId, evidence: evidenceId }), { preserveScroll: true });
+const askUnlinkEvidence = (skill: SkillRow, ev: EvidenceRow) => {
+    confirmState.value = {
+        title: 'Unlink evidence',
+        description: `Unlink "${ev.title}" from "${skill.name}"?`,
+        action: () => {
+            router.delete(route('control.skills.evidences.destroy', { skill: skill.id, evidence: ev.id }), { preserveScroll: true });
+        },
+    };
+};
+
+const runConfirmed = () => {
+    const fn = confirmState.value?.action;
+    confirmState.value = null;
+    fn?.();
 };
 </script>
 
@@ -221,7 +296,9 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
         <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Skills" description="Manage capabilities, honest proficiency levels, tools, and linked evidence." />
 
-            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">{{ props.status }}</div>
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
+                {{ props.status }}
+            </div>
 
             <div v-if="props.categories.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 Create a
@@ -230,20 +307,18 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
             </div>
 
             <template v-else>
-                <form @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5">
-                    <h2 class="text-sm font-semibold text-ink">{{ editingId ? 'Edit skill' : 'Add skill' }}</h2>
+                <form ref="formRef" @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper p-5 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-semibold text-ink">{{ editingId ? 'Edit skill' : 'Add skill' }}</h2>
+                        <Button v-if="editingId" type="button" variant="ghost" size="sm" @click="resetForm">New skill</Button>
+                    </div>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div class="grid gap-2">
                             <Label for="skill_cat">Category</Label>
-                            <select
-                                id="skill_cat"
-                                v-model="form.skill_category_id"
-                                required
-                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            >
+                            <Select id="skill_cat" v-model="form.skill_category_id" required>
                                 <option v-for="cat in props.categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-                            </select>
+                            </Select>
                             <InputError :message="form.errors.skill_category_id" />
                         </div>
 
@@ -254,34 +329,34 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                         </div>
 
                         <div class="grid gap-2">
-                            <Label for="skill_level">Level (optional — leave blank if unproven)</Label>
-                            <select
-                                id="skill_level"
-                                v-model="form.level"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            >
-                                <option value="">No level set</option>
-                                <option v-for="opt in props.levelOptions" :key="opt.value" :value="opt.value">
-                                    {{ opt.value }} — {{ opt.label }} ({{ opt.definition }})
-                                </option>
-                            </select>
-                            <InputError :message="form.errors.level" />
+                            <Label for="skill_slug">Slug (optional)</Label>
+                            <Input id="skill_slug" v-model="form.slug" type="text" placeholder="auto-generated" />
+                            <p v-if="publishedSlugWarning" class="text-xs font-medium text-destructive">
+                                Changing a published slug may break inbound links; configure a redirect if needed.
+                            </p>
+                            <InputError :message="form.errors.slug" />
                         </div>
 
                         <div class="grid gap-2">
                             <Label for="skill_start">Started on (for duration)</Label>
                             <Input id="skill_start" v-model="form.started_on" type="date" />
                         </div>
+
+                        <div class="grid gap-2 md:col-span-2">
+                            <Label for="skill_level">Level (optional — leave blank if unproven)</Label>
+                            <Select id="skill_level" v-model="form.level">
+                                <option value="">No level set</option>
+                                <option v-for="opt in props.levelOptions" :key="opt.value" :value="opt.value">
+                                    {{ opt.value }} — {{ opt.label }} ({{ opt.definition }})
+                                </option>
+                            </Select>
+                            <InputError :message="form.errors.level" />
+                        </div>
                     </div>
 
                     <div class="grid gap-2">
                         <Label for="skill_desc">Description</Label>
-                        <textarea
-                            id="skill_desc"
-                            v-model="form.description"
-                            rows="2"
-                            class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                        />
+                        <Textarea id="skill_desc" v-model="form.description" rows="2" />
                     </div>
 
                     <div v-if="props.tools.length > 0" class="space-y-2 border-t border-rule pt-4">
@@ -294,30 +369,26 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 border-t border-rule pt-4 sm:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-4 border-t border-rule pt-4 sm:grid-cols-2 lg:grid-cols-4">
                         <div class="grid gap-2">
                             <Label for="skill_status">Status</Label>
-                            <select
-                                id="skill_status"
-                                v-model="form.status"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            >
+                            <Select id="skill_status" v-model="form.status">
                                 <option value="draft">Draft</option>
                                 <option v-if="props.canPublish" value="published">Published</option>
                                 <option value="archived">Archived</option>
-                            </select>
+                            </Select>
                         </div>
                         <div class="grid gap-2">
                             <Label for="skill_vis">Visibility</Label>
-                            <select
-                                id="skill_vis"
-                                v-model="form.visibility"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            >
+                            <Select id="skill_vis" v-model="form.visibility">
                                 <option value="private">Private</option>
                                 <option value="unlisted">Unlisted</option>
                                 <option value="public">Public</option>
-                            </select>
+                            </Select>
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="skill_published_at">Publish date</Label>
+                            <Input id="skill_published_at" v-model="form.published_at" type="datetime-local" />
                         </div>
                         <div class="grid gap-2">
                             <Label for="skill_sort">Sort order</Label>
@@ -336,10 +407,30 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                     </div>
                 </form>
 
-                <div v-if="props.skills.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">No skills added yet.</div>
+                <!-- Search & Filters -->
+                <div v-if="props.skills.length > 0" class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div class="relative flex-1">
+                        <Search class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                        <Input v-model="searchQuery" type="search" placeholder="Search skills, categories, or tools..." class="pl-10" />
+                    </div>
+                    <Select v-model="filterStatus" aria-label="Filter by status" class="sm:w-40">
+                        <option value="all">All statuses</option>
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                        <option value="archived">Archived</option>
+                    </Select>
+                    <label class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper px-4 py-2 text-xs font-medium text-ink">
+                        <input v-model="onlyMissingEvidence" type="checkbox" class="h-4 w-4 rounded border-rule accent-primary" />
+                        Missing evidence
+                    </label>
+                </div>
+
+                <div v-if="filteredSkills.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+                    {{ props.skills.length === 0 ? 'No skills added yet.' : 'No skills match the current filter.' }}
+                </div>
 
                 <div v-else class="space-y-4">
-                    <article v-for="skill in props.skills" :key="skill.id" class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                    <article v-for="skill in filteredSkills" :key="skill.id" class="space-y-3 rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div>
                                 <p class="font-semibold text-ink">
@@ -365,11 +456,14 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                                 </p>
                             </div>
                             <div class="flex shrink-0 flex-wrap gap-2">
+                                <Button variant="outline" size="sm" as-child>
+                                    <a :href="`/control/preview/skill/${skill.id}`" target="_blank" rel="noopener noreferrer">Preview</a>
+                                </Button>
                                 <Button type="button" variant="secondary" size="sm" @click="openEvidencePicker(skill.id)">
                                     {{ linkingSkillId === skill.id ? 'Close picker' : 'Link evidence' }}
                                 </Button>
                                 <Button type="button" variant="outline" size="sm" @click="editSkill(skill)">Edit</Button>
-                                <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="deleteSkill(skill.id)">
+                                <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="askDeleteSkill(skill)">
                                     Delete
                                 </Button>
                             </div>
@@ -390,7 +484,11 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                                         <span class="text-ink">{{ ev.title }}</span>
                                         <span
                                             class="ml-2 inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase"
-                                            :class="ev.is_public ? 'border-google-green/40 bg-google-green-soft text-ink' : 'border-rule bg-paper-muted text-ink-muted'"
+                                            :class="
+                                                ev.is_public
+                                                    ? 'border-google-green/40 bg-google-green-soft text-ink'
+                                                    : 'border-rule bg-paper-muted text-ink-muted'
+                                            "
                                         >
                                             {{ ev.is_public ? 'Public' : 'Not public' }}
                                         </span>
@@ -400,7 +498,7 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                                         v-if="props.canDelete"
                                         type="button"
                                         class="self-start text-destructive underline underline-offset-4 sm:self-center"
-                                        @click="unlinkEvidence(skill.id, ev.id)"
+                                        @click="askUnlinkEvidence(skill, ev)"
                                     >
                                         Remove
                                     </button>
@@ -417,29 +515,24 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                             <p class="text-xs font-semibold tracking-wider text-ink uppercase">Attach evidence</p>
 
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                <select
-                                    v-model="evidenceFilterType"
-                                    class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-xs text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                                >
+                                <Select v-model="evidenceFilterType" class="text-xs">
                                     <option value="">All types</option>
                                     <option value="project">Projects</option>
+                                    <option value="creative_work">Creative works</option>
+                                    <option value="article">Articles</option>
                                     <option value="experience">Experiences</option>
                                     <option value="certification">Certifications</option>
                                     <option value="achievement">Achievements</option>
-                                </select>
+                                </Select>
                                 <Input v-model="evidenceSearch" type="search" placeholder="Search evidence..." class="sm:col-span-2" />
                             </div>
 
-                            <select
-                                v-model="selectedTargetKey"
-                                required
-                                class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                            >
+                            <Select v-model="selectedTargetKey" required>
                                 <option value="">Select an item...</option>
                                 <option v-for="t in filteredTargets" :key="`${t.type}:${t.id}`" :value="`${t.type}:${t.id}`">
                                     [{{ t.type_label }}] {{ t.title }}{{ t.is_public ? '' : ' (Not public)' }}
                                 </option>
-                            </select>
+                            </Select>
                             <InputError :message="evidenceForm.errors.evidenceable_id" />
 
                             <Input v-model="evidenceForm.note" type="text" placeholder="Optional note: what does this prove?" />
@@ -449,6 +542,15 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                     </article>
                 </div>
             </template>
+
+            <ConfirmDialog
+                :open="confirmState !== null"
+                :title="confirmState?.title ?? 'Confirm'"
+                :description="confirmState?.description ?? ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmState = null;"
+                @confirm="runConfirmed"
+            />
         </div>
     </AppLayout>
 </template>

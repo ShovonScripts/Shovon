@@ -41,97 +41,61 @@
                         </div>
 
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                            <div>
-                                <label for="contact-name" class="block font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                                    Name <span class="text-google-red" aria-hidden="true">*</span>
-                                </label>
-                                <input
-                                    id="contact-name"
-                                    name="name"
-                                    type="text"
-                                    value="{{ old('name') }}"
-                                    autocomplete="name"
-                                    required
-                                    maxlength="120"
-                                    class="mt-2 min-h-[44px] w-full rounded-xl border border-rule bg-paper px-4 font-sans text-base text-ink transition-all duration-200 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none"
-                                />
-                                @error('name')
-                                    <p class="mt-1 font-sans text-xs font-medium text-google-red">{{ $message }}</p>
-                                @enderror
-                            </div>
+                            <x-public.form-field
+                                id="contact-name"
+                                name="name"
+                                label="Name"
+                                :value="old('name', '')"
+                                autocomplete="name"
+                                maxlength="120"
+                                :required="true"
+                                :error="$errors->first('name')"
+                            />
 
-                            <div>
-                                <label for="contact-email" class="block font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                                    Email <span class="text-google-red" aria-hidden="true">*</span>
-                                </label>
-                                <input
-                                    id="contact-email"
-                                    name="email"
-                                    type="email"
-                                    value="{{ old('email') }}"
-                                    autocomplete="email"
-                                    required
-                                    maxlength="180"
-                                    class="mt-2 min-h-[44px] w-full rounded-xl border border-rule bg-paper px-4 font-sans text-base text-ink transition-all duration-200 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none"
-                                />
-                                @error('email')
-                                    <p class="mt-1 font-sans text-xs font-medium text-google-red">{{ $message }}</p>
-                                @enderror
-                            </div>
+                            <x-public.form-field
+                                id="contact-email"
+                                name="email"
+                                type="email"
+                                label="Email"
+                                :value="old('email', '')"
+                                autocomplete="email"
+                                maxlength="180"
+                                :required="true"
+                                :error="$errors->first('email')"
+                            />
                         </div>
 
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                            <div>
-                                <label for="contact-company" class="block font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                                    Company / Organization
-                                </label>
-                                <input
-                                    id="contact-company"
-                                    name="company"
-                                    type="text"
-                                    value="{{ old('company') }}"
-                                    maxlength="120"
-                                    class="mt-2 min-h-[44px] w-full rounded-xl border border-rule bg-paper px-4 font-sans text-base text-ink transition-all duration-200 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none"
-                                />
-                                @error('company')
-                                    <p class="mt-1 font-sans text-xs font-medium text-google-red">{{ $message }}</p>
-                                @enderror
-                            </div>
+                            <x-public.form-field
+                                id="contact-company"
+                                name="company"
+                                label="Company / Organization"
+                                :value="old('company', '')"
+                                maxlength="120"
+                                :error="$errors->first('company')"
+                            />
 
-                            <div>
-                                <label for="contact-subject" class="block font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                                    Subject
-                                </label>
-                                <input
-                                    id="contact-subject"
-                                    name="subject"
-                                    type="text"
-                                    value="{{ old('subject') }}"
-                                    maxlength="180"
-                                    class="mt-2 min-h-[44px] w-full rounded-xl border border-rule bg-paper px-4 font-sans text-base text-ink transition-all duration-200 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none"
-                                />
-                                @error('subject')
-                                    <p class="mt-1 font-sans text-xs font-medium text-google-red">{{ $message }}</p>
-                                @enderror
-                            </div>
+                            <x-public.form-field
+                                id="contact-subject"
+                                name="subject"
+                                label="Subject"
+                                :value="old('subject', '')"
+                                maxlength="180"
+                                :error="$errors->first('subject')"
+                            />
                         </div>
 
-                        <div>
-                            <label for="contact-message" class="block font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                                Message <span class="text-google-red" aria-hidden="true">*</span>
-                            </label>
-                            <textarea
-                                id="contact-message"
-                                name="message"
-                                rows="6"
-                                required
-                                maxlength="5000"
-                                class="mt-2 w-full rounded-xl border border-rule bg-paper px-4 py-3 font-sans text-base text-ink transition-all duration-200 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none"
-                            >{{ old('message') }}</textarea>
-                            @error('message')
-                                <p class="mt-1 font-sans text-xs font-medium text-google-red">{{ $message }}</p>
-                            @enderror
-                        </div>
+                        <x-public.form-field
+                            id="contact-message"
+                            name="message"
+                            type="textarea"
+                            label="Message"
+                            :rows="6"
+                            :value="old('message', '')"
+                            maxlength="5000"
+                            :required="true"
+                            :error="$errors->first('message')"
+                        />
 
                         <div class="pt-2">
                             <x-public.button variant="primary" type="submit">Send message</x-public.button>
@@ -156,7 +120,7 @@
                                 <dd class="mt-1">
                                     <a
                                         href="mailto:{{ $profile['public_email'] }}"
-                                        class="font-medium text-accent-hover transition-colors hover:text-accent hover:underline"
+                                        class="inline-flex min-h-[44px] items-center font-medium text-accent-hover transition-colors hover:text-accent hover:underline"
                                     >
                                         {{ $profile['public_email'] }}
                                     </a>

@@ -28,8 +28,8 @@
         body {
             margin: 0;
             padding: {{ $forPdf ? '0' : '24px 16px' }};
-            background: {{ $forPdf ? '#ffffff' : '#f5f4f1' }};
-            color: #111111;
+            background: {{ $forPdf ? '#ffffff' : '#f8f9fa' }};
+            color: #202124;
             font-family: 'Inter', 'Hind Siliguri', 'DejaVu Sans', Arial, sans-serif;
             font-size: 10.5pt;
             line-height: 1.45;
@@ -40,14 +40,14 @@
             margin: 0 auto;
             padding: {{ $forPdf ? '0' : '14mm 15mm' }};
             background: #ffffff;
-            border: {{ $forPdf ? 'none' : '1px solid #d9d7d2' }};
+            border: {{ $forPdf ? 'none' : '1px solid #dadce0' }};
         }
 
         .preview-banner {
             max-width: 210mm;
             margin: 0 auto 12px auto;
             padding: 10px 14px;
-            background: #111111;
+            background: #202124;
             color: #ffffff;
             font-size: 9.5pt;
             display: flex;
@@ -57,7 +57,7 @@
         }
 
         .preview-banner a {
-            color: #ffffff;
+            color: #8ab4f8;
             text-decoration: underline;
         }
 
@@ -67,29 +67,29 @@
             font-weight: 700;
             line-height: 1.15;
             letter-spacing: -0.01em;
-            color: #111111;
+            color: #202124;
         }
 
         .headline {
             margin: 3pt 0 6pt 0;
             font-size: 11.5pt;
             font-weight: 600;
-            color: #b3121b;
+            color: #1a73e8;
         }
 
         .contact-line {
             margin: 0;
             font-size: 9.5pt;
-            color: #444444;
+            color: #5f6368;
         }
 
         .contact-line a {
-            color: #111111;
+            color: #202124;
             text-decoration: none;
         }
 
         .header-block {
-            border-bottom: 1.5pt solid #111111;
+            border-bottom: 1.5pt solid #202124;
             padding-bottom: 10pt;
             margin-bottom: 12pt;
         }
@@ -101,12 +101,12 @@
         h2 {
             margin: 0 0 6pt 0;
             padding-bottom: 2pt;
-            border-bottom: 0.75pt solid #d9d7d2;
+            border-bottom: 0.75pt solid #dadce0;
             font-size: 10pt;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            color: #111111;
+            color: #202124;
         }
 
         p {
@@ -126,13 +126,13 @@
             margin: 0;
             font-size: 10.5pt;
             font-weight: 700;
-            color: #111111;
+            color: #202124;
         }
 
         .entry-meta {
             margin: 1pt 0 3pt 0;
             font-size: 9.5pt;
-            color: #555555;
+            color: #5f6368;
         }
 
         ul {

@@ -7,7 +7,9 @@ use App\Enums\SkillLevel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Control\StoreSkillRequest;
 use App\Models\Achievement;
+use App\Models\Article;
 use App\Models\Certification;
+use App\Models\CreativeWork;
 use App\Models\Experience;
 use App\Models\Project;
 use App\Models\Skill;
@@ -95,6 +97,20 @@ class SkillController extends Controller
                 'id' => $p->id,
                 'title' => $p->title,
                 'is_public' => $p->isPubliclyVisible(),
+            ])->all(),
+            ...CreativeWork::query()->orderBy('title')->get()->map(fn (CreativeWork $w) => [
+                'type' => 'creative_work',
+                'type_label' => 'Creative Work',
+                'id' => $w->id,
+                'title' => $w->title,
+                'is_public' => $w->isPubliclyVisible(),
+            ])->all(),
+            ...Article::query()->orderBy('title')->get()->map(fn (Article $a) => [
+                'type' => 'article',
+                'type_label' => 'Article',
+                'id' => $a->id,
+                'title' => $a->title,
+                'is_public' => $a->isPubliclyVisible(),
             ])->all(),
             ...Experience::query()->orderByDesc('started_on')->get()->map(fn (Experience $e) => [
                 'type' => 'experience',

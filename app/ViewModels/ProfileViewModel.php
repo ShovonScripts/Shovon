@@ -3,6 +3,7 @@
 namespace App\ViewModels;
 
 use App\Models\Profile;
+use App\Support\MediaHelper;
 
 class ProfileViewModel
 {
@@ -20,6 +21,7 @@ class ProfileViewModel
         $portrait = $profile->relationLoaded('media')
             ? $profile->getFirstMedia('portrait')
             : null;
+        $portraitImage = $portrait ? MediaHelper::imagePayload($portrait, $profile->full_name, 320, 320) : null;
 
         $socialLinks = $profile->relationLoaded('socialLinks')
             ? $profile->socialLinks
@@ -49,8 +51,9 @@ class ProfileViewModel
             'public_email' => $profile->public_email,
             'phone' => $profile->phone,
             'availability' => $profile->availability,
-            'portrait_url' => $portrait?->getUrl(),
-            'portrait_alt' => $portrait ? (string) $portrait->getCustomProperty('alt', $profile->full_name) : null,
+            'portrait_url' => $portraitImage['url'] ?? null,
+            'portrait_webp_url' => $portraitImage['webp_url'] ?? null,
+            'portrait_alt' => $portraitImage['alt'] ?? null,
             'social_links' => $socialLinks,
         ];
     }

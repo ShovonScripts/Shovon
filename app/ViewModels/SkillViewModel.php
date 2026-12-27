@@ -4,7 +4,9 @@ namespace App\ViewModels;
 
 use App\Enums\Visibility;
 use App\Models\Achievement;
+use App\Models\Article;
 use App\Models\Certification;
+use App\Models\CreativeWork;
 use App\Models\Experience;
 use App\Models\Project;
 use App\Models\Skill;
@@ -54,6 +56,8 @@ class SkillViewModel
                     $target = $ev->evidenceable;
                     $href = match (true) {
                         $target instanceof Project => route('projects.show', ['slug' => $target->slug]),
+                        $target instanceof CreativeWork => route('creative'),
+                        $target instanceof Article => route('insights.show', ['slug' => $target->slug]),
                         $target instanceof Experience => route('experience'),
                         $target instanceof Certification, $target instanceof Achievement => route('about'),
                         default => null,

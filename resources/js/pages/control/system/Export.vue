@@ -30,7 +30,7 @@ const csvDatasets = [
             <Heading title="Data export" description="Download a portable copy of your profile data in JSON or CSV format. Owner access only." />
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <section class="rounded-2xl border border-rule bg-paper shadow-xs p-6">
+                <section class="rounded-2xl border border-rule bg-paper p-6 shadow-xs">
                     <h2 class="text-sm font-semibold">Full JSON archive</h2>
                     <p class="mt-2 text-xs text-muted-foreground">
                         Includes profile, social links, experiences, education, certifications, achievements, skills, projects, articles, and creative
@@ -45,7 +45,7 @@ const csvDatasets = [
                     </a>
                 </section>
 
-                <section class="rounded-2xl border border-rule bg-paper shadow-xs p-6">
+                <section class="rounded-2xl border border-rule bg-paper p-6 shadow-xs">
                     <h2 class="text-sm font-semibold">CSV datasets</h2>
                     <p class="mt-2 text-xs text-muted-foreground">Export individual tables for spreadsheets or external review.</p>
                     <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">

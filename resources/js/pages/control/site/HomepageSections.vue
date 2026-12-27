@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from 'lucide-vue-next';
+import { ArrowDown, ArrowUp, ExternalLink, GripVertical, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface SectionField {
@@ -51,6 +54,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const editingItem = ref<SectionRow | null>(null);
+const confirmTarget = ref<SectionRow | null>(null);
+const dragIndex = ref<number | null>(null);
 const selectedNewType = ref<string>(props.catalog[0]?.key ?? 'rich_text');
 
 const editForm = useForm<{
@@ -118,9 +123,26 @@ const initializeDefaults = () => {
     router.post(route('control.homepage-sections.initialize'), {}, { preserveScroll: true });
 };
 
-const deleteSection = (item: SectionRow) => {
-    if (!confirm(`Remove "${item.label}" from the homepage?`)) return;
+const onDragStart = (index: number) => {
+    dragIndex.value = index;
+};
 
+const onDrop = (targetIndex: number) => {
+    if (dragIndex.value === null || dragIndex.value === targetIndex) {
+        dragIndex.value = null;
+        return;
+    }
+    const ids = props.items.map((row) => row.id);
+    const [moved] = ids.splice(dragIndex.value, 1);
+    ids.splice(targetIndex, 0, moved);
+    dragIndex.value = null;
+    router.post(route('control.homepage-sections.reorder'), { ids }, { preserveScroll: true });
+};
+
+const confirmDeleteSection = () => {
+    if (!confirmTarget.value) return;
+    const item = confirmTarget.value;
+    confirmTarget.value = null;
     router.delete(route('control.homepage-sections.destroy', { pageSection: item.id }), {
         preserveScroll: true,
         onSuccess: () => {
@@ -174,13 +196,20 @@ const configError = (fieldName: string): string | undefined => {
                     <div
                         v-for="(item, index) in items"
                         :key="item.id"
-                        class="flex flex-col gap-3 rounded-2xl border border-rule bg-paper shadow-xs p-4 sm:flex-row sm:items-center sm:justify-between"
+                        draggable="true"
+                        class="flex flex-col gap-3 rounded-2xl border border-rule bg-paper p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between"
+                        @dragstart="onDragStart(index)"
+                        @dragover.prevent
+                        @drop.prevent="onDrop(index)"
                     >
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
+                                <GripVertical class="hidden h-4 w-4 cursor-grab text-ink-muted sm:inline-block" aria-hidden="true" />
                                 <span class="font-mono text-xs text-muted-foreground">{{ index + 1 }}.</span>
                                 <h3 class="text-sm font-semibold">{{ item.label }}</h3>
-                                <span class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                                <span
+                                    class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+                                >
                                     {{ item.type }}
                                 </span>
                                 <span
@@ -227,7 +256,7 @@ const configError = (fieldName: string): string | undefined => {
                                 size="icon"
                                 title="Remove section"
                                 aria-label="Remove section"
-                                @click="deleteSection(item)"
+                                @click="confirmTarget = item"
                             >
                                 <Trash2 class="h-4 w-4" />
                             </Button>
@@ -236,32 +265,39 @@ const configError = (fieldName: string): string | undefined => {
                 </div>
 
                 <div class="space-y-6 lg:col-span-4">
-                    <div v-if="editingItem" class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                    <div v-if="editingItem" class="rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                         <h2 class="text-sm font-semibold">Configure: {{ editingItem.label }}</h2>
                         <p class="mt-1 text-xs text-muted-foreground">{{ editingItem.description }}</p>
 
                         <form class="mt-4 space-y-4" @submit.prevent="saveEdit">
                             <label class="flex items-center gap-2 text-sm">
-                                <input v-model="editForm.is_enabled" type="checkbox" class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
+                                <input
+                                    v-model="editForm.is_enabled"
+                                    type="checkbox"
+                                    class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30"
+                                />
                                 <span>Visible on homepage</span>
                             </label>
 
                             <div v-for="field in editingItem.fields" :key="field.name" class="space-y-1.5">
                                 <template v-if="field.type === 'boolean'">
                                     <label class="flex items-center gap-2 text-sm">
-                                        <input v-model="editForm.config[field.name]" type="checkbox" class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
+                                        <input
+                                            v-model="editForm.config[field.name]"
+                                            type="checkbox"
+                                            class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30"
+                                        />
                                         <span>{{ field.label }}</span>
                                     </label>
                                 </template>
 
                                 <template v-else-if="field.type === 'textarea'">
                                     <Label :for="`cfg-${field.name}`">{{ field.label }}</Label>
-                                    <textarea
+                                    <Textarea
                                         :id="`cfg-${field.name}`"
                                         v-model="editForm.config[field.name] as string"
                                         rows="4"
                                         :placeholder="field.placeholder"
-                                        class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                     />
                                 </template>
 
@@ -296,20 +332,16 @@ const configError = (fieldName: string): string | undefined => {
                         </form>
                     </div>
 
-                    <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                    <div class="rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                         <h2 class="text-sm font-semibold">Add section</h2>
                         <div class="mt-3 space-y-3">
                             <div class="space-y-1.5">
                                 <Label for="new-section-type">Section type</Label>
-                                <select
-                                    id="new-section-type"
-                                    v-model="selectedNewType"
-                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                                >
+                                <Select id="new-section-type" v-model="selectedNewType">
                                     <option v-for="entry in catalog" :key="entry.key" :value="entry.key">
                                         {{ entry.label }}
                                     </option>
-                                </select>
+                                </Select>
                             </div>
                             <p v-if="selectedCatalogEntry" class="text-xs text-muted-foreground">
                                 {{ selectedCatalogEntry.description }}
@@ -322,6 +354,14 @@ const configError = (fieldName: string): string | undefined => {
                     </div>
                 </div>
             </div>
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Remove homepage section"
+                :description="confirmTarget ? `Remove '${confirmTarget.label}' from the homepage?` : ''"
+                confirm-label="Remove"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDeleteSection"
+            />
         </div>
     </AppLayout>
 </template>

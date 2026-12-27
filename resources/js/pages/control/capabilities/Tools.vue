@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
@@ -28,13 +30,17 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Tools', href: '/control/capabilities/tools' },
 ];
 
+const formRef = ref<HTMLFormElement | null>(null);
 const editingId = ref<number | null>(null);
+const confirmTarget = ref<ToolRow | null>(null);
 
 const form = useForm({
     name: '',
     slug: '',
     url: '',
 });
+
+useUnsavedChanges(() => form.isDirty);
 
 const resetForm = () => {
     editingId.value = null;
@@ -48,6 +54,7 @@ const editTool = (tool: ToolRow) => {
     form.slug = tool.slug;
     form.url = tool.url ?? '';
     form.clearErrors();
+    formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 const submit = () => {
@@ -64,8 +71,16 @@ const submit = () => {
     }
 };
 
-const deleteTool = (id: number) => {
-    router.delete(route('control.tools.destroy', { tool: id }), { preserveScroll: true });
+const confirmDelete = () => {
+    if (!confirmTarget.value) return;
+    const id = confirmTarget.value.id;
+    confirmTarget.value = null;
+    router.delete(route('control.tools.destroy', { tool: id }), {
+        preserveScroll: true,
+        onSuccess: () => {
+            if (editingId.value === id) resetForm();
+        },
+    });
 };
 </script>
 
@@ -76,15 +91,26 @@ const deleteTool = (id: number) => {
         <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Tools" description="Frameworks, software, and platforms attached to skills and projects." />
 
-            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">{{ props.status }}</div>
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
+                {{ props.status }}
+            </div>
 
-            <form @submit.prevent="submit" class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper shadow-xs p-5 md:grid-cols-12 md:items-end">
-                <div class="grid gap-2 md:col-span-4">
+            <form
+                ref="formRef"
+                @submit.prevent="submit"
+                class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper p-5 shadow-xs md:grid-cols-12 md:items-end"
+            >
+                <div class="grid gap-2 md:col-span-3">
                     <Label for="tool_name">Name</Label>
                     <Input id="tool_name" v-model="form.name" type="text" required />
                     <InputError :message="form.errors.name" />
                 </div>
-                <div class="grid gap-2 md:col-span-5">
+                <div class="grid gap-2 md:col-span-3">
+                    <Label for="tool_slug">Slug (optional)</Label>
+                    <Input id="tool_slug" v-model="form.slug" type="text" placeholder="auto-generated" />
+                    <InputError :message="form.errors.slug" />
+                </div>
+                <div class="grid gap-2 md:col-span-3">
                     <Label for="tool_url">URL (optional)</Label>
                     <Input id="tool_url" v-model="form.url" type="url" placeholder="https://..." />
                     <InputError :message="form.errors.url" />
@@ -95,7 +121,9 @@ const deleteTool = (id: number) => {
                 </div>
             </form>
 
-            <div v-if="props.tools.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">No tools added yet.</div>
+            <div v-if="props.tools.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+                No tools added yet.
+            </div>
 
             <ul v-else class="divide-y divide-rule overflow-hidden rounded-2xl border border-rule bg-paper shadow-xs">
                 <li v-for="tool in props.tools" :key="tool.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -116,10 +144,19 @@ const deleteTool = (id: number) => {
                     </div>
                     <div class="flex shrink-0 gap-2">
                         <Button type="button" variant="outline" size="sm" @click="editTool(tool)">Edit</Button>
-                        <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="deleteTool(tool.id)">Delete</Button>
+                        <Button v-if="props.canDelete" type="button" variant="destructive" size="sm" @click="confirmTarget = tool">Delete</Button>
                     </div>
                 </li>
             </ul>
+
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete tool"
+                :description="confirmTarget ? `Remove '${confirmTarget.name}'?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDelete"
+            />
         </div>
     </AppLayout>
 </template>

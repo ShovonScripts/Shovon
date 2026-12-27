@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ConfirmDialog from '@/components/control/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Copy, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface VariantRow {
     id: number;
@@ -48,12 +52,16 @@ const submit = () => {
     });
 };
 
+const confirmTarget = ref<VariantRow | null>(null);
+
 const duplicateVariant = (variant: VariantRow) => {
     router.post(route('control.resume-variants.duplicate', { resumeVariant: variant.id }), {}, { preserveScroll: true });
 };
 
-const deleteVariant = (variant: VariantRow) => {
-    if (!confirm(`Delete resume variant "${variant.name}"?`)) return;
+const confirmDeleteVariant = () => {
+    if (!confirmTarget.value) return;
+    const variant = confirmTarget.value;
+    confirmTarget.value = null;
     router.delete(route('control.resume-variants.destroy', { resumeVariant: variant.id }), { preserveScroll: true });
 };
 </script>
@@ -92,12 +100,14 @@ const deleteVariant = (variant: VariantRow) => {
                         <div
                             v-for="variant in items"
                             :key="variant.id"
-                            class="flex flex-col gap-3 rounded-2xl border border-rule bg-paper shadow-xs p-4 sm:flex-row sm:items-center sm:justify-between"
+                            class="flex flex-col gap-3 rounded-2xl border border-rule bg-paper p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h3 class="text-sm font-semibold">{{ variant.name }}</h3>
-                                    <span class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground uppercase">
+                                    <span
+                                        class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground uppercase"
+                                    >
                                         {{ variant.visibility }}
                                     </span>
                                     <span class="font-mono text-xs text-muted-foreground">
@@ -135,7 +145,7 @@ const deleteVariant = (variant: VariantRow) => {
                                     size="icon"
                                     title="Delete variant"
                                     aria-label="Delete variant"
-                                    @click="deleteVariant(variant)"
+                                    @click="confirmTarget = variant"
                                 >
                                     <Trash2 class="h-4 w-4" />
                                 </Button>
@@ -145,7 +155,7 @@ const deleteVariant = (variant: VariantRow) => {
                 </div>
 
                 <div class="lg:col-span-5">
-                    <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
+                    <div class="rounded-2xl border border-rule bg-paper p-5 shadow-xs">
                         <h2 class="text-sm font-semibold">New resume variant</h2>
                         <form class="mt-4 space-y-4" @submit.prevent="submit">
                             <div class="space-y-1.5">
@@ -173,12 +183,11 @@ const deleteVariant = (variant: VariantRow) => {
 
                             <div class="space-y-1.5">
                                 <Label for="variant-summary">Targeted summary</Label>
-                                <textarea
+                                <Textarea
                                     id="variant-summary"
                                     v-model="form.summary"
                                     rows="4"
                                     placeholder="Concise summary tailored to this role..."
-                                    class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                 />
                                 <InputError :message="form.errors.summary" />
                             </div>
@@ -186,29 +195,21 @@ const deleteVariant = (variant: VariantRow) => {
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div class="space-y-1.5">
                                     <Label for="variant-visibility">Visibility</Label>
-                                    <select
-                                        id="variant-visibility"
-                                        v-model="form.visibility"
-                                        class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                                    >
+                                    <Select id="variant-visibility" v-model="form.visibility">
                                         <option value="private">Private</option>
                                         <option value="unlisted">Unlisted</option>
                                         <option value="public">Public</option>
-                                    </select>
+                                    </Select>
                                     <InputError :message="form.errors.visibility" />
                                 </div>
 
                                 <div class="space-y-1.5">
                                     <Label for="variant-template">Template</Label>
-                                    <select
-                                        id="variant-template"
-                                        v-model="form.template"
-                                        class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                                    >
+                                    <Select id="variant-template" v-model="form.template">
                                         <option v-for="(label, key) in props.templates" :key="key" :value="key">
                                             {{ label }}
                                         </option>
-                                    </select>
+                                    </Select>
                                     <InputError :message="form.errors.template" />
                                 </div>
                             </div>
@@ -221,6 +222,14 @@ const deleteVariant = (variant: VariantRow) => {
                     </div>
                 </div>
             </div>
+            <ConfirmDialog
+                :open="confirmTarget !== null"
+                title="Delete resume variant"
+                :description="confirmTarget ? `Delete resume variant '${confirmTarget.name}'?` : ''"
+                confirm-label="Delete"
+                @update:open="if (!$event) confirmTarget = null;"
+                @confirm="confirmDeleteVariant"
+            />
         </div>
     </AppLayout>
 </template>

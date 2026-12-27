@@ -13,23 +13,46 @@
                 />
             </div>
 
-            @if (! empty($categories))
-                <nav class="mt-8 flex flex-wrap gap-2 border-b border-rule pb-5" aria-label="Filter insights by category">
-                    <a
-                        href="{{ route('insights.index') }}"
-                        class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ ! $activeCategory ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
-                    >
-                        All
-                    </a>
-                    @foreach ($categories as $category)
-                        <a
-                            href="{{ route('insights.index', ['category' => $category['slug']]) }}"
-                            class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ $activeCategory === $category['slug'] ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
-                        >
-                            {{ $category['name'] }}
-                        </a>
-                    @endforeach
-                </nav>
+            @if (! empty($categories) || ! empty($types))
+                <div class="mt-8 space-y-3 border-b border-rule pb-5">
+                    @if (! empty($categories))
+                        <nav class="flex flex-wrap gap-2" aria-label="Filter insights by category">
+                            <a
+                                href="{{ route('insights.index', array_filter(['type' => $activeType])) }}"
+                                class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ ! $activeCategory ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
+                            >
+                                All categories
+                            </a>
+                            @foreach ($categories as $category)
+                                <a
+                                    href="{{ route('insights.index', array_filter(['category' => $category['slug'], 'type' => $activeType])) }}"
+                                    class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ $activeCategory === $category['slug'] ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
+                                >
+                                    {{ $category['name'] }}
+                                </a>
+                            @endforeach
+                        </nav>
+                    @endif
+
+                    @if (! empty($types))
+                        <nav class="flex flex-wrap gap-2" aria-label="Filter insights by format">
+                            <a
+                                href="{{ route('insights.index', array_filter(['category' => $activeCategory])) }}"
+                                class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-4 font-sans text-xs font-semibold {{ ! $activeType ? 'border-accent bg-accent-soft text-accent-hover' : 'border-rule bg-paper-muted text-ink-muted hover:border-accent/40 hover:bg-surface-tonal hover:text-ink' }}"
+                            >
+                                All formats
+                            </a>
+                            @foreach ($types as $typeKey => $typeLabel)
+                                <a
+                                    href="{{ route('insights.index', array_filter(['category' => $activeCategory, 'type' => $typeKey])) }}"
+                                    class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-4 font-sans text-xs font-semibold {{ $activeType === $typeKey ? 'border-accent bg-accent-soft text-accent-hover' : 'border-rule bg-paper-muted text-ink-muted hover:border-accent/40 hover:bg-surface-tonal hover:text-ink' }}"
+                                >
+                                    {{ $typeLabel }}
+                                </a>
+                            @endforeach
+                        </nav>
+                    @endif
+                </div>
             @endif
 
             @if (empty($articles))
@@ -84,6 +107,18 @@
                         </article>
                     @endforeach
                 </div>
+
+                @if (! empty($pagination))
+                    <div class="mt-10">
+                        <x-public.pagination
+                            :current-page="$pagination['currentPage']"
+                            :last-page="$pagination['lastPage']"
+                            :prev-url="$pagination['prevUrl']"
+                            :next-url="$pagination['nextUrl']"
+                            :pages="$pagination['pages']"
+                        />
+                    </div>
+                @endif
             @endif
         </div>
     </section>

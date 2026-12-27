@@ -22,7 +22,7 @@
     --color-card-foreground: var(--color-ink);
     --color-popover: var(--color-paper);
     --color-popover-foreground: var(--color-ink);
-    --color-primary: #1a73e8;
+    --color-primary: var(--color-accent);
     --color-primary-foreground: var(--color-paper);
     --color-secondary: var(--color-surface-tonal);
     --color-secondary-foreground: var(--color-ink);
@@ -30,29 +30,24 @@
     --color-muted-foreground: var(--color-ink-muted);
     --color-accent: var(--color-accent-soft);
     --color-accent-foreground: var(--color-accent-hover);
-    --color-destructive: #c5221f;
+    --color-destructive: var(--color-danger);
     --color-destructive-foreground: var(--color-paper);
     --color-border: var(--color-rule);
     --color-input: var(--color-rule);
-    --color-ring: var(--color-primary);
+    --color-ring: var(--color-accent);
 
     --color-sidebar: var(--color-paper-muted);
     --color-sidebar-foreground: var(--color-ink);
-    --color-sidebar-primary: var(--color-primary);
+    --color-sidebar-primary: var(--color-accent);
     --color-sidebar-primary-foreground: var(--color-paper);
     --color-sidebar-accent: var(--color-accent-soft);
     --color-sidebar-accent-foreground: var(--color-accent-hover);
     --color-sidebar-border: var(--color-rule);
-    --color-sidebar-ring: var(--color-primary);
+    --color-sidebar-ring: var(--color-accent);
 
     --radius-sm: 0.5rem;
     --radius-md: 0.75rem;
     --radius-lg: 1rem;
-}
-
-:root.dark {
-    --color-primary: #8ab4f8;
-    --color-destructive: #f28b82;
 }
 
 html.theme-transitioning *,

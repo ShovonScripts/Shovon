@@ -25,7 +25,7 @@ const { appearance, toggleAppearance } = useAppearance();
         :aria-label="appearance === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
         :title="appearance === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
         :class="[
-            'group inline-flex h-9 items-center gap-2 rounded-full border border-rule bg-paper-muted px-2 py-1 text-xs font-medium text-ink shadow-xs transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:border-primary/40 hover:bg-surface-tonal active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+            'group inline-flex h-9 items-center gap-2 rounded-full border border-rule bg-paper-muted px-2 py-1 text-xs font-medium text-ink shadow-xs transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:border-primary/40 hover:bg-surface-tonal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.95]',
             $props.class,
         ]"
     >

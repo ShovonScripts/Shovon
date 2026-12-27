@@ -12,12 +12,13 @@
     :title="$skill['name'].' — Expertise — Johirul Islam Shovon'"
     :description="$skill['description'] ?? ('Evidence and tools for '.$skill['name'].'.')"
     :schemas="$skillSchemas"
+    :previewBanner="$previewBanner ?? null"
     :noindex="$skill['noindex']"
 >
     <section class="google-hero-surface bg-paper py-14 md:py-20">
         <div class="editorial-container">
             <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-sans text-xs font-medium text-ink-muted">
-                <a href="{{ route('expertise.index') }}" class="rounded-full px-3 py-1 transition-colors hover:bg-surface-tonal hover:text-accent-hover">
+                <a href="{{ route('expertise.index') }}" class="inline-flex min-h-[44px] items-center rounded-full px-3 transition-colors hover:bg-surface-tonal hover:text-accent-hover">
                     Expertise
                 </a>
                 @if (! empty($skill['category_name']))

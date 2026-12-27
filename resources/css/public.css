@@ -111,7 +111,10 @@
     background-color: color-mix(in srgb, var(--color-paper) 92%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    transition: box-shadow var(--duration-card) var(--ease-material), border-color var(--duration-ui) var(--ease-standard), background-color var(--duration-ui) var(--ease-standard);
+    transition:
+        box-shadow var(--duration-card) var(--ease-material),
+        border-color var(--duration-ui) var(--ease-standard),
+        background-color var(--duration-ui) var(--ease-standard);
 }
 
 .google-header[data-scrolled='true'] {
@@ -250,4 +253,23 @@ html.theme-transitioning *::after {
     transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
     transition-duration: 320ms !important;
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+@media print {
+    .print-hidden {
+        display: none !important;
+    }
+
+    [data-reveal].will-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .google-card {
+        box-shadow: none !important;
+    }
+
+    .google-hero-surface {
+        background-image: none !important;
+    }
 }

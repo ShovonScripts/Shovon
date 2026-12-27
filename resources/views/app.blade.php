@@ -5,6 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any" />
+        <link rel="icon" type="image/svg+xml" href="{{ asset('logo.svg') }}" />
 
         @routes
         @vite(['resources/js/app.ts'])

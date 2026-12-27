@@ -24,13 +24,16 @@
                     as="h1"
                 >
                     <x-slot:action>
-                        <x-public.button variant="primary" :href="$variant['download_url']">Download PDF</x-public.button>
+                        <div class="print-hidden flex flex-wrap items-center gap-2.5">
+                            <x-public.button variant="primary" :href="$variant['download_url']">Download PDF</x-public.button>
+                            <x-public.button variant="secondary" type="button" x-data @click="window.print()">Print</x-public.button>
+                        </div>
                     </x-slot:action>
                 </x-public.section-header>
             </div>
 
             @if (count($variants) > 1)
-                <nav class="mt-8 flex flex-wrap gap-2 border-b border-rule pb-5" aria-label="Resume variants">
+                <nav class="print-hidden mt-8 flex flex-wrap gap-2 border-b border-rule pb-5" aria-label="Resume variants">
                     @foreach ($variants as $option)
                         <a
                             href="{{ $option['url'] }}"
@@ -61,6 +64,22 @@
                         <p class="mt-2 font-mono text-xs text-ink-muted">
                             {{ implode(' · ', $contactParts) }}
                         </p>
+                    @endif
+                    @if (! empty($header['links']))
+                        <ul class="mt-3 flex flex-wrap gap-3 font-sans text-xs font-medium text-accent-hover">
+                            @foreach ($header['links'] as $link)
+                                <li>
+                                    <a
+                                        href="{{ $link['url'] }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex min-h-[44px] items-center hover:underline"
+                                    >
+                                        {{ ucfirst($link['platform']) }}
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
                     @endif
                 </header>
 
