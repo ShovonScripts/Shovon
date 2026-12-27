@@ -137,7 +137,7 @@ const deleteRedirect = (item: RedirectRow) => {
                                 v-model="page.description"
                                 rows="2"
                                 placeholder="Concise summary for search engines and link previews"
-                                class="w-full border border-input bg-background px-3 py-2 text-xs"
+                                class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             />
                         </div>
 

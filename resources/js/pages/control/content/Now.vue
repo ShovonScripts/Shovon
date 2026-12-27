@@ -72,7 +72,7 @@ const submit = () => {
                         v-model="form.body_markdown"
                         rows="10"
                         required
-                        class="w-full border border-input bg-background px-3 py-2 font-mono text-xs"
+                        class="w-full rounded-xl border border-rule bg-paper p-3.5 font-mono text-xs text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                     />
                     <InputError :message="form.errors.body_markdown" />
                 </div>

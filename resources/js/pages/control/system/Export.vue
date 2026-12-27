@@ -38,7 +38,7 @@ const csvDatasets = [
                     </p>
                     <a
                         :href="route('control.system.export.json')"
-                        class="mt-5 inline-flex h-10 items-center gap-2 border border-foreground bg-foreground px-4 text-xs font-medium text-background hover:opacity-90"
+                        class="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-xs font-medium text-primary-foreground shadow-xs transition-all hover:bg-accent-hover hover:shadow-sm"
                     >
                         <Download class="h-4 w-4" />
                         Download JSON

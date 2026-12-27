@@ -72,19 +72,22 @@ const submit = () => {
                     </div>
 
                     <div v-if="mustVerifyEmail && !user.email_verified_at">
-                        <p class="mt-2 text-sm text-neutral-800">
+                        <p class="mt-2 text-sm text-ink">
                             Your email address is unverified.
                             <Link
                                 :href="route('verification.send')"
                                 method="post"
                                 as="button"
-                                class="rounded-md text-sm text-neutral-600 underline hover:text-neutral-900 focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
+                                class="rounded-full text-sm font-medium text-accent-hover underline underline-offset-4 hover:text-primary focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
                             >
                                 Click here to re-send the verification email.
                             </Link>
                         </p>
 
-                        <div v-if="status === 'verification-link-sent'" class="mt-2 text-sm font-medium text-green-600">
+                        <div
+                            v-if="status === 'verification-link-sent'"
+                            class="mt-3 rounded-xl border border-google-green/30 bg-google-green-soft px-4 py-2.5 text-sm font-medium text-ink"
+                        >
                             A new verification link has been sent to your email address.
                         </div>
                     </div>
@@ -99,7 +102,7 @@ const submit = () => {
                             leave="transition ease-in-out"
                             leave-to="opacity-0"
                         >
-                            <p class="text-sm text-neutral-600">Saved.</p>
+                            <p class="text-sm text-ink-muted">Saved.</p>
                         </TransitionRoot>
                     </div>
                 </form>

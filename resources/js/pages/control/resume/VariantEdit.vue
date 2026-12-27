@@ -250,7 +250,7 @@ const removeItem = (item: ResumeItemRow) => {
                             <div v-if="availableCandidates(sectionKey).length > 0" class="flex items-center gap-2">
                                 <select
                                     v-model="selectedCandidate[sectionKey]"
-                                    class="h-9 max-w-[240px] border border-input bg-background px-2.5 text-xs"
+                                    class="h-9 max-w-[240px] rounded-xl border border-rule bg-paper px-3 text-xs text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                     :aria-label="`Select ${sectionLabel} item`"
                                 >
                                     <option value="">Add {{ sectionLabel.toLowerCase() }}...</option>
@@ -277,7 +277,7 @@ const removeItem = (item: ResumeItemRow) => {
                                             <span class="text-sm font-medium">{{ item.title }}</span>
                                             <span
                                                 v-if="!item.is_publicly_visible"
-                                                class="border border-destructive/40 px-1.5 py-0.5 text-[10px] font-medium text-destructive uppercase"
+                                                class="rounded-full border border-destructive/40 bg-google-red-soft px-2.5 py-0.5 text-[10px] font-medium text-destructive uppercase"
                                             >
                                                 Not public
                                             </span>
@@ -335,7 +335,7 @@ const removeItem = (item: ResumeItemRow) => {
                                         v-model="overrideDraft"
                                         rows="3"
                                         placeholder="Optional wording used only in this resume variant..."
-                                        class="w-full border border-input bg-background px-3 py-2 text-xs"
+                                        class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-xs text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                     />
                                     <div class="flex items-center gap-2">
                                         <Button type="button" size="sm" @click="saveOverride(item)">Save override</Button>

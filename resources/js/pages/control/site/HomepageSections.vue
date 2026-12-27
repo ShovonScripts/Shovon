@@ -184,8 +184,8 @@ const configError = (fieldName: string): string | undefined => {
                                     {{ item.type }}
                                 </span>
                                 <span
-                                    class="px-1.5 py-0.5 text-[11px] font-medium"
-                                    :class="item.is_enabled ? 'bg-foreground text-background' : 'bg-muted text-muted-foreground'"
+                                    class="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                                    :class="item.is_enabled ? 'bg-google-green-soft text-ink' : 'bg-paper-muted text-ink-muted'"
                                 >
                                     {{ item.is_enabled ? 'Enabled' : 'Hidden' }}
                                 </span>

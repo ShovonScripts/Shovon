@@ -20,7 +20,11 @@ const submit = () => {
     <AuthLayout title="Verify email" description="Please verify your email address by clicking on the link we just emailed to you.">
         <Head title="Email verification" />
 
-        <div v-if="status === 'verification-link-sent'" class="mb-4 text-center text-sm font-medium text-green-600">
+        <div
+            v-if="status === 'verification-link-sent'"
+            class="mb-4 rounded-xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-center text-sm font-medium text-ink"
+            role="status"
+        >
             A new verification link has been sent to the email address you provided during registration.
         </div>
 

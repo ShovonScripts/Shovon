@@ -177,11 +177,15 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <SidebarGroup v-for="group in visibleGroups" :key="group.label" class="px-2 py-1">
-                <SidebarGroupLabel>{{ group.label }}</SidebarGroupLabel>
+            <SidebarGroup v-for="group in visibleGroups" :key="group.label" class="px-2.5 py-1">
+                <SidebarGroupLabel class="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">{{ group.label }}</SidebarGroupLabel>
                 <SidebarMenu>
                     <SidebarMenuItem v-for="item in group.items" :key="item.title">
-                        <SidebarMenuButton v-if="item.href" as-child :is-active="page.url === item.href">
+                        <SidebarMenuButton
+                            v-if="item.href"
+                            as-child
+                            :is-active="item.href === '/control' ? page.url === '/control' : page.url.startsWith(item.href)"
+                        >
                             <Link :href="item.href">
                                 <component :is="item.icon" />
                                 <span>{{ item.title }}</span>

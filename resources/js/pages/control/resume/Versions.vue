@@ -150,7 +150,7 @@ const retryPdf = (version: VersionRow) => {
                                     <a
                                         v-if="ver.pdf_status === 'ready'"
                                         :href="route('control.resume-versions.download', { resumeVersion: ver.id })"
-                                        class="inline-flex h-8 items-center gap-1.5 border border-input bg-background px-3 text-xs font-medium transition-colors hover:bg-accent"
+                                        class="inline-flex h-8 items-center gap-1.5 rounded-full border border-rule bg-paper px-3.5 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-accent-soft hover:text-accent-hover"
                                     >
                                         <Download class="h-3.5 w-3.5" />
                                         PDF

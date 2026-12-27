@@ -389,8 +389,8 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                                         <span class="mx-1.5 text-ink-muted">·</span>
                                         <span class="text-ink">{{ ev.title }}</span>
                                         <span
-                                            class="ml-2 inline-block border px-1.5 py-0.5 font-mono text-[10px] uppercase"
-                                            :class="ev.is_public ? 'border-ink text-ink' : 'border-rule bg-paper-muted text-ink-muted'"
+                                            class="ml-2 inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase"
+                                            :class="ev.is_public ? 'border-google-green/40 bg-google-green-soft text-ink' : 'border-rule bg-paper-muted text-ink-muted'"
                                         >
                                             {{ ev.is_public ? 'Public' : 'Not public' }}
                                         </span>
