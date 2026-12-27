@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\Visibility;
 use App\Models\Profile;
 use App\Models\SeoMeta;
 use App\Models\Skill;
@@ -206,10 +207,15 @@ class PublicSeo
             if (in_array($pageKey, ['home', 'about', 'expertise'], true)) {
                 $skills = Skill::query()
                     ->published()
+                    ->whereHas('category', fn ($q) => $q->where('visibility', Visibility::Public->value))
+                    ->with('evidences.evidenceable')
                     ->orderByDesc('is_featured')
                     ->orderBy('sort_order')
-                    ->limit(24)
+                    ->get()
+                    ->filter(fn (Skill $skill) => ! $skill->is_featured || $skill->hasPublicEvidence())
+                    ->take(24)
                     ->pluck('name')
+                    ->values()
                     ->all();
 
                 if (! empty($skills)) {
