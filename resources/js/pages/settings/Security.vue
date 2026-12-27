@@ -8,7 +8,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 interface PasskeySummary {
     id: number;
@@ -30,7 +30,6 @@ const props = defineProps<{
     twoFactorPending: boolean;
     passkeys: PasskeySummary[];
     sessions: SessionSummary[];
-    mfaRequiredNotice: boolean;
     status?: string | null;
 }>();
 
@@ -168,6 +167,12 @@ const revokeOtherSessions = () => {
         onSuccess: () => logoutSessionsForm.reset(),
     });
 };
+
+onMounted(() => {
+    if (props.twoFactorPending && !qrCodeSvg.value) {
+        loadSetupData();
+    }
+});
 </script>
 
 <template>
@@ -176,14 +181,7 @@ const revokeOtherSessions = () => {
 
         <SettingsLayout>
             <div class="space-y-10">
-                <div v-if="props.mfaRequiredNotice" class="rounded-2xl border border-destructive/40 bg-google-red-soft p-4 text-sm text-ink" role="alert">
-                    <p class="font-semibold text-destructive">Multi-factor authentication required</p>
-                    <p class="mt-1 text-ink-muted">
-                        Enable confirmed two-factor authentication (TOTP) or register a passkey before accessing Control Center.
-                    </p>
-                </div>
-
-                <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">
+                <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                     {{ props.status }}
                 </div>
 
@@ -195,9 +193,9 @@ const revokeOtherSessions = () => {
                 <section class="space-y-4">
                     <HeadingSmall title="Two-factor authentication" description="Add authenticator-app (TOTP) protection to your account." />
 
-                    <p class="text-sm text-muted-foreground">
+                    <p class="text-sm text-ink-muted">
                         Status:
-                        <span class="font-medium text-foreground">
+                        <span class="font-medium text-ink">
                             {{ props.twoFactorEnabled ? 'Enabled' : props.twoFactorPending ? 'Pending confirmation' : 'Not enabled' }}
                         </span>
                     </p>
@@ -206,8 +204,8 @@ const revokeOtherSessions = () => {
                         <Button type="button" @click="enableTwoFactor">Enable two-factor authentication</Button>
                     </div>
 
-                    <div v-else-if="props.twoFactorPending" class="space-y-4 border border-rule bg-paper-muted p-4">
-                        <p class="text-sm text-foreground">
+                    <div v-else-if="props.twoFactorPending" class="space-y-4 rounded-2xl border border-rule bg-paper-muted p-5">
+                        <p class="text-sm text-ink">
                             Scan the QR code with your authenticator app and enter the 6-digit code to confirm setup.
                         </p>
 
@@ -216,11 +214,11 @@ const revokeOtherSessions = () => {
                         </Button>
 
                         <div v-if="qrCodeDataUrl" class="space-y-3">
-                            <div class="inline-block border border-rule bg-paper p-2">
+                            <div class="inline-block rounded-2xl border border-rule bg-[#ffffff] p-3 shadow-xs">
                                 <img :src="qrCodeDataUrl" alt="Two-factor authentication QR code" class="h-48 w-48" />
                             </div>
-                            <p v-if="setupKey" class="font-mono text-xs text-muted-foreground">
-                                Setup key: <span class="text-foreground">{{ setupKey }}</span>
+                            <p v-if="setupKey" class="font-mono text-xs text-ink-muted">
+                                Setup key: <span class="text-ink">{{ setupKey }}</span>
                             </p>
                         </div>
 
@@ -250,8 +248,8 @@ const revokeOtherSessions = () => {
                             <Button type="button" variant="destructive" @click="disableTwoFactor">Disable 2FA</Button>
                         </div>
 
-                        <div v-if="recoveryCodes.length > 0" class="border border-rule bg-paper-muted p-4">
-                            <p class="mb-2 text-xs font-medium text-muted-foreground">
+                        <div v-if="recoveryCodes.length > 0" class="rounded-2xl border border-rule bg-paper-muted p-4">
+                            <p class="mb-2 text-xs font-medium text-ink-muted">
                                 Store these recovery codes in a secure password manager. Each code can be used once.
                             </p>
                             <ul class="grid grid-cols-1 gap-1 font-mono text-sm sm:grid-cols-2">
@@ -265,15 +263,15 @@ const revokeOtherSessions = () => {
                 <section class="space-y-4 border-t border-rule pt-8">
                     <HeadingSmall title="Passkeys" description="Manage registered WebAuthn passkeys linked to your account." />
 
-                    <div v-if="props.passkeys.length === 0" class="border border-rule bg-paper-muted p-4 text-sm text-muted-foreground">
+                    <div v-if="props.passkeys.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-4 text-sm text-ink-muted">
                         No passkeys registered yet.
                     </div>
 
-                    <ul v-else class="divide-y divide-rule border border-rule">
+                    <ul v-else class="divide-y divide-rule overflow-hidden rounded-2xl border border-rule">
                         <li v-for="passkey in props.passkeys" :key="passkey.id" class="flex items-center justify-between gap-4 p-4">
                             <div>
-                                <p class="text-sm font-medium text-foreground">{{ passkey.name }}</p>
-                                <p class="font-mono text-xs text-muted-foreground">
+                                <p class="text-sm font-medium text-ink">{{ passkey.name }}</p>
+                                <p class="font-mono text-xs text-ink-muted">
                                     {{ passkey.last_used_at ? `Last used: ${passkey.last_used_at}` : 'Never used' }}
                                 </p>
                             </div>
@@ -286,21 +284,21 @@ const revokeOtherSessions = () => {
                 <section class="space-y-4 border-t border-rule pt-8">
                     <HeadingSmall title="Browser sessions" description="Review active sessions and sign out other browsers or devices." />
 
-                    <div v-if="props.sessions.length === 0" class="border border-rule bg-paper-muted p-4 text-sm text-muted-foreground">
+                    <div v-if="props.sessions.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-4 text-sm text-ink-muted">
                         No database session records available for the current driver.
                     </div>
 
-                    <ul v-else class="divide-y divide-rule border border-rule">
+                    <ul v-else class="divide-y divide-rule overflow-hidden rounded-2xl border border-rule">
                         <li
                             v-for="session in props.sessions"
                             :key="session.id"
                             class="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div>
-                                <p class="text-sm font-medium text-foreground">
+                                <p class="text-sm font-medium text-ink">
                                     {{ session.user_agent || 'Unknown device' }}
                                 </p>
-                                <p class="font-mono text-xs text-muted-foreground">
+                                <p class="font-mono text-xs text-ink-muted">
                                     {{ session.ip_address || 'Unknown IP' }} ·
                                     <span v-if="session.is_current_device" class="font-semibold text-accent-hover">This device</span>
                                     <span v-else>Last active {{ session.last_active }}</span>

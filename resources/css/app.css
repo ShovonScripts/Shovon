@@ -21,7 +21,7 @@
     --color-card-foreground: var(--color-ink);
     --color-popover: var(--color-paper);
     --color-popover-foreground: var(--color-ink);
-    --color-primary: var(--color-accent);
+    --color-primary: #1a73e8;
     --color-primary-foreground: var(--color-paper);
     --color-secondary: var(--color-surface-tonal);
     --color-secondary-foreground: var(--color-ink);
@@ -33,20 +33,33 @@
     --color-destructive-foreground: var(--color-paper);
     --color-border: var(--color-rule);
     --color-input: var(--color-rule);
-    --color-ring: var(--color-accent);
+    --color-ring: var(--color-primary);
 
     --color-sidebar: var(--color-paper-muted);
     --color-sidebar-foreground: var(--color-ink);
-    --color-sidebar-primary: var(--color-accent);
+    --color-sidebar-primary: var(--color-primary);
     --color-sidebar-primary-foreground: var(--color-paper);
     --color-sidebar-accent: var(--color-accent-soft);
     --color-sidebar-accent-foreground: var(--color-accent-hover);
     --color-sidebar-border: var(--color-rule);
-    --color-sidebar-ring: var(--color-accent);
+    --color-sidebar-ring: var(--color-primary);
 
     --radius-sm: 0.5rem;
     --radius-md: 0.75rem;
     --radius-lg: 1rem;
+}
+
+:root.dark {
+    --color-primary: #8ab4f8;
+    --color-destructive: #f28b82;
+}
+
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+    transition-duration: 320ms !important;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1) !important;
 }
 
 @layer base {

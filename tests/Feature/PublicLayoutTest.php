@@ -50,3 +50,20 @@ it('contains no raw hex colour codes in public Blade templates or components', f
         );
     }
 });
+
+it('supports light and dark appearance cookies without system mode', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Switch to dark mode')
+        ->assertDontSee('class="dark"', false);
+
+    $this->withUnencryptedCookie('appearance', 'dark')
+        ->get('/')
+        ->assertOk()
+        ->assertSee('class="dark"', false);
+
+    $this->withUnencryptedCookie('appearance', 'system')
+        ->get('/')
+        ->assertOk()
+        ->assertDontSee('class="dark"', false);
+});

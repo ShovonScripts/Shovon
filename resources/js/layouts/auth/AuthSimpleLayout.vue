@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ThemeToggle from '@/components/ThemeToggle.vue';
+
 defineProps<{
     title?: string;
     description?: string;
@@ -14,6 +16,9 @@ defineProps<{
                 radial-gradient(34rem 22rem at 88% 88%, color-mix(in srgb, var(--color-google-green) 6%, transparent), transparent 65%);
         "
     >
+        <div class="fixed top-4 right-4 z-30">
+            <ThemeToggle />
+        </div>
         <div class="w-full max-w-[440px] animate-in fade-in slide-in-from-bottom-2 duration-300">
             <div class="overflow-hidden rounded-[28px] border border-rule bg-paper shadow-md">
                 <div class="grid h-[3px] w-full grid-cols-4" aria-hidden="true">

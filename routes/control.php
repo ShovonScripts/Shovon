@@ -36,7 +36,7 @@ use Inertia\Inertia;
 
 Route::prefix('control')
     ->name('control.')
-    ->middleware(['auth', 'verified', 'mfa.enrolled', 'role:owner|editor'])
+    ->middleware(['auth', 'verified', 'role:owner|editor'])
     ->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
 

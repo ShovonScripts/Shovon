@@ -1,5 +1,39 @@
 import Alpine from 'alpinejs';
 
+function getSavedPublicTheme() {
+    const stored = localStorage.getItem('appearance');
+    if (stored === 'dark' || stored === 'light') {
+        return stored;
+    }
+    const match = document.cookie.match(/(?:^|;\s*)appearance=(dark|light)\b/);
+    return match ? match[1] : 'light';
+}
+
+function applyPublicTheme(mode, animate = false) {
+    const next = mode === 'dark' ? 'dark' : 'light';
+    const root = document.documentElement;
+    if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        root.classList.add('theme-transitioning');
+        window.setTimeout(() => root.classList.remove('theme-transitioning'), 340);
+    }
+    root.classList.toggle('dark', next === 'dark');
+    localStorage.setItem('appearance', next);
+    document.cookie = `appearance=${next};path=/;max-age=31536000;SameSite=Lax`;
+    return next;
+}
+
+const initialMode = applyPublicTheme(getSavedPublicTheme(), false);
+
+Alpine.store('theme', {
+    mode: initialMode,
+    get isDark() {
+        return this.mode === 'dark';
+    },
+    toggle() {
+        this.mode = applyPublicTheme(this.mode === 'dark' ? 'light' : 'dark', true);
+    },
+});
+
 window.Alpine = Alpine;
 Alpine.start();
 

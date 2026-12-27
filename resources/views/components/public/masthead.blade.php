@@ -34,59 +34,65 @@
                 </span>
             </a>
 
-            @if (! empty($items))
-                <nav aria-label="Primary navigation" class="hidden lg:block">
-                    <ul class="flex items-center gap-1">
-                        @foreach ($items as $item)
-                            @php
-                                $active = $item['active'] ?? false;
-                            @endphp
-                            <li>
-                                <a
-                                    href="{{ $item['href'] }}"
-                                    @if ($active) aria-current="page" @endif
-                                    class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full px-4 font-sans text-sm font-medium {{ $active ? 'bg-accent-soft font-semibold text-accent-hover' : 'text-ink-muted hover:bg-surface-tonal hover:text-ink' }}"
-                                >
-                                    {{ $item['label'] }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </nav>
+            <div class="flex items-center gap-2 lg:gap-3">
+                @if (! empty($items))
+                    <nav aria-label="Primary navigation" class="hidden lg:block">
+                        <ul class="flex items-center gap-1">
+                            @foreach ($items as $item)
+                                @php
+                                    $active = $item['active'] ?? false;
+                                @endphp
+                                <li>
+                                    <a
+                                        href="{{ $item['href'] }}"
+                                        @if ($active) aria-current="page" @endif
+                                        class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full px-4 font-sans text-sm font-medium {{ $active ? 'bg-accent-soft font-semibold text-accent-hover' : 'text-ink-muted hover:bg-surface-tonal hover:text-ink' }}"
+                                    >
+                                        {{ $item['label'] }}
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </nav>
+                @endif
 
-                <button
-                    type="button"
-                    class="google-pill-interactive inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-rule bg-paper text-ink hover:bg-surface-tonal lg:hidden"
-                    @click="open = !open"
-                    :aria-expanded="open.toString()"
-                    aria-controls="mobile-primary-nav"
-                    aria-label="Toggle navigation menu"
-                >
-                    <svg
-                        x-show="!open"
-                        class="h-5 w-5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        aria-hidden="true"
+                <x-public.theme-toggle />
+
+                @if (! empty($items))
+                    <button
+                        type="button"
+                        class="google-pill-interactive inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-rule bg-paper text-ink hover:bg-surface-tonal lg:hidden"
+                        @click="open = !open"
+                        :aria-expanded="open.toString()"
+                        aria-controls="mobile-primary-nav"
+                        aria-label="Toggle navigation menu"
                     >
-                        <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
-                    </svg>
-                    <svg
-                        x-cloak
-                        x-show="open"
-                        class="h-5 w-5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        aria-hidden="true"
-                    >
-                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
-                    </svg>
-                </button>
-            @endif
+                        <svg
+                            x-show="!open"
+                            class="h-5 w-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
+                        >
+                            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+                        </svg>
+                        <svg
+                            x-cloak
+                            x-show="open"
+                            class="h-5 w-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
+                        >
+                            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                    </button>
+                @endif
+            </div>
         </div>
 
         @if (! empty($items))

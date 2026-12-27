@@ -49,7 +49,7 @@ Route::get('/_styleguide', function () {
 })->name('styleguide');
 
 Route::redirect('dashboard', '/control')
-    ->middleware(['auth', 'verified', 'mfa.enrolled'])
+    ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
 require __DIR__.'/control.php';

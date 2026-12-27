@@ -80,7 +80,7 @@ class CreateOwnerCommand extends Command
         $user->assignRole(RoleName::Owner->value);
 
         $this->info("Owner account created for {$user->email}.");
-        $this->line('Sign in and enrol two-factor authentication or a passkey at /settings/security before accessing /control.');
+        $this->line('Sign in to access /control. Optional two-factor authentication and passkeys can be configured at /settings/security.');
 
         return self::SUCCESS;
     }

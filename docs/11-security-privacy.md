@@ -2,7 +2,7 @@
 
 ## Authentication
 - Fortify from the starter kit. Remove registration. Create the owner with an artisan command that prompts for the password.
-- 2FA or passkey mandatory for `/control` (middleware enforces enrolment).
+- 2FA (TOTP) and passkeys available as optional security controls in `/settings/security`.
 - Rate limit: login, password reset, 2FA, contact form.
 - Session: secure, http-only, same-site cookies; regenerate on login; list and revoke other sessions.
 - Record every login attempt in `login_events`.

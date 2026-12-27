@@ -51,14 +51,6 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * Determine if the user has confirmed TOTP 2FA or at least one passkey enrolled.
-     */
-    public function hasMultiFactorEnabled(): bool
-    {
-        return $this->hasEnabledTwoFactorAuthentication() || $this->hasPasskeysEnabled();
-    }
-
-    /**
      * Determine if the user holds the owner role.
      */
     public function isOwner(): bool

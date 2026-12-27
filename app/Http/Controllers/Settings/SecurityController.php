@@ -54,7 +54,6 @@ class SecurityController extends Controller
             'twoFactorPending' => filled($user->two_factor_secret) && is_null($user->two_factor_confirmed_at),
             'passkeys' => $passkeys,
             'sessions' => $sessions,
-            'mfaRequiredNotice' => ! $user->hasMultiFactorEnabled(),
             'status' => $request->session()->get('status'),
         ]);
     }

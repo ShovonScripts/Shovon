@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\EnsureMultiFactorEnrolled;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HandleRedirects;
 use App\Http\Middleware\SecurityHeaders;
@@ -20,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->encryptCookies(except: ['appearance']);
         $middleware->prepend(HandleRedirects::class);
 
         $middleware->web(append: [
@@ -30,7 +30,6 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
-            'mfa.enrolled' => EnsureMultiFactorEnrolled::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,

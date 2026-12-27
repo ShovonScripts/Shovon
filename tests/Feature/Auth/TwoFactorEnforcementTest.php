@@ -5,23 +5,23 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('redirects users without MFA from /control to security settings', function () {
-    $user = User::factory()->create();
+it('allows owner users without MFA to access /control directly', function () {
+    $user = User::factory()->owner()->create();
 
     $this->actingAs($user)
         ->get('/control')
-        ->assertRedirect(route('security.edit'));
+        ->assertOk();
 });
 
-it('redirects users with unconfirmed two-factor secret from /control', function () {
-    $user = User::factory()->create([
+it('allows owner users with an unconfirmed two-factor secret to access /control', function () {
+    $user = User::factory()->owner()->create([
         'two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'),
         'two_factor_confirmed_at' => null,
     ]);
 
     $this->actingAs($user)
         ->get('/control')
-        ->assertRedirect(route('security.edit'));
+        ->assertOk();
 });
 
 it('allows users with confirmed two-factor authentication to access /control', function () {

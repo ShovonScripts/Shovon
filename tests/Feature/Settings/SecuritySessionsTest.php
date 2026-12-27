@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
-it('allows unenrolled authenticated users to view security settings with an MFA notice', function () {
+it('allows authenticated users to view security settings without a mandatory MFA notice', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -14,7 +14,6 @@ it('allows unenrolled authenticated users to view security settings with an MFA 
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('settings/Security')
-            ->where('mfaRequiredNotice', true)
             ->where('twoFactorEnabled', false)
         );
 });

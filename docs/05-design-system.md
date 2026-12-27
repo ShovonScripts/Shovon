@@ -4,23 +4,23 @@
 Google Corporate / `about.google` aesthetic built on Material Design 3 principles: generous whitespace, crisp light surfaces, rounded 24 px cards, pill-shaped interactive controls, Google Blue primary actions with Google's signature 4-color accents, geometric sans-serif typography, and smooth Material motion.
 
 ## Colour tokens
-| Token | Light | Use |
-|---|---|---|
-| `--color-ink` | `#202124` | Primary text (Google Grey 900) |
-| `--color-paper` | `#FFFFFF` | Primary surface |
-| `--color-paper-muted` | `#F8F9FA` | Alternate section bands (Google Grey 50) |
-| `--color-surface-tonal` | `#F1F3F4` | Chips, recessed containers, hover surfaces (Google Grey 100) |
-| `--color-ink-muted` | `#5F6368` | Secondary text (Google Grey 700) |
-| `--color-rule` | `#DADCE0` | Hairlines and card borders (Google Grey 300) |
-| `--color-accent` | `#1A73E8` | Primary Google Blue actions, active states, focus rings |
-| `--color-accent-hover` | `#1765CC` | Hover state for primary blue and accessible text links on tinted surfaces |
-| `--color-accent-soft` | `#E8F0FE` | Tinted blue container and active pill fill |
-| `--color-google-blue` | `#4285F4` | Google Blue accent |
-| `--color-google-red` | `#EA4335` | Google Red accent & destructive state |
-| `--color-google-yellow` | `#FBBC04` | Google Yellow accent |
-| `--color-google-green` | `#34A853` | Google Green accent & active/current status |
+| Token | Light | Dark (`html.dark`) | Use |
+|---|---|---|---|
+| `--color-ink` | `#202124` | `#E8EAED` | Primary text (Google Grey 900 / 200) |
+| `--color-paper` | `#FFFFFF` | `#131314` | Primary surface |
+| `--color-paper-muted` | `#F8F9FA` | `#1E1F20` | Alternate section bands & sidebar |
+| `--color-surface-tonal` | `#F1F3F4` | `#282A2C` | Chips, recessed containers, hover surfaces |
+| `--color-ink-muted` | `#5F6368` | `#9AA0A6` | Secondary text |
+| `--color-rule` | `#DADCE0` | `#3C4043` | Hairlines and card borders |
+| `--color-accent` | `#1A73E8` | `#8AB4F8` | Primary Google Blue actions, active states, focus rings |
+| `--color-accent-hover` | `#1765CC` | `#AECBFA` | Hover state for primary blue and accessible text links |
+| `--color-accent-soft` | `#E8F0FE` | `#1E3A5F` | Tinted blue container and active pill fill |
+| `--color-google-blue` | `#4285F4` | `#669DF6` | Google Blue accent |
+| `--color-google-red` | `#EA4335` | `#F28B82` | Google Red accent & destructive state |
+| `--color-google-yellow` | `#FBBC04` | `#FDD663` | Google Yellow accent |
+| `--color-google-green` | `#34A853` | `#81C995` | Google Green accent & active/current status |
 
-Define all tokens in Tailwind 4 `@theme` (`resources/css/tokens.css`). No raw hex values in Blade or Vue components. Dark mode is out of v1.
+Define all tokens in Tailwind 4 `@theme` (`resources/css/tokens.css`), with dark overrides in `:root.dark`. No raw hex values in Blade or Vue components. Theme supports **Light** and **Dark** modes only (no system mode), toggled via a single smooth animated button.
 
 ## Type
 | Role | Family |

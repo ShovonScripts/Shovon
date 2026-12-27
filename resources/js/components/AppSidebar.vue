@@ -191,7 +191,7 @@ const footerNavItems: NavItem[] = [
                                 <span>{{ item.title }}</span>
                             </Link>
                         </SidebarMenuButton>
-                        <SidebarMenuButton v-else disabled class="cursor-not-allowed opacity-55">
+                        <SidebarMenuButton v-else disabled>
                             <component :is="item.icon" />
                             <span>{{ item.title }}</span>
                         </SidebarMenuButton>

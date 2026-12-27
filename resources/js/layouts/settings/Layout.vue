@@ -30,6 +30,7 @@ const currentPath = window.location.pathname;
 <template>
     <div class="mx-auto w-full max-w-5xl p-4 md:p-6">
         <Heading title="Settings" description="Manage your profile and account security" />
+        <Separator class="my-5 bg-rule" />
 
         <div class="mt-4 flex flex-col gap-6 lg:flex-row lg:gap-10">
             <aside class="w-full lg:w-52">
