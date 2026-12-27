@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import MarkdownCodeEditor from '@/components/control/MarkdownCodeEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -58,7 +59,7 @@ const submit = () => {
                 {{ status }}
             </div>
 
-            <form class="max-w-3xl space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5" @submit.prevent="submit">
+            <form class="max-w-4xl space-y-4 rounded-3xl border border-rule bg-paper p-5 shadow-xs md:p-6" @submit.prevent="submit">
                 <div class="space-y-1.5">
                     <Label for="now-title">Heading</Label>
                     <Input id="now-title" v-model="form.title" type="text" required />
@@ -67,13 +68,7 @@ const submit = () => {
 
                 <div class="space-y-1.5">
                     <Label for="now-body">Markdown content</Label>
-                    <textarea
-                        id="now-body"
-                        v-model="form.body_markdown"
-                        rows="10"
-                        required
-                        class="w-full rounded-xl border border-rule bg-paper p-3.5 font-mono text-xs text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
-                    />
+                    <MarkdownCodeEditor id="now-body" v-model="form.body_markdown" :rows="12" required />
                     <InputError :message="form.errors.body_markdown" />
                 </div>
 

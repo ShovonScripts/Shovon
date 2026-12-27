@@ -102,8 +102,27 @@ function initGoogleMotion() {
     });
 }
 
+function initMarkdownCodeBlocks() {
+    const containers = Array.from(document.querySelectorAll('[data-markdown-prose]'));
+    if (containers.length === 0) {
+        return;
+    }
+
+    import('./lib/codeBlocks')
+        .then(({ enhanceMarkdownCodeBlocks }) => {
+            containers.forEach((el) => enhanceMarkdownCodeBlocks(el));
+        })
+        .catch(() => {
+            // Keep static server-rendered <pre><code> blocks intact if async chunk fails.
+        });
+}
+
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initGoogleMotion);
+    document.addEventListener('DOMContentLoaded', () => {
+        initGoogleMotion();
+        initMarkdownCodeBlocks();
+    });
 } else {
     initGoogleMotion();
+    initMarkdownCodeBlocks();
 }

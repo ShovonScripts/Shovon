@@ -40,6 +40,7 @@ class InsightsController extends Controller
                 'category_name' => $article->category?->name,
                 'excerpt' => $article->excerpt,
                 'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
+                'reading_minutes' => $article->readingMinutes(),
                 'url' => route('insights.show', ['slug' => $article->slug]),
             ])
             ->values()
@@ -80,6 +81,7 @@ class InsightsController extends Controller
                 'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
                 'published_at_iso' => $article->published_at?->toAtomString(),
                 'updated_at_iso' => $article->updated_at?->toAtomString(),
+                'reading_minutes' => $article->readingMinutes(),
                 'noindex' => $article->visibility === Visibility::Unlisted,
             ],
         ]);

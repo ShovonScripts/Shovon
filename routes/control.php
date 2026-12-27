@@ -174,6 +174,7 @@ Route::prefix('control')
         // Content — Articles & insights
         Route::get('/content/articles', [ArticleController::class, 'index'])->name('articles.index');
         Route::post('/content/articles/categories', [ArticleController::class, 'storeCategory'])->name('articles.categories.store');
+        Route::post('/content/articles/preview-markdown', [ArticleController::class, 'previewMarkdown'])->name('articles.preview-markdown');
         Route::post('/content/articles', [ArticleController::class, 'store'])->name('articles.store');
         Route::put('/content/articles/{article}', [ArticleController::class, 'update'])->name('articles.update');
         Route::delete('/content/articles/{article}', [ArticleController::class, 'destroy'])

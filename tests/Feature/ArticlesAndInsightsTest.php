@@ -93,3 +93,66 @@ it('hides draft and private articles from guests and enforces editor publish res
 
     expect(Article::query()->whereKey($draft->id)->exists())->toBeFalse();
 });
+
+it('supports blog type, fenced code blocks, reading time, sanitized live preview, and draft article preview', function () {
+    $owner = User::factory()->owner()->create();
+    $guest = User::factory()->create();
+    $category = ArticleCategory::query()->create(['name' => 'Guides', 'slug' => 'guides']);
+
+    $this->post('/control/content/articles/preview-markdown', ['markdown' => '# Hello'])
+        ->assertRedirect('/login');
+
+    $this->actingAs($guest)
+        ->postJson('/control/content/articles/preview-markdown', ['markdown' => '# Hello'])
+        ->assertForbidden();
+
+    $markdown = "## Building Clean PHP\n\n```php\n<?php\necho 'Hello';\n```\n\n<script>alert(1)</script>";
+
+    $this->actingAs($owner)
+        ->postJson('/control/content/articles/preview-markdown', ['markdown' => $markdown])
+        ->assertOk()
+        ->assertJsonStructure(['html']);
+
+    $previewJson = $this->actingAs($owner)
+        ->postJson('/control/content/articles/preview-markdown', ['markdown' => $markdown])
+        ->json('html');
+
+    expect($previewJson)
+        ->toContain('<h2>Building Clean PHP</h2>')
+        ->toContain('<code class="language-php">')
+        ->not->toContain('<script>');
+
+    $blog = Article::query()->create([
+        'article_category_id' => $category->id,
+        'type' => 'blog',
+        'title' => 'Clean Code Guide',
+        'slug' => 'clean-code-guide',
+        'excerpt' => 'How to write clean PHP.',
+        'body_markdown' => $markdown,
+        'status' => PublishStatus::Draft->value,
+        'visibility' => Visibility::Private->value,
+    ]);
+
+    $this->actingAs($owner)
+        ->get("/control/preview/article/{$blog->id}")
+        ->assertOk()
+        ->assertSee('Preview mode')
+        ->assertSee('Blog post')
+        ->assertSee('min read')
+        ->assertSee('language-php')
+        ->assertDontSee('<script>', false);
+
+    $blog->update([
+        'status' => PublishStatus::Published->value,
+        'visibility' => Visibility::Public->value,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $this->get('/insights/clean-code-guide')
+        ->assertOk()
+        ->assertSee('Blog post')
+        ->assertSee('1 min read')
+        ->assertSee('data-markdown-prose')
+        ->assertSee('<code class="language-php">', false)
+        ->assertDontSee('<script>', false);
+});

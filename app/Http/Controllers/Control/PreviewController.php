@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Control;
 
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
+use App\Models\Article;
 use App\Models\Certification;
 use App\Models\Education;
 use App\Models\Experience;
@@ -14,6 +15,10 @@ class PreviewController extends Controller
 {
     public function __invoke(string $type, int $id): View
     {
+        if ($type === 'article') {
+            return $this->article($id);
+        }
+
         $payload = match ($type) {
             'experience' => $this->experience($id),
             'education' => $this->education($id),
@@ -24,6 +29,31 @@ class PreviewController extends Controller
         };
 
         return view('public.preview', $payload);
+    }
+
+    private function article(int $id): View
+    {
+        $article = Article::query()->with('category')->findOrFail($id);
+        $isPublic = $article->isPubliclyVisible();
+
+        return view('public.insights.show', [
+            'article' => [
+                'title' => $article->title,
+                'url' => route('insights.show', ['slug' => $article->slug]),
+                'type_label' => Article::TYPES[$article->type] ?? ucfirst($article->type),
+                'category_name' => $article->category?->name,
+                'excerpt' => $article->excerpt,
+                'body_html' => $article->renderedBody(),
+                'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
+                'published_at_iso' => $article->published_at?->toAtomString(),
+                'updated_at_iso' => $article->updated_at?->toAtomString(),
+                'reading_minutes' => $article->readingMinutes(),
+                'noindex' => true,
+            ],
+            'previewBanner' => $isPublic
+                ? 'Preview mode — this article is published and visible publicly.'
+                : 'Preview mode — this article is not public (noindex).',
+        ]);
     }
 
     /**

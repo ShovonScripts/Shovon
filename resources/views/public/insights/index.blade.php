@@ -50,8 +50,10 @@
                                         &middot; {{ $article['category_name'] }}
                                     @endif
                                 </span>
-                                @if (! empty($article['published_at']))
-                                    <span class="font-mono text-xs text-ink-muted">{{ $article['published_at'] }}</span>
+                                @if (! empty($article['published_at']) || ! empty($article['reading_minutes']))
+                                    <span class="font-mono text-xs text-ink-muted">
+                                        {{ implode(' · ', array_filter([$article['published_at'] ?? null, ! empty($article['reading_minutes']) ? $article['reading_minutes'].' min read' : null])) }}
+                                    </span>
                                 @endif
                             </div>
 

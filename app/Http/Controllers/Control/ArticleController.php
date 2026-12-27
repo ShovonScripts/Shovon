@@ -7,6 +7,7 @@ use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleCategory;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -123,6 +124,19 @@ class ArticleController extends Controller
         $article->update($validated);
 
         return back()->with('status', 'Article updated.');
+    }
+
+    public function previewMarkdown(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'markdown' => ['nullable', 'string', 'max:100000'],
+        ]);
+
+        $markdown = (string) ($validated['markdown'] ?? '');
+
+        return response()->json([
+            'html' => $markdown === '' ? '' : Article::renderMarkdown($markdown),
+        ]);
     }
 
     public function destroy(Article $article): RedirectResponse

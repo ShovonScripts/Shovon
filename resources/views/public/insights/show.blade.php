@@ -25,6 +25,7 @@
     :publishedTime="$article['published_at_iso'] ?? null"
     :modifiedTime="$article['updated_at_iso'] ?? null"
     :schemas="$articleSchemas"
+    :previewBanner="$previewBanner ?? null"
     :noindex="$article['noindex'] ?? false"
 >
     <article class="google-hero-surface bg-paper py-14 md:py-20">
@@ -47,6 +48,9 @@
                     @if (! empty($article['published_at']))
                         <span class="font-mono text-xs text-ink-muted">{{ $article['published_at'] }}</span>
                     @endif
+                    @if (! empty($article['reading_minutes']))
+                        <span class="font-mono text-xs text-ink-muted">&middot; {{ $article['reading_minutes'] }} min read</span>
+                    @endif
                 </div>
 
                 <h1 class="display-hero mt-4 font-display font-bold text-ink">
@@ -60,7 +64,7 @@
                 @endif
             </header>
 
-            <div class="editorial-measure mt-10 space-y-4 font-sans text-base leading-relaxed text-ink md:text-lg [&_a]:font-medium [&_a]:text-accent-hover [&_a]:underline [&_code]:rounded-md [&_code]:bg-surface-tonal [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_pre]:rounded-2xl [&_pre]:border [&_pre]:border-rule [&_pre]:bg-paper-muted [&_pre]:p-4 [&_ul]:list-disc [&_ul]:pl-6">
+            <div class="markdown-prose editorial-measure mt-10 font-sans text-base md:text-lg" data-markdown-prose>
                 {!! $article['body_html'] !!}
             </div>
         </div>

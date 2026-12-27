@@ -24,6 +24,7 @@ class Article extends Model
      */
     public const TYPES = [
         'article' => 'Article',
+        'blog' => 'Blog post',
         'research' => 'Research note',
         'note' => 'Note',
         'doc' => 'Documentation',
@@ -59,14 +60,32 @@ class Article extends Model
     }
 
     /**
+     * Safely render arbitrary Markdown with raw HTML stripped and unsafe links blocked (docs/11).
+     */
+    public static function renderMarkdown(string $markdown): string
+    {
+        return Str::markdown($markdown, [
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+        ]);
+    }
+
+    /**
      * Safely render Markdown with raw HTML stripped and unsafe links blocked (docs/11).
      */
     public function renderedBody(): string
     {
-        return Str::markdown($this->body_markdown ?? '', [
-            'html_input' => 'strip',
-            'allow_unsafe_links' => false,
-        ]);
+        return static::renderMarkdown((string) ($this->body_markdown ?? ''));
+    }
+
+    /**
+     * Estimate reading time in minutes from plain-text word count.
+     */
+    public function readingMinutes(): int
+    {
+        $words = str_word_count(strip_tags($this->renderedBody()));
+
+        return max(1, (int) ceil($words / 200));
     }
 
     public function getActivitylogOptions(): LogOptions
