@@ -25,7 +25,7 @@
                         <x-public.button variant="primary" :href="route('contact.show')">
                             Send a message
                         </x-public.button>
-                        <x-public.button variant="secondary" :href="'mailto:'.$data['public_email']">
+                        <x-public.button variant="secondary" :href="'mailto:'.$data['public_email']" class="max-w-full break-all text-center">
                             {{ $data['public_email'] }}
                         </x-public.button>
                     </div>

@@ -119,13 +119,95 @@ it('applies 301 and 302 redirects on public paths', function () {
         ->assertStatus(301);
 });
 
-it('renders Open Graph and canonical tags on public pages', function () {
+it('renders Open Graph, Twitter Card, robots, canonical, and JSON-LD tags on public pages', function () {
+    $owner = User::factory()->owner()->create();
+    Profile::factory()->for($owner)->create([
+        'full_name' => 'Sample Owner',
+        'headline' => 'Full-Stack Developer',
+        'short_bio' => 'Builds reliable web systems.',
+    ]);
+
     $this->get('/')
         ->assertOk()
         ->assertSee('rel="canonical"', false)
+        ->assertSee('name="robots" content="index, follow, max-image-preview:large', false)
+        ->assertSee('property="og:site_name"', false)
         ->assertSee('property="og:title"', false)
         ->assertSee('property="og:description"', false)
-        ->assertSee('property="og:url"', false);
+        ->assertSee('property="og:url"', false)
+        ->assertSee('name="twitter:card"', false)
+        ->assertSee('application/ld+json', false)
+        ->assertSee('"@type":"Person"', false)
+        ->assertSee('"@type":"WebSite"', false);
+
+    $this->get('/about')
+        ->assertOk()
+        ->assertSee('property="og:type" content="profile"', false)
+        ->assertSee('"@type":"ProfilePage"', false)
+        ->assertSee('"@type":"BreadcrumbList"', false);
+});
+
+it('applies seo_metas overrides and excludes noindexed pages from sitemap and structured data', function () {
+    $owner = User::factory()->owner()->create();
+    Profile::factory()->for($owner)->create(['public_email' => 'sample@example.test']);
+
+    SeoMeta::query()->create([
+        'page_key' => 'home',
+        'title' => 'Verified SEO Title Override',
+        'description' => 'Verified SEO description override.',
+        'canonical_url' => 'https://example.test/custom-home',
+        'noindex' => false,
+    ]);
+
+    SeoMeta::query()->create([
+        'page_key' => 'about',
+        'title' => 'Hidden About Title',
+        'description' => 'Hidden description',
+        'noindex' => true,
+    ]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('<title>Verified SEO Title Override</title>', false)
+        ->assertSee('name="description" content="Verified SEO description override."', false)
+        ->assertSee('rel="canonical" href="https://example.test/custom-home"', false)
+        ->assertSee('application/ld+json', false);
+
+    $this->get('/about')
+        ->assertOk()
+        ->assertSee('<title>Hidden About Title</title>', false)
+        ->assertSee('name="robots" content="noindex, nofollow"', false)
+        ->assertDontSee('application/ld+json', false);
+
+    $this->get('/sitemap.xml')
+        ->assertOk()
+        ->assertSee('/contact')
+        ->assertDontSee('/about');
+});
+
+it('renders CreativeWork and BreadcrumbList JSON-LD on published project case studies', function () {
+    $owner = User::factory()->owner()->create();
+    $profile = Profile::factory()->for($owner)->create();
+    $category = ProjectCategory::query()->create(['name' => 'Web', 'slug' => 'web']);
+
+    Project::query()->create([
+        'profile_id' => $profile->id,
+        'project_category_id' => $category->id,
+        'title' => 'Sample Case Study',
+        'slug' => 'sample-case-study',
+        'outcome_line' => 'Delivered measurable performance gains.',
+        'state' => 'live',
+        'permission_status' => PermissionStatus::Granted->value,
+        'status' => PublishStatus::Published->value,
+        'visibility' => Visibility::Public->value,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $this->get('/projects/sample-case-study')
+        ->assertOk()
+        ->assertSee('"@type":"CreativeWork"', false)
+        ->assertSee('"@type":"BreadcrumbList"', false)
+        ->assertSee('Sample Case Study', false);
 });
 
 it('allows owner and editor to manage SEO overrides and redirects, with owner-only delete', function () {

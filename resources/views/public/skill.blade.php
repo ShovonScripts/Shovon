@@ -1,6 +1,17 @@
+@php
+    $skillSchemas = [
+        \App\Support\PublicSeo::breadcrumbs([
+            ['name' => 'Home', 'url' => route('home')],
+            ['name' => 'Expertise', 'url' => route('expertise.index')],
+            ['name' => $skill['name'], 'url' => $skill['url']],
+        ]),
+    ];
+@endphp
+
 <x-public.layouts.app
     :title="$skill['name'].' — Expertise — Johirul Islam Shovon'"
     :description="$skill['description'] ?? ('Evidence and tools for '.$skill['name'].'.')"
+    :schemas="$skillSchemas"
     :noindex="$skill['noindex']"
 >
     <section class="google-hero-surface bg-paper py-14 md:py-20">

@@ -1,6 +1,30 @@
+@php
+    $articleSchemas = [
+        \App\Support\PublicSeo::breadcrumbs([
+            ['name' => 'Home', 'url' => route('home')],
+            ['name' => 'Insights', 'url' => route('insights.index')],
+            ['name' => $article['title'], 'url' => $article['url']],
+        ]),
+        array_filter([
+            '@type' => 'Article',
+            'headline' => $article['title'],
+            'description' => $article['excerpt'] ?? $article['title'],
+            'url' => $article['url'],
+            'mainEntityOfPage' => $article['url'],
+            'articleSection' => $article['category_name'] ?? $article['type_label'],
+            'datePublished' => $article['published_at_iso'] ?? null,
+            'dateModified' => $article['updated_at_iso'] ?? null,
+        ]),
+    ];
+@endphp
+
 <x-public.layouts.app
     :title="$article['title'].' — Insights'"
     :description="$article['excerpt'] ?? $article['title']"
+    ogType="article"
+    :publishedTime="$article['published_at_iso'] ?? null"
+    :modifiedTime="$article['updated_at_iso'] ?? null"
+    :schemas="$articleSchemas"
     :noindex="$article['noindex'] ?? false"
 >
     <article class="google-hero-surface bg-paper py-14 md:py-20">

@@ -1,6 +1,30 @@
+@php
+    $firstImage = $project['gallery'][0] ?? null;
+    $projectSchemas = [
+        \App\Support\PublicSeo::breadcrumbs([
+            ['name' => 'Home', 'url' => route('home')],
+            ['name' => 'Projects', 'url' => route('projects.index')],
+            ['name' => $project['title'], 'url' => $project['url']],
+        ]),
+        array_filter([
+            '@type' => 'CreativeWork',
+            'name' => $project['title'],
+            'description' => $project['outcome_line'] ?? $project['problem'] ?? $project['title'],
+            'url' => $project['url'],
+            'datePublished' => $project['published_at_iso'] ?? null,
+            'dateModified' => $project['updated_at_iso'] ?? null,
+            'keywords' => ! empty($project['tools']) ? implode(', ', $project['tools']) : null,
+            'image' => $firstImage['url'] ?? null,
+        ]),
+    ];
+@endphp
+
 <x-public.layouts.app
     :title="$project['title'].' — Projects — Johirul Islam Shovon'"
     :description="$project['outcome_line'] ?? $project['title']"
+    :ogImage="$firstImage['url'] ?? null"
+    :ogImageAlt="$firstImage['alt'] ?? $project['title']"
+    :schemas="$projectSchemas"
     :noindex="$project['noindex']"
 >
     <section class="google-hero-surface bg-paper py-14 md:py-20">

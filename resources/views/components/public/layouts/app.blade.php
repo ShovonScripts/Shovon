@@ -2,15 +2,33 @@
     'title' => config('app.name', 'SHOVON'),
     'description' => 'Johirul Islam Shovon — Full-Stack Digital Professional in Dhaka, Bangladesh.',
     'navItems' => null,
+    'pageKey' => null,
     'noindex' => false,
     'canonical' => null,
+    'ogType' => null,
+    'ogImage' => null,
+    'ogImageAlt' => null,
+    'publishedTime' => null,
+    'modifiedTime' => null,
+    'schemas' => [],
     'previewBanner' => null,
 ])
 
 @php
     $resolvedNav = $navItems ?? \App\ViewModels\PublicNavigation::items();
-    $resolvedCanonical = $canonical ?? url()->current();
-    $effectiveNoindex = $noindex || app()->environment('staging');
+    $seo = \App\Support\PublicSeo::resolve([
+        'title' => $title,
+        'description' => $description,
+        'pageKey' => $pageKey,
+        'canonical' => $canonical,
+        'noindex' => (bool) $noindex,
+        'ogType' => $ogType,
+        'ogImage' => $ogImage,
+        'ogImageAlt' => $ogImageAlt,
+        'publishedTime' => $publishedTime,
+        'modifiedTime' => $modifiedTime,
+        'schemas' => $schemas,
+    ]);
     $isDarkTheme = request()->cookie('appearance') === 'dark';
 @endphp
 <!DOCTYPE html>
@@ -18,15 +36,45 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{{ $title }}</title>
-        <meta name="description" content="{{ $description }}" />
-        <link rel="canonical" href="{{ $resolvedCanonical }}" />
-        <meta property="og:title" content="{{ $title }}" />
-        <meta property="og:description" content="{{ $description }}" />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="{{ $resolvedCanonical }}" />
-        @if ($effectiveNoindex)
-            <meta name="robots" content="noindex, nofollow" />
+        <title>{{ $seo['title'] }}</title>
+        <meta name="description" content="{{ $seo['description'] }}" />
+        @if (! empty($seo['author']))
+            <meta name="author" content="{{ $seo['author'] }}" />
+        @endif
+        <meta name="robots" content="{{ $seo['robots'] }}" />
+        <link rel="canonical" href="{{ $seo['canonical'] }}" />
+
+        <meta property="og:site_name" content="{{ $seo['siteName'] }}" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:type" content="{{ $seo['ogType'] }}" />
+        <meta property="og:title" content="{{ $seo['title'] }}" />
+        <meta property="og:description" content="{{ $seo['description'] }}" />
+        <meta property="og:url" content="{{ $seo['canonical'] }}" />
+        @if (! empty($seo['ogImage']))
+            <meta property="og:image" content="{{ $seo['ogImage'] }}" />
+            @if (! empty($seo['ogImageAlt']))
+                <meta property="og:image:alt" content="{{ $seo['ogImageAlt'] }}" />
+            @endif
+        @endif
+        @if (! empty($seo['publishedTime']))
+            <meta property="article:published_time" content="{{ $seo['publishedTime'] }}" />
+        @endif
+        @if (! empty($seo['modifiedTime']))
+            <meta property="article:modified_time" content="{{ $seo['modifiedTime'] }}" />
+        @endif
+
+        <meta name="twitter:card" content="{{ $seo['twitterCard'] }}" />
+        <meta name="twitter:title" content="{{ $seo['title'] }}" />
+        <meta name="twitter:description" content="{{ $seo['description'] }}" />
+        @if (! empty($seo['ogImage']))
+            <meta name="twitter:image" content="{{ $seo['ogImage'] }}" />
+            @if (! empty($seo['ogImageAlt']))
+                <meta name="twitter:image:alt" content="{{ $seo['ogImageAlt'] }}" />
+            @endif
+        @endif
+
+        @if (! empty($seo['jsonLd']))
+            <script type="application/ld+json">{!! $seo['jsonLd'] !!}</script>
         @endif
 
         @vite(['resources/css/public.css', 'resources/js/public.js'])

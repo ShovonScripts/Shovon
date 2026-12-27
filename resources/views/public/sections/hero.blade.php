@@ -13,7 +13,7 @@
 <section class="google-hero-surface border-b border-rule bg-paper py-14 md:py-24">
     <div class="editorial-container">
         <div class="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-center">
-            <div class="{{ ! empty($profile['portrait_url']) ? 'md:col-span-8' : 'md:col-span-8' }} google-hero-stagger">
+            <div class="{{ (! empty($profile['portrait_url']) || (! $hasExperience && ! $hasProjects)) ? 'md:col-span-8' : 'md:col-span-10' }} google-hero-stagger">
                 <div class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper px-4 py-1.5 font-sans text-xs font-medium text-ink-muted shadow-xs">
                     <span class="h-2 w-2 rounded-full {{ ! empty($profile['availability']) ? 'bg-google-green' : 'bg-google-blue' }}" aria-hidden="true"></span>
                     <span>
@@ -61,7 +61,7 @@
                             height="320"
                             fetchpriority="high"
                             decoding="async"
-                            class="h-64 w-64 rounded-2xl object-cover md:h-72 md:w-72"
+                            class="aspect-square w-full max-w-[260px] rounded-2xl object-cover md:max-w-[288px]"
                         />
                     </div>
                 </div>

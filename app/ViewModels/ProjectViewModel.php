@@ -55,6 +55,8 @@ class ProjectViewModel
             'retrospective' => $project->retrospective,
             'gallery' => $gallery,
             'related_skills' => $relatedSkills,
+            'published_at_iso' => $project->published_at?->toAtomString(),
+            'updated_at_iso' => $project->updated_at?->toAtomString(),
             'noindex' => $project->visibility === Visibility::Unlisted,
         ];
     }

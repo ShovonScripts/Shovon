@@ -288,7 +288,7 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                         <p class="text-xs font-semibold tracking-wider text-ink-muted uppercase">Tools</p>
                         <div class="flex flex-wrap gap-3">
                             <label v-for="tool in props.tools" :key="tool.id" class="inline-flex items-center gap-2 text-sm text-ink">
-                                <input v-model="form.tool_ids" type="checkbox" :value="tool.id" class="rounded-md border-rule" />
+                                <input v-model="form.tool_ids" type="checkbox" :value="tool.id" class="h-4 w-4 rounded border-rule accent-primary" />
                                 {{ tool.name }}
                             </label>
                         </div>
@@ -326,7 +326,7 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                     </div>
 
                     <label class="inline-flex items-center gap-2 text-sm text-ink">
-                        <input v-model="form.is_featured" type="checkbox" class="rounded-md border-rule" />
+                        <input v-model="form.is_featured" type="checkbox" class="h-4 w-4 rounded border-rule accent-primary" />
                         Featured skill
                     </label>
 

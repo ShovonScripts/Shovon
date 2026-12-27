@@ -72,11 +72,14 @@ class InsightsController extends Controller
         $response = response()->view('public.insights.show', [
             'article' => [
                 'title' => $article->title,
+                'url' => route('insights.show', ['slug' => $article->slug]),
                 'type_label' => Article::TYPES[$article->type] ?? ucfirst($article->type),
                 'category_name' => $article->category?->name,
                 'excerpt' => $article->excerpt,
                 'body_html' => $article->renderedBody(),
                 'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
+                'published_at_iso' => $article->published_at?->toAtomString(),
+                'updated_at_iso' => $article->updated_at?->toAtomString(),
                 'noindex' => $article->visibility === Visibility::Unlisted,
             ],
         ]);

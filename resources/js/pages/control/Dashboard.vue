@@ -64,8 +64,11 @@ const breadcrumbs: BreadcrumbItem[] = [
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <Link
                     href="/control/work/projects"
-                    class="rounded-2xl border border-rule bg-paper p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
+                    class="group rounded-3xl border border-rule bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                 >
+                    <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-google-blue-soft">
+                        <span class="h-2 w-2 rounded-full bg-google-blue" aria-hidden="true"></span>
+                    </div>
                     <p class="text-xs font-medium tracking-wider text-ink-muted uppercase">Drafts</p>
                     <p class="mt-2 font-mono text-2xl font-semibold text-ink">{{ props.stats.drafts }}</p>
                     <p class="mt-1 text-xs text-ink-muted">
@@ -75,8 +78,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 
                 <Link
                     href="/control/site/inbox"
-                    class="rounded-2xl border border-rule bg-paper p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
+                    class="group rounded-3xl border border-rule bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                 >
+                    <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-google-green-soft">
+                        <span class="h-2 w-2 rounded-full bg-google-green" aria-hidden="true"></span>
+                    </div>
                     <p class="text-xs font-medium tracking-wider text-ink-muted uppercase">Unread messages</p>
                     <p class="mt-2 font-mono text-2xl font-semibold text-ink">{{ props.stats.unread_messages }}</p>
                     <p class="mt-1 text-xs text-ink-muted">
@@ -86,8 +92,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 
                 <Link
                     href="/control/capabilities/skills"
-                    class="rounded-2xl border border-rule bg-paper p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
+                    class="group rounded-3xl border border-rule bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                 >
+                    <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-google-red-soft">
+                        <span class="h-2 w-2 rounded-full bg-google-red" aria-hidden="true"></span>
+                    </div>
                     <p class="text-xs font-medium tracking-wider text-ink-muted uppercase">Skills missing evidence</p>
                     <p class="mt-2 font-mono text-2xl font-semibold text-ink">{{ props.stats.featured_skills_without_evidence }}</p>
                     <p class="mt-1 text-xs text-ink-muted">
@@ -97,8 +106,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 
                 <Link
                     href="/control/work/projects"
-                    class="rounded-2xl border border-rule bg-paper p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
+                    class="group rounded-3xl border border-rule bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                 >
+                    <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-google-yellow-soft">
+                        <span class="h-2 w-2 rounded-full bg-google-yellow" aria-hidden="true"></span>
+                    </div>
                     <p class="text-xs font-medium tracking-wider text-ink-muted uppercase">Awaiting permission</p>
                     <p class="mt-2 font-mono text-2xl font-semibold text-ink">{{ props.stats.projects_awaiting_permission }}</p>
                     <p class="mt-1 text-xs text-ink-muted">
@@ -106,14 +118,17 @@ const breadcrumbs: BreadcrumbItem[] = [
                     </p>
                 </Link>
 
-                <div class="rounded-2xl border border-rule bg-paper p-5 shadow-xs">
+                <div class="rounded-3xl border border-rule bg-paper p-5 shadow-xs">
+                    <div class="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface-tonal">
+                        <span class="h-2 w-2 rounded-full bg-ink-muted" aria-hidden="true"></span>
+                    </div>
                     <p class="text-xs font-medium tracking-wider text-ink-muted uppercase">Last backup</p>
                     <p class="mt-2 font-mono text-lg font-semibold text-ink">{{ props.stats.last_backup_status || 'Not configured' }}</p>
                     <p class="mt-1 text-xs text-ink-muted">Automated schedule ready</p>
                 </div>
             </div>
 
-            <section class="rounded-2xl border border-rule bg-paper p-6 shadow-xs">
+            <section class="rounded-3xl border border-rule bg-paper p-6 shadow-xs">
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 class="text-sm font-semibold tracking-wider text-ink uppercase">Content completeness checklist</h2>

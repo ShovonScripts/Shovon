@@ -38,7 +38,7 @@
                                 alt="{{ $profile['portrait_alt'] ?? $profile['full_name'] }}"
                                 width="280"
                                 height="280"
-                                class="h-60 w-60 rounded-2xl object-cover"
+                                class="aspect-square w-full max-w-[240px] rounded-2xl object-cover"
                             />
                         @endif
 

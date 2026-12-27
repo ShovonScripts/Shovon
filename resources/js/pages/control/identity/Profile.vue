@@ -189,12 +189,12 @@ const submit = () => {
                         <img
                             :src="props.profile.portrait_url"
                             :alt="props.profile.portrait_alt || props.profile.full_name"
-                            class="h-24 w-24 border border-rule object-cover"
+                            class="h-24 w-24 rounded-2xl border border-rule object-cover"
                         />
                         <div class="flex flex-col gap-2">
                             <p class="text-xs text-ink-muted">Current portrait</p>
                             <label class="inline-flex items-center gap-2 text-xs text-ink">
-                                <input v-model="form.remove_portrait" type="checkbox" class="rounded-md border-rule" />
+                                <input v-model="form.remove_portrait" type="checkbox" class="h-4 w-4 rounded border-rule accent-primary" />
                                 Remove current portrait
                             </label>
                         </div>
