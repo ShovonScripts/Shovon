@@ -6,6 +6,7 @@ use App\Models\Achievement;
 use App\Models\Certification;
 use App\Models\Education;
 use App\Models\Profile;
+use App\Support\MediaHelper;
 use Illuminate\Support\Collection;
 
 class AboutViewModel
@@ -28,6 +29,8 @@ class AboutViewModel
                 $start = $edu->started_on?->format('Y') ?? '';
                 $end = $edu->ended_on?->format('Y') ?? '';
                 $period = trim("{$start} — {$end}", ' —');
+                $logo = $edu->relationLoaded('media') ? $edu->getFirstMedia('logo') : null;
+                $campus = $edu->relationLoaded('media') ? $edu->getFirstMedia('campus') : null;
 
                 return [
                     'institution' => $edu->institution,
@@ -35,6 +38,8 @@ class AboutViewModel
                     'field' => $edu->field,
                     'period' => $period !== '' ? $period : '—',
                     'result' => $edu->result,
+                    'logo' => $logo ? MediaHelper::imagePayload($logo, "{$edu->institution} logo", 512, 512) : null,
+                    'campus' => $campus ? MediaHelper::imagePayload($campus, "{$edu->institution} campus", 1200, 750) : null,
                 ];
             })->values()->all(),
             'certifications' => $certifications->map(fn (Certification $cert): array => [

@@ -22,6 +22,7 @@ class AboutController extends Controller
             ->first();
 
         $educations = Education::query()
+            ->with('media')
             ->published()
             ->orderBy('sort_order')
             ->orderByDesc('started_on')

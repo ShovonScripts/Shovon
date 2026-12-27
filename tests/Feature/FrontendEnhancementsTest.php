@@ -274,7 +274,8 @@ it('paginates public insights, exposes type filters, and serves daily analytics 
         ->assertOk()
         ->assertSee('All formats')
         ->assertSee('Research note')
-        ->assertSee('Page 1')
+        ->assertSee('aria-label="Pagination"', false)
+        ->assertSee('?page=2')
         ->assertSee('Next');
 
     $this->get('/insights?type=research')

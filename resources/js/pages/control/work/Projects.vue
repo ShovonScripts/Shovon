@@ -211,43 +211,19 @@ const editProject = (project: ProjectRow) => {
 };
 
 const submit = () => {
-    const transformPayload = (data: typeof form) => ({
-        project_category_id: data.project_category_id,
+    const transformed = form.transform((data) => ({
+        ...data,
         experience_id: data.experience_id === '' ? null : Number(data.experience_id),
-        title: data.title,
-        slug: data.slug,
-        outcome_line: data.outcome_line,
-        role: data.role,
-        problem: data.problem,
-        constraints: data.constraints,
-        approach: data.approach,
-        contribution: data.contribution,
-        result: data.result,
-        retrospective: data.retrospective,
-        started_on: data.started_on,
-        ended_on: data.ended_on,
-        state: data.state,
-        live_url: data.live_url,
-        repo_url: data.repo_url,
-        permission_status: data.permission_status,
-        is_featured: data.is_featured,
-        status: data.status,
-        visibility: data.visibility,
-        published_at: data.published_at,
-        sort_order: data.sort_order,
-        tool_ids: data.tool_ids,
-    });
+    }));
+    const options = {
+        preserveScroll: true,
+        onSuccess: () => resetForm(),
+    };
 
     if (editingId.value) {
-        form.transform(transformPayload).put(route('control.projects.update', { project: editingId.value }), {
-            preserveScroll: true,
-            onSuccess: () => resetForm(),
-        });
+        transformed.put(route('control.projects.update', { project: editingId.value }), options);
     } else {
-        form.transform(transformPayload).post(route('control.projects.store'), {
-            preserveScroll: true,
-            onSuccess: () => resetForm(),
-        });
+        transformed.post(route('control.projects.store'), options);
     }
 };
 

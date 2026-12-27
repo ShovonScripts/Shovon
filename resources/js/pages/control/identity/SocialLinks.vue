@@ -39,7 +39,7 @@ const form = useForm({
     platform: '',
     url: '',
     sort_order: 0,
-    is_visible: true,
+    is_visible: true as boolean,
 });
 
 useUnsavedChanges(() => form.isDirty);

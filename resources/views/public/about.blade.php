@@ -130,6 +130,8 @@
                             :title="$edu['qualification']"
                             :organization="$edu['institution']"
                             :summary="$edu['result'] ? 'Result: '.$edu['result'] : null"
+                            :logo="$edu['logo']"
+                            :campus="$edu['campus']"
                             data-reveal-delay="{{ $index * 70 }}"
                         />
                     @endforeach

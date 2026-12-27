@@ -205,31 +205,19 @@ const editSkill = (skill: SkillRow) => {
 };
 
 const submit = () => {
-    const transformPayload = (data: typeof form) => ({
-        skill_category_id: data.skill_category_id,
-        name: data.name,
-        slug: data.slug,
+    const transformed = form.transform((data) => ({
+        ...data,
         level: data.level === '' ? null : Number(data.level),
-        started_on: data.started_on,
-        description: data.description,
-        is_featured: data.is_featured,
-        status: data.status,
-        visibility: data.visibility,
-        published_at: data.published_at,
-        sort_order: data.sort_order,
-        tool_ids: data.tool_ids,
-    });
+    }));
+    const options = {
+        preserveScroll: true,
+        onSuccess: () => resetForm(),
+    };
 
     if (editingId.value) {
-        form.transform(transformPayload).put(route('control.skills.update', { skill: editingId.value }), {
-            preserveScroll: true,
-            onSuccess: () => resetForm(),
-        });
+        transformed.put(route('control.skills.update', { skill: editingId.value }), options);
     } else {
-        form.transform(transformPayload).post(route('control.skills.store'), {
-            preserveScroll: true,
-            onSuccess: () => resetForm(),
-        });
+        transformed.post(route('control.skills.store'), options);
     }
 };
 

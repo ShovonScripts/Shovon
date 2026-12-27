@@ -11,6 +11,7 @@ use App\Models\Education;
 use App\Models\Experience;
 use App\Models\Project;
 use App\Models\Skill;
+use App\Support\MediaHelper;
 use App\ViewModels\ProjectViewModel;
 use App\ViewModels\SkillViewModel;
 use Illuminate\Contracts\View\View;
@@ -164,7 +165,9 @@ class PreviewController extends Controller
      */
     private function education(int $id): array
     {
-        $item = Education::query()->findOrFail($id);
+        $item = Education::query()->with('media')->findOrFail($id);
+        $logo = $item->getFirstMedia('logo');
+        $campus = $item->getFirstMedia('campus');
 
         return [
             'eyebrow' => 'Education Preview',
@@ -175,6 +178,8 @@ class PreviewController extends Controller
             'location' => $item->field,
             'body' => $item->result ? "Result: {$item->result}" : null,
             'bullets' => [],
+            'logo' => $logo ? MediaHelper::imagePayload($logo, "{$item->institution} logo", 512, 512) : null,
+            'campus' => $campus ? MediaHelper::imagePayload($campus, "{$item->institution} campus", 1200, 750) : null,
             'isPublic' => $item->isPubliclyVisible(),
         ];
     }

@@ -221,7 +221,7 @@ it('allows owner and editor to manage SEO overrides and redirects, with owner-on
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('control/site/Seo')
-            ->has('pages', 7)
+            ->has('pages', 10)
         );
 
     $this->actingAs($editor)

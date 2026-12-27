@@ -31,6 +31,12 @@ class StoreEducationRequest extends FormRequest
             'visibility' => ['required', Rule::enum(Visibility::class)],
             'published_at' => ['nullable', 'date'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'mimetypes:image/jpeg,image/png,image/webp,image/avif', 'max:8192'],
+            'logo_alt' => ['nullable', 'string', 'max:255'],
+            'remove_logo' => ['nullable', 'boolean'],
+            'campus' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'mimetypes:image/jpeg,image/png,image/webp,image/avif', 'max:8192'],
+            'campus_alt' => ['nullable', 'string', 'max:255'],
+            'remove_campus' => ['nullable', 'boolean'],
         ];
     }
 }

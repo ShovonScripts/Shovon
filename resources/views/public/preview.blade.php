@@ -14,6 +14,8 @@
                     :title="$title"
                     :organization="$subtitle ?: '—'"
                     :summary="$body"
+                    :logo="$logo ?? null"
+                    :campus="$campus ?? null"
                     :items="$bullets"
                 />
             </div>
