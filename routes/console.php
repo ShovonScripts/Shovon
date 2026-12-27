@@ -15,5 +15,9 @@ Schedule::command('model:prune', ['--model' => [LoginEvent::class, ContactMessag
 
 // Backups (docs/11-security-privacy.md): daily database, weekly full (including media), 30-day cleanup
 Schedule::command('backup:clean')->dailyAt('02:30');
-Schedule::command('backup:run', ['--only-db' => true])->dailyAt('03:00');
-Schedule::command('backup:run')->weeklyOn(0, '04:00');
+if (function_exists('proc_open')) {
+    Schedule::command('backup:run', ['--only-db' => true])->dailyAt('03:00');
+    Schedule::command('backup:run')->weeklyOn(0, '04:00');
+} else {
+    Schedule::command('shovon:backup-db --verify')->dailyAt('03:00');
+}

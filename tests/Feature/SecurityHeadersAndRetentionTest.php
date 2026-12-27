@@ -1,8 +1,19 @@
 <?php
 
+use App\Enums\PermissionStatus;
+use App\Enums\PublishStatus;
+use App\Enums\Visibility;
 use App\Models\ContactMessage;
+use App\Models\Profile;
+use App\Models\Project;
+use App\Models\ProjectCategory;
+use App\Models\SiteSetting;
+use App\Models\User;
+use App\Support\PhpDatabaseBackup;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -65,6 +76,69 @@ it('registers daily database backup, weekly full backup, and retention cleanup s
 
     expect($commands)
         ->toContain('model:prune')
-        ->toContain('backup:clean')
-        ->toContain('backup:run');
+        ->toContain('backup:clean');
+
+    if (function_exists('proc_open')) {
+        expect($commands)->toContain('backup:run');
+    } else {
+        expect($commands)->toContain('shovon:backup-db');
+    }
+});
+
+it('sends security headers on auth and /control routes', function () {
+    $owner = User::factory()->owner()->create();
+
+    $this->get('/login')
+        ->assertOk()
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'DENY');
+
+    $this->actingAs($owner)
+        ->get('/control')
+        ->assertOk()
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'DENY')
+        ->assertHeader('Content-Security-Policy-Report-Only');
+});
+
+it('creates a pure-PHP database backup archive, verifies restoration, and surfaces live status on Dashboard', function () {
+    Storage::fake('local');
+
+    $owner = User::factory()->owner()->create();
+    $profile = Profile::factory()->for($owner)->create(['full_name' => 'Sample Owner']);
+    $category = ProjectCategory::query()->create(['name' => 'Web', 'slug' => 'web']);
+
+    Project::query()->create([
+        'profile_id' => $profile->id,
+        'project_category_id' => $category->id,
+        'title' => 'Sample Draft Project',
+        'slug' => 'sample-draft-project',
+        'state' => 'building',
+        'permission_status' => PermissionStatus::Pending->value,
+        'status' => PublishStatus::Draft->value,
+        'visibility' => Visibility::Private->value,
+    ]);
+
+    $this->artisan('shovon:backup-db --verify')
+        ->expectsOutputToContain('Verification passed')
+        ->assertExitCode(0);
+
+    $lastBackup = SiteSetting::getValue('last_backup');
+    expect($lastBackup)->toBeArray()
+        ->and($lastBackup['status'])->toBe('ok')
+        ->and(Storage::disk('local')->exists($lastBackup['path']))->toBeTrue();
+
+    $verification = app(PhpDatabaseBackup::class)->verifyArchive('local', $lastBackup['path']);
+    expect($verification['tables_found'])->toBeGreaterThan(5)
+        ->and($verification['restore_checked'])->toBeTrue();
+
+    $this->actingAs($owner)
+        ->get('/control')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('control/Dashboard')
+            ->where('stats.drafts', 1)
+            ->where('stats.projects_awaiting_permission', 1)
+            ->where('stats.last_backup_status', fn ($val) => is_string($val) && str_starts_with($val, 'Healthy'))
+        );
 });

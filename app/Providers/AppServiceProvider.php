@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\RoleName;
+use App\Listeners\RecordBackupStatus;
 use App\Listeners\RecordLoginEvent;
 use App\Models\Achievement;
 use App\Models\Article;
@@ -40,6 +41,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Backup\Events\BackupHasFailed;
+use Spatie\Backup\Events\BackupWasSuccessful;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -104,5 +107,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, [RecordLoginEvent::class, 'handleLogin']);
         Event::listen(Failed::class, [RecordLoginEvent::class, 'handleFailed']);
         Event::listen(Logout::class, [RecordLoginEvent::class, 'handleLogout']);
+        Event::listen(BackupWasSuccessful::class, [RecordBackupStatus::class, 'handleSuccess']);
+        Event::listen(BackupHasFailed::class, [RecordBackupStatus::class, 'handleFailure']);
     }
 }
