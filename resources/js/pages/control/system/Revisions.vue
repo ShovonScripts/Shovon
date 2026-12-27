@@ -46,15 +46,15 @@ const restore = (rev: RevisionRow) => {
                 description="Automatic snapshots captured before updates to key content records. Restoring saves the current state first."
             />
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
-            <div v-if="props.revisions.data.length === 0" class="border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+            <div v-if="props.revisions.data.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-8 text-center text-sm text-muted-foreground">
                 No revisions recorded yet.
             </div>
 
-            <div v-else class="divide-y divide-border border border-border bg-card">
+            <div v-else class="divide-y divide-rule overflow-hidden rounded-2xl border border-rule bg-paper shadow-xs">
                 <div v-for="rev in props.revisions.data" :key="rev.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-semibold">

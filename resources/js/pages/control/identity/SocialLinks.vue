@@ -69,18 +69,18 @@ const deleteLink = (id: number) => {
         <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Social links" description="External profile links ordered for public display." />
 
-            <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ props.status }}
             </div>
 
-            <div v-if="!props.hasProfile" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+            <div v-if="!props.hasProfile" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 Create your
                 <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link>
                 first before adding social links.
             </div>
 
             <template v-else>
-                <form @submit.prevent="addLink" class="grid grid-cols-1 gap-4 border border-rule bg-paper p-5 md:grid-cols-12 md:items-end">
+                <form @submit.prevent="addLink" class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper shadow-xs p-5 md:grid-cols-12 md:items-end">
                     <div class="grid gap-2 md:col-span-3">
                         <Label for="platform">Platform</Label>
                         <Input id="platform" v-model="form.platform" type="text" placeholder="GitHub" required />
@@ -104,11 +104,11 @@ const deleteLink = (id: number) => {
                     </div>
                 </form>
 
-                <div v-if="props.links.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+                <div v-if="props.links.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                     No social links added yet.
                 </div>
 
-                <ul v-else class="divide-y divide-rule border border-rule bg-paper">
+                <ul v-else class="divide-y divide-rule overflow-hidden rounded-2xl border border-rule bg-paper shadow-xs">
                     <li v-for="link in props.links" :key="link.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <p class="text-sm font-semibold text-ink">

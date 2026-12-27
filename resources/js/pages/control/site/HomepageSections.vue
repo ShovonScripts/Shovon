@@ -148,18 +148,18 @@ const configError = (fieldName: string): string | undefined => {
                     href="/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex h-10 shrink-0 items-center gap-2 border border-border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted"
+                    class="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-rule bg-paper px-5 text-sm font-medium text-ink transition-colors hover:border-primary/40 hover:bg-accent-soft hover:text-accent-hover"
                 >
                     <span>Preview homepage</span>
                     <ExternalLink class="h-4 w-4" />
                 </a>
             </div>
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
-            <div v-if="items.length === 0" class="border border-dashed border-border p-8 text-center">
+            <div v-if="items.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-8 text-center">
                 <h2 class="text-base font-semibold">No homepage sections configured yet</h2>
                 <p class="mt-2 text-sm text-muted-foreground">
                     The public homepage currently uses the built-in default order. Initialize it to customize order, visibility, and headings.
@@ -174,13 +174,13 @@ const configError = (fieldName: string): string | undefined => {
                     <div
                         v-for="(item, index) in items"
                         :key="item.id"
-                        class="flex flex-col gap-3 border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                        class="flex flex-col gap-3 rounded-2xl border border-rule bg-paper shadow-xs p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-mono text-xs text-muted-foreground">{{ index + 1 }}.</span>
                                 <h3 class="text-sm font-semibold">{{ item.label }}</h3>
-                                <span class="border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                                <span class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                                     {{ item.type }}
                                 </span>
                                 <span
@@ -236,20 +236,20 @@ const configError = (fieldName: string): string | undefined => {
                 </div>
 
                 <div class="space-y-6 lg:col-span-4">
-                    <div v-if="editingItem" class="border border-border bg-card p-5">
+                    <div v-if="editingItem" class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                         <h2 class="text-sm font-semibold">Configure: {{ editingItem.label }}</h2>
                         <p class="mt-1 text-xs text-muted-foreground">{{ editingItem.description }}</p>
 
                         <form class="mt-4 space-y-4" @submit.prevent="saveEdit">
                             <label class="flex items-center gap-2 text-sm">
-                                <input v-model="editForm.is_enabled" type="checkbox" class="h-4 w-4 border border-border" />
+                                <input v-model="editForm.is_enabled" type="checkbox" class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
                                 <span>Visible on homepage</span>
                             </label>
 
                             <div v-for="field in editingItem.fields" :key="field.name" class="space-y-1.5">
                                 <template v-if="field.type === 'boolean'">
                                     <label class="flex items-center gap-2 text-sm">
-                                        <input v-model="editForm.config[field.name]" type="checkbox" class="h-4 w-4 border border-border" />
+                                        <input v-model="editForm.config[field.name]" type="checkbox" class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
                                         <span>{{ field.label }}</span>
                                     </label>
                                 </template>
@@ -261,7 +261,7 @@ const configError = (fieldName: string): string | undefined => {
                                         v-model="editForm.config[field.name] as string"
                                         rows="4"
                                         :placeholder="field.placeholder"
-                                        class="w-full border border-input bg-background px-3 py-2 text-sm"
+                                        class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                     />
                                 </template>
 
@@ -296,7 +296,7 @@ const configError = (fieldName: string): string | undefined => {
                         </form>
                     </div>
 
-                    <div class="border border-border bg-card p-5">
+                    <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                         <h2 class="text-sm font-semibold">Add section</h2>
                         <div class="mt-3 space-y-3">
                             <div class="space-y-1.5">
@@ -304,7 +304,7 @@ const configError = (fieldName: string): string | undefined => {
                                 <select
                                     id="new-section-type"
                                     v-model="selectedNewType"
-                                    class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                 >
                                     <option v-for="entry in catalog" :key="entry.key" :value="entry.key">
                                         {{ entry.label }}

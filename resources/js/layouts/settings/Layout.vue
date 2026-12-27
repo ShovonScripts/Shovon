@@ -28,17 +28,22 @@ const currentPath = window.location.pathname;
 </script>
 
 <template>
-    <div class="px-4 py-6">
-        <Heading title="Settings" description="Manage your profile and account settings" />
+    <div class="mx-auto w-full max-w-5xl p-4 md:p-6">
+        <Heading title="Settings" description="Manage your profile and account security" />
 
-        <div class="flex flex-col space-y-8 md:space-y-0 lg:flex-row lg:space-y-0 lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
-                <nav class="flex flex-col space-y-1 space-x-0">
+        <div class="mt-4 flex flex-col gap-6 lg:flex-row lg:gap-10">
+            <aside class="w-full lg:w-52">
+                <nav class="flex flex-row flex-wrap gap-1.5 lg:flex-col">
                     <Button
                         v-for="item in sidebarNavItems"
                         :key="item.href"
                         variant="ghost"
-                        :class="['w-full justify-start', { 'bg-muted': currentPath === item.href }]"
+                        :class="[
+                            'justify-start rounded-full px-4',
+                            currentPath === item.href
+                                ? 'bg-accent-soft font-semibold text-accent-hover hover:bg-accent-soft hover:text-accent-hover'
+                                : 'text-ink-muted hover:bg-surface-tonal hover:text-ink',
+                        ]"
                         as-child
                     >
                         <Link :href="item.href">
@@ -48,11 +53,13 @@ const currentPath = window.location.pathname;
                 </nav>
             </aside>
 
-            <Separator class="my-6 md:hidden" />
+            <Separator class="lg:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
-                    <slot />
+            <div class="flex-1">
+                <section class="rounded-2xl border border-rule bg-paper p-6 shadow-xs">
+                    <div class="max-w-xl space-y-10">
+                        <slot />
+                    </div>
                 </section>
             </div>
         </div>

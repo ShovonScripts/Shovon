@@ -76,9 +76,9 @@ const deleteTool = (id: number) => {
         <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Tools" description="Frameworks, software, and platforms attached to skills and projects." />
 
-            <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">{{ props.status }}</div>
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">{{ props.status }}</div>
 
-            <form @submit.prevent="submit" class="grid grid-cols-1 gap-4 border border-rule bg-paper p-5 md:grid-cols-12 md:items-end">
+            <form @submit.prevent="submit" class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper shadow-xs p-5 md:grid-cols-12 md:items-end">
                 <div class="grid gap-2 md:col-span-4">
                     <Label for="tool_name">Name</Label>
                     <Input id="tool_name" v-model="form.name" type="text" required />
@@ -95,9 +95,9 @@ const deleteTool = (id: number) => {
                 </div>
             </form>
 
-            <div v-if="props.tools.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">No tools added yet.</div>
+            <div v-if="props.tools.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">No tools added yet.</div>
 
-            <ul v-else class="divide-y divide-rule border border-rule bg-paper">
+            <ul v-else class="divide-y divide-rule overflow-hidden rounded-2xl border border-rule bg-paper shadow-xs">
                 <li v-for="tool in props.tools" :key="tool.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="font-semibold text-ink">{{ tool.name }}</p>

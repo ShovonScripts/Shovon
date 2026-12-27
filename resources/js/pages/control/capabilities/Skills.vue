@@ -221,16 +221,16 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
         <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Skills" description="Manage capabilities, honest proficiency levels, tools, and linked evidence." />
 
-            <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">{{ props.status }}</div>
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">{{ props.status }}</div>
 
-            <div v-if="props.categories.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+            <div v-if="props.categories.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 Create a
                 <Link href="/control/capabilities/categories" class="font-medium text-accent-hover underline underline-offset-4">skill category</Link>
                 first.
             </div>
 
             <template v-else>
-                <form @submit.prevent="submit" class="space-y-4 border border-rule bg-paper p-5">
+                <form @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5">
                     <h2 class="text-sm font-semibold text-ink">{{ editingId ? 'Edit skill' : 'Add skill' }}</h2>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -240,7 +240,7 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                                 id="skill_cat"
                                 v-model="form.skill_category_id"
                                 required
-                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             >
                                 <option v-for="cat in props.categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
                             </select>
@@ -258,7 +258,7 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                             <select
                                 id="skill_level"
                                 v-model="form.level"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             >
                                 <option value="">No level set</option>
                                 <option v-for="opt in props.levelOptions" :key="opt.value" :value="opt.value">
@@ -280,7 +280,7 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                             id="skill_desc"
                             v-model="form.description"
                             rows="2"
-                            class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                            class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                         />
                     </div>
 
@@ -300,7 +300,7 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                             <select
                                 id="skill_status"
                                 v-model="form.status"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             >
                                 <option value="draft">Draft</option>
                                 <option v-if="props.canPublish" value="published">Published</option>
@@ -312,7 +312,7 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                             <select
                                 id="skill_vis"
                                 v-model="form.visibility"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             >
                                 <option value="private">Private</option>
                                 <option value="unlisted">Unlisted</option>
@@ -336,10 +336,10 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                     </div>
                 </form>
 
-                <div v-if="props.skills.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">No skills added yet.</div>
+                <div v-if="props.skills.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">No skills added yet.</div>
 
                 <div v-else class="space-y-4">
-                    <article v-for="skill in props.skills" :key="skill.id" class="space-y-3 border border-rule bg-paper p-5">
+                    <article v-for="skill in props.skills" :key="skill.id" class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-5">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div>
                                 <p class="font-semibold text-ink">
@@ -412,14 +412,14 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                         <form
                             v-if="linkingSkillId === skill.id"
                             @submit.prevent="linkEvidence(skill.id)"
-                            class="space-y-3 border border-rule bg-paper-muted p-4"
+                            class="space-y-3 rounded-2xl border border-rule bg-paper-muted p-4"
                         >
                             <p class="text-xs font-semibold tracking-wider text-ink uppercase">Attach evidence</p>
 
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                 <select
                                     v-model="evidenceFilterType"
-                                    class="h-10 rounded-xl border border-rule bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
+                                    class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-xs text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                 >
                                     <option value="">All types</option>
                                     <option value="project">Projects</option>
@@ -433,7 +433,7 @@ const unlinkEvidence = (skillId: number, evidenceId: number) => {
                             <select
                                 v-model="selectedTargetKey"
                                 required
-                                class="h-10 w-full rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             >
                                 <option value="">Select an item...</option>
                                 <option v-for="t in filteredTargets" :key="`${t.type}:${t.id}`" :value="`${t.type}:${t.id}`">

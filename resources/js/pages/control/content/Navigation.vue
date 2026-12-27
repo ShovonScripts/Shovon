@@ -60,20 +60,20 @@ const remove = (item: NavRow) => {
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <Heading title="Navigation" description="Manage custom header and footer navigation links." />
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div class="space-y-3 lg:col-span-7">
-                    <div v-if="items.length === 0" class="border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                    <div v-if="items.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-6 text-center text-sm text-muted-foreground">
                         No custom navigation links yet. The site uses automatic links for pages with published content.
                     </div>
-                    <div v-for="item in items" :key="item.id" class="flex items-center justify-between gap-4 border border-border bg-card p-4">
+                    <div v-for="item in items" :key="item.id" class="flex items-center justify-between gap-4 rounded-2xl border border-rule bg-paper shadow-xs p-4">
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-semibold">
                                 {{ item.label }}
-                                <span class="ml-1.5 border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase">
+                                <span class="ml-1.5 rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase">
                                     {{ item.location }}
                                 </span>
                             </p>
@@ -91,11 +91,11 @@ const remove = (item: NavRow) => {
                 </div>
 
                 <div class="lg:col-span-5">
-                    <form class="space-y-3 border border-border bg-card p-5" @submit.prevent="add">
+                    <form class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-5" @submit.prevent="add">
                         <h2 class="text-sm font-semibold">Add link</h2>
                         <div class="space-y-1">
                             <Label for="nav-loc" class="text-xs">Location</Label>
-                            <select id="nav-loc" v-model="form.location" class="h-10 w-full border border-input bg-background px-3 text-sm">
+                            <select id="nav-loc" v-model="form.location" class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none">
                                 <option value="header">Header</option>
                                 <option value="footer">Footer</option>
                             </select>

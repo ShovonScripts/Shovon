@@ -30,7 +30,7 @@ const csvDatasets = [
             <Heading title="Data export" description="Download a portable copy of your profile data in JSON or CSV format. Owner access only." />
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <section class="border border-border bg-card p-6">
+                <section class="rounded-2xl border border-rule bg-paper shadow-xs p-6">
                     <h2 class="text-sm font-semibold">Full JSON archive</h2>
                     <p class="mt-2 text-xs text-muted-foreground">
                         Includes profile, social links, experiences, education, certifications, achievements, skills, projects, articles, and creative
@@ -45,7 +45,7 @@ const csvDatasets = [
                     </a>
                 </section>
 
-                <section class="border border-border bg-card p-6">
+                <section class="rounded-2xl border border-rule bg-paper shadow-xs p-6">
                     <h2 class="text-sm font-semibold">CSV datasets</h2>
                     <p class="mt-2 text-xs text-muted-foreground">Export individual tables for spreadsheets or external review.</p>
                     <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -53,7 +53,7 @@ const csvDatasets = [
                             v-for="ds in csvDatasets"
                             :key="ds.key"
                             :href="`${route('control.system.export.csv')}?dataset=${ds.key}`"
-                            class="inline-flex h-10 items-center justify-between border border-input bg-background px-3 text-xs font-medium hover:bg-muted"
+                            class="inline-flex h-10 items-center justify-between rounded-xl border border-rule bg-paper px-4 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-accent-soft hover:text-accent-hover"
                         >
                             <span>{{ ds.label }} ({{ props.counts[ds.key] ?? 0 }})</span>
                             <Download class="h-3.5 w-3.5" />

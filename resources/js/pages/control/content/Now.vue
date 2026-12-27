@@ -47,18 +47,18 @@ const submit = () => {
                     href="/now"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex h-9 items-center gap-1.5 border border-input bg-background px-3 text-xs font-medium hover:bg-muted"
+                    class="inline-flex h-9 items-center gap-1.5 rounded-full border border-rule bg-paper px-4 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-accent-soft hover:text-accent-hover"
                 >
                     <span>View /now</span>
                     <ExternalLink class="h-3.5 w-3.5" />
                 </a>
             </div>
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
-            <form class="max-w-3xl space-y-4 border border-border bg-card p-5" @submit.prevent="submit">
+            <form class="max-w-3xl space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5" @submit.prevent="submit">
                 <div class="space-y-1.5">
                     <Label for="now-title">Heading</Label>
                     <Input id="now-title" v-model="form.title" type="text" required />
@@ -78,7 +78,7 @@ const submit = () => {
                 </div>
 
                 <label class="flex items-center gap-2 text-sm">
-                    <input v-model="form.is_published" type="checkbox" class="h-4 w-4 border border-border" />
+                    <input v-model="form.is_published" type="checkbox" class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
                     <span>Publish /now publicly</span>
                 </label>
 

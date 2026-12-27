@@ -94,11 +94,11 @@ const submit = () => {
         <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Profile" description="Master identity, headline, bios, location, availability, and portrait photo." />
 
-            <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ props.status }}
             </div>
 
-            <form @submit.prevent="submit" class="space-y-8 border border-rule bg-paper p-5 md:p-6">
+            <form @submit.prevent="submit" class="space-y-8 rounded-2xl border border-rule bg-paper shadow-xs p-5 md:p-6">
                 <section class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div class="grid gap-2">
                         <Label for="full_name">Full name</Label>
@@ -132,7 +132,7 @@ const submit = () => {
                             id="short_bio"
                             v-model="form.short_bio"
                             rows="3"
-                            class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                            class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                         />
                         <InputError :message="form.errors.short_bio" />
                     </div>
@@ -143,7 +143,7 @@ const submit = () => {
                             id="long_bio"
                             v-model="form.long_bio"
                             rows="6"
-                            class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                            class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                         />
                         <InputError :message="form.errors.long_bio" />
                     </div>
@@ -185,7 +185,7 @@ const submit = () => {
                     <h2 class="text-sm font-semibold text-ink">Portrait photo</h2>
                     <p class="text-xs text-ink-muted">JPEG, PNG, WebP, or AVIF up to 8 MB. SVG uploads are not allowed.</p>
 
-                    <div v-if="props.profile?.portrait_url" class="flex items-start gap-4 border border-rule bg-paper-muted p-4">
+                    <div v-if="props.profile?.portrait_url" class="flex items-start gap-4 rounded-2xl border border-rule bg-paper-muted p-4">
                         <img
                             :src="props.profile.portrait_url"
                             :alt="props.profile.portrait_alt || props.profile.full_name"

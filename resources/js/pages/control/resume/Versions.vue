@@ -88,13 +88,13 @@ const retryPdf = (version: VersionRow) => {
                 description="Freeze immutable JSON snapshots and generate ATS-friendly A4 PDFs. Existing versions never change when you edit your profile."
             />
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div class="lg:col-span-8">
-                    <div v-if="versions.length === 0" class="border border-dashed border-border p-8 text-center">
+                    <div v-if="versions.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-8 text-center">
                         <h2 class="text-base font-semibold">No frozen versions yet</h2>
                         <p class="mt-2 text-sm text-muted-foreground">
                             Create a version snapshot on the right to freeze the current profile data and generate its PDF.
@@ -102,25 +102,25 @@ const retryPdf = (version: VersionRow) => {
                     </div>
 
                     <div v-else class="space-y-3">
-                        <div v-for="ver in versions" :key="ver.id" class="border border-border bg-card p-4">
+                        <div v-for="ver in versions" :key="ver.id" class="rounded-2xl border border-rule bg-paper shadow-xs p-4">
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="text-sm font-semibold">{{ ver.variant_name }}</span>
-                                        <span class="border border-border px-1.5 py-0.5 font-mono text-xs">v{{ ver.version }}</span>
+                                        <span class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-xs">v{{ ver.version }}</span>
                                         <span
                                             v-if="ver.is_public"
-                                            class="bg-foreground px-1.5 py-0.5 text-[10px] font-semibold text-background uppercase"
+                                            class="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-semibold text-primary-foreground uppercase"
                                         >
                                             Public
                                         </span>
                                         <span
-                                            class="border px-1.5 py-0.5 font-mono text-[10px] uppercase"
+                                            class="rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase"
                                             :class="{
-                                                'border-border text-muted-foreground':
+                                                'border-rule bg-paper-muted text-ink-muted':
                                                     ver.pdf_status === 'pending' || ver.pdf_status === 'generating',
-                                                'border-foreground/30 text-foreground': ver.pdf_status === 'ready',
-                                                'border-destructive/50 text-destructive': ver.pdf_status === 'failed',
+                                                'border-google-green/40 bg-google-green-soft text-ink': ver.pdf_status === 'ready',
+                                                'border-destructive/50 bg-google-red-soft text-destructive': ver.pdf_status === 'failed',
                                             }"
                                         >
                                             PDF: {{ ver.pdf_status }}
@@ -135,7 +135,7 @@ const retryPdf = (version: VersionRow) => {
 
                                     <p
                                         v-if="ver.profile_changed_since"
-                                        class="mt-2 inline-flex items-center gap-1.5 border border-border bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+                                        class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-muted px-3 py-0.5 text-[11px] text-ink-muted"
                                     >
                                         <AlertTriangle class="h-3 w-3" />
                                         Profile changed since this version
@@ -170,7 +170,7 @@ const retryPdf = (version: VersionRow) => {
                 </div>
 
                 <div class="lg:col-span-4">
-                    <div class="border border-border bg-card p-5">
+                    <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                         <h2 class="text-sm font-semibold">Create new version</h2>
                         <form class="mt-4 space-y-4" @submit.prevent="createVersion">
                             <div class="space-y-1.5">
@@ -178,7 +178,7 @@ const retryPdf = (version: VersionRow) => {
                                 <select
                                     id="ver-variant"
                                     v-model="form.variant_id"
-                                    class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                     required
                                 >
                                     <option v-for="variant in props.variants" :key="variant.id" :value="variant.id">
@@ -194,7 +194,7 @@ const retryPdf = (version: VersionRow) => {
                             </div>
 
                             <label class="flex items-center gap-2 text-sm">
-                                <input v-model="form.make_public" type="checkbox" class="h-4 w-4 border border-border" />
+                                <input v-model="form.make_public" type="checkbox" class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
                                 <span>Mark as public version for this variant</span>
                             </label>
 
@@ -207,7 +207,7 @@ const retryPdf = (version: VersionRow) => {
                                     {{ selectedVariant.non_public_count === 1 ? 'item' : 'items' }}.
                                 </p>
                                 <label class="flex items-start gap-2">
-                                    <input v-model="form.confirm_non_public" type="checkbox" class="mt-0.5 h-4 w-4 border border-border" />
+                                    <input v-model="form.confirm_non_public" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
                                     <span>I confirm including these items in a public resume version.</span>
                                 </label>
                                 <InputError :message="form.errors.confirm_non_public" />

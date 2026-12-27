@@ -136,16 +136,16 @@ const deleteItem = (id: number) => {
         <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Experience" description="Work history, responsibilities, and verified outcomes." />
 
-            <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ props.status }}
             </div>
 
-            <div v-if="!props.hasProfile" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+            <div v-if="!props.hasProfile" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 Create your <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">profile</Link> first.
             </div>
 
             <template v-else>
-                <form @submit.prevent="submit" class="space-y-4 border border-rule bg-paper p-5">
+                <form @submit.prevent="submit" class="space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5">
                     <h2 class="text-sm font-semibold text-ink">{{ editingId ? 'Edit experience' : 'Add experience' }}</h2>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -193,7 +193,7 @@ const deleteItem = (id: number) => {
                             id="exp_summary"
                             v-model="form.summary"
                             rows="3"
-                            class="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                            class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                         />
                         <InputError :message="form.errors.summary" />
                     </div>
@@ -211,7 +211,7 @@ const deleteItem = (id: number) => {
                         <div v-for="(row, index) in form.responsibilities" :key="index" class="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <select
                                 v-model="row.type"
-                                class="rounded-xl border border-rule bg-paper px-2 py-2 text-xs text-ink focus:border-ink focus:outline-none"
+                                class="rounded-xl border border-rule bg-paper px-3 py-2 text-xs text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             >
                                 <option value="responsibility">Responsibility</option>
                                 <option value="outcome">Outcome</option>
@@ -227,7 +227,7 @@ const deleteItem = (id: number) => {
                             <select
                                 id="exp_status"
                                 v-model="form.status"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             >
                                 <option value="draft">Draft</option>
                                 <option v-if="props.canPublish" value="published">Published</option>
@@ -239,7 +239,7 @@ const deleteItem = (id: number) => {
                             <select
                                 id="exp_visibility"
                                 v-model="form.visibility"
-                                class="h-10 rounded-xl border border-rule bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                                class="h-10 rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             >
                                 <option value="private">Private</option>
                                 <option value="unlisted">Unlisted</option>
@@ -258,11 +258,11 @@ const deleteItem = (id: number) => {
                     </div>
                 </form>
 
-                <div v-if="props.items.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+                <div v-if="props.items.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                     No experience entries added yet.
                 </div>
 
-                <ul v-else class="divide-y divide-rule border border-rule bg-paper">
+                <ul v-else class="divide-y divide-rule overflow-hidden rounded-2xl border border-rule bg-paper shadow-xs">
                     <li v-for="item in props.items" :key="item.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                         <div>
                             <p class="font-semibold text-ink">{{ item.title }} — {{ item.organization }}</p>

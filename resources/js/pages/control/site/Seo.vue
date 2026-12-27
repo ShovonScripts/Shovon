@@ -85,7 +85,7 @@ const deleteRedirect = (item: RedirectRow) => {
                         href="/sitemap.xml"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-9 items-center gap-1.5 border border-input bg-background px-3 text-xs font-medium hover:bg-muted"
+                        class="inline-flex h-9 items-center gap-1.5 rounded-full border border-rule bg-paper px-4 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-accent-soft hover:text-accent-hover"
                     >
                         <span>sitemap.xml</span>
                         <ExternalLink class="h-3.5 w-3.5" />
@@ -94,7 +94,7 @@ const deleteRedirect = (item: RedirectRow) => {
                         href="/robots.txt"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-9 items-center gap-1.5 border border-input bg-background px-3 text-xs font-medium hover:bg-muted"
+                        class="inline-flex h-9 items-center gap-1.5 rounded-full border border-rule bg-paper px-4 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-accent-soft hover:text-accent-hover"
                     >
                         <span>robots.txt</span>
                         <ExternalLink class="h-3.5 w-3.5" />
@@ -102,7 +102,7 @@ const deleteRedirect = (item: RedirectRow) => {
                 </div>
             </div>
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
@@ -112,7 +112,7 @@ const deleteRedirect = (item: RedirectRow) => {
                     <form
                         v-for="page in props.pages"
                         :key="page.page_key"
-                        class="space-y-3 border border-border bg-card p-4"
+                        class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-4"
                         @submit.prevent="savePage(page)"
                     >
                         <div class="flex items-center justify-between">
@@ -148,7 +148,7 @@ const deleteRedirect = (item: RedirectRow) => {
 
                         <div class="flex items-center justify-between pt-1">
                             <label class="flex items-center gap-2 text-xs">
-                                <input v-model="page.noindex" type="checkbox" class="h-4 w-4 border border-border" />
+                                <input v-model="page.noindex" type="checkbox" class="h-4 w-4 rounded border-rule text-primary focus:ring-primary/30" />
                                 <span>noindex</span>
                             </label>
                             <Button type="submit" size="sm" variant="outline">Save</Button>
@@ -162,13 +162,13 @@ const deleteRedirect = (item: RedirectRow) => {
                     <h2 class="text-base font-semibold">Redirects</h2>
                     <p v-if="redirects.length === 0" class="mt-2 text-sm text-muted-foreground">No redirects configured yet.</p>
 
-                    <div v-else class="mt-3 divide-y divide-border border border-border bg-card">
+                    <div v-else class="mt-3 divide-y divide-rule overflow-hidden rounded-2xl border border-rule bg-paper shadow-xs">
                         <div v-for="item in redirects" :key="item.id" class="flex items-center justify-between gap-4 p-3">
                             <div class="min-w-0 flex-1 font-mono text-xs">
                                 <span class="font-semibold">{{ item.from_path }}</span>
                                 <span class="mx-2 text-muted-foreground">&rarr;</span>
                                 <span>{{ item.to_path }}</span>
-                                <span class="ml-2 border border-border px-1.5 py-0.5 text-[10px]">{{ item.code }}</span>
+                                <span class="ml-2 rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 text-[10px]">{{ item.code }}</span>
                             </div>
                             <Button
                                 v-if="canDelete"
@@ -185,7 +185,7 @@ const deleteRedirect = (item: RedirectRow) => {
                 </div>
 
                 <div class="lg:col-span-5">
-                    <form class="space-y-3 border border-border bg-card p-5" @submit.prevent="addRedirect">
+                    <form class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-5" @submit.prevent="addRedirect">
                         <h3 class="text-sm font-semibold">Add redirect</h3>
 
                         <div class="space-y-1">
@@ -205,7 +205,7 @@ const deleteRedirect = (item: RedirectRow) => {
                             <select
                                 id="redir-code"
                                 v-model.number="redirectForm.code"
-                                class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             >
                                 <option :value="301">301 (Permanent)</option>
                                 <option :value="302">302 (Temporary)</option>

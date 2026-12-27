@@ -144,7 +144,7 @@ const removeItem = (item: ResumeItemRow) => {
                         :href="route('control.resume-variants.preview', { resumeVariant: variant.id })"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-9 items-center gap-1.5 border border-input bg-background px-3 text-xs font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                        class="inline-flex h-9 items-center gap-1.5 rounded-full border border-rule bg-paper px-4 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-accent-soft hover:text-accent-hover"
                     >
                         <ExternalLink class="h-3.5 w-3.5" />
                         Live preview
@@ -155,7 +155,7 @@ const removeItem = (item: ResumeItemRow) => {
                 </div>
             </div>
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
@@ -172,7 +172,7 @@ const removeItem = (item: ResumeItemRow) => {
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div class="lg:col-span-4">
-                    <div class="border border-border bg-card p-5">
+                    <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                         <h2 class="text-sm font-semibold">Variant settings</h2>
                         <form class="mt-4 space-y-4" @submit.prevent="saveMeta">
                             <div class="space-y-1.5">
@@ -199,7 +199,7 @@ const removeItem = (item: ResumeItemRow) => {
                                     id="edit-summary"
                                     v-model="metaForm.summary"
                                     rows="5"
-                                    class="w-full border border-input bg-background px-3 py-2 text-sm"
+                                    class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                 />
                                 <InputError :message="metaForm.errors.summary" />
                             </div>
@@ -209,7 +209,7 @@ const removeItem = (item: ResumeItemRow) => {
                                 <select
                                     id="edit-visibility"
                                     v-model="metaForm.visibility"
-                                    class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                 >
                                     <option value="private">Private</option>
                                     <option value="unlisted">Unlisted</option>
@@ -223,7 +223,7 @@ const removeItem = (item: ResumeItemRow) => {
                                 <select
                                     id="edit-template"
                                     v-model="metaForm.template"
-                                    class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                 >
                                     <option v-for="(label, key) in props.templates" :key="key" :value="key">
                                         {{ label }}
@@ -238,7 +238,7 @@ const removeItem = (item: ResumeItemRow) => {
                 </div>
 
                 <div class="space-y-6 lg:col-span-8">
-                    <div v-for="(sectionLabel, sectionKey) in props.sections" :key="sectionKey" class="border border-border bg-card p-5">
+                    <div v-for="(sectionLabel, sectionKey) in props.sections" :key="sectionKey" class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                         <div class="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
                             <h2 class="text-sm font-semibold">
                                 {{ sectionLabel }}
@@ -283,7 +283,7 @@ const removeItem = (item: ResumeItemRow) => {
                                             </span>
                                             <span
                                                 v-if="item.override_text"
-                                                class="border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground uppercase"
+                                                class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 text-[10px] text-muted-foreground uppercase"
                                             >
                                                 Custom text
                                             </span>

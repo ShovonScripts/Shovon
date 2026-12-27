@@ -68,19 +68,19 @@ const deleteVariant = (variant: VariantRow) => {
                 description="Create targeted resumes from your single master profile. Each variant picks items, order, and optional wording."
             />
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
-            <div v-if="!hasProfile" class="border border-border bg-muted p-4 text-sm">
+            <div v-if="!hasProfile" class="rounded-2xl border border-rule bg-paper-muted p-4 text-sm text-ink-muted">
                 Please create your profile in
-                <Link href="/control/identity/profile" class="underline">Identity → Profile</Link>
+                <Link href="/control/identity/profile" class="font-medium text-accent-hover underline underline-offset-4">Identity → Profile</Link>
                 before creating resume variants.
             </div>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div class="lg:col-span-7">
-                    <div v-if="items.length === 0" class="border border-dashed border-border p-8 text-center">
+                    <div v-if="items.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-8 text-center">
                         <h2 class="text-base font-semibold">No resume variants yet</h2>
                         <p class="mt-2 text-sm text-muted-foreground">
                             Create your first targeted variant on the right (for example: Full-Stack Developer, Digital Systems &amp; Product, or
@@ -92,12 +92,12 @@ const deleteVariant = (variant: VariantRow) => {
                         <div
                             v-for="variant in items"
                             :key="variant.id"
-                            class="flex flex-col gap-3 border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                            class="flex flex-col gap-3 rounded-2xl border border-rule bg-paper shadow-xs p-4 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h3 class="text-sm font-semibold">{{ variant.name }}</h3>
-                                    <span class="border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground uppercase">
+                                    <span class="rounded-full border border-rule bg-paper-muted px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground uppercase">
                                         {{ variant.visibility }}
                                     </span>
                                     <span class="font-mono text-xs text-muted-foreground">
@@ -119,7 +119,7 @@ const deleteVariant = (variant: VariantRow) => {
                                     :href="route('control.resume-variants.preview', { resumeVariant: variant.id })"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex h-8 items-center border border-input bg-background px-3 text-xs font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                                    class="inline-flex h-8 items-center rounded-full border border-rule bg-paper px-3.5 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-accent-soft hover:text-accent-hover"
                                 >
                                     <ExternalLink class="mr-1.5 h-3.5 w-3.5" />
                                     Preview
@@ -145,7 +145,7 @@ const deleteVariant = (variant: VariantRow) => {
                 </div>
 
                 <div class="lg:col-span-5">
-                    <div class="border border-border bg-card p-5">
+                    <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                         <h2 class="text-sm font-semibold">New resume variant</h2>
                         <form class="mt-4 space-y-4" @submit.prevent="submit">
                             <div class="space-y-1.5">
@@ -178,7 +178,7 @@ const deleteVariant = (variant: VariantRow) => {
                                     v-model="form.summary"
                                     rows="4"
                                     placeholder="Concise summary tailored to this role..."
-                                    class="w-full border border-input bg-background px-3 py-2 text-sm"
+                                    class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                 />
                                 <InputError :message="form.errors.summary" />
                             </div>
@@ -189,7 +189,7 @@ const deleteVariant = (variant: VariantRow) => {
                                     <select
                                         id="variant-visibility"
                                         v-model="form.visibility"
-                                        class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                        class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                     >
                                         <option value="private">Private</option>
                                         <option value="unlisted">Unlisted</option>
@@ -203,7 +203,7 @@ const deleteVariant = (variant: VariantRow) => {
                                     <select
                                         id="variant-template"
                                         v-model="form.template"
-                                        class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                        class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                     >
                                         <option v-for="(label, key) in props.templates" :key="key" :value="key">
                                             {{ label }}

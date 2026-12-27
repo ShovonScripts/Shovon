@@ -112,11 +112,11 @@ const formatSize = (bytes: number) => {
         <div class="flex flex-col gap-6 p-4 md:p-6">
             <Heading title="Media library" description="Private by default. Images up to 8 MB, PDFs up to 15 MB. SVG uploads are blocked." />
 
-            <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ props.status }}
             </div>
 
-            <form @submit.prevent="upload" class="grid grid-cols-1 gap-4 border border-rule bg-paper p-5 md:grid-cols-12 md:items-end">
+            <form @submit.prevent="upload" class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper shadow-xs p-5 md:grid-cols-12 md:items-end">
                 <div class="grid gap-2 md:col-span-5">
                     <Label for="media_file">File (JPEG, PNG, WebP, AVIF, PDF)</Label>
                     <input
@@ -146,12 +146,12 @@ const formatSize = (bytes: number) => {
                 <Button type="submit" variant="outline">Search</Button>
             </form>
 
-            <div v-if="props.media.data.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+            <div v-if="props.media.data.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 No media files uploaded yet.
             </div>
 
             <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <article v-for="item in props.media.data" :key="item.id" class="flex flex-col border border-rule bg-paper p-4">
+                <article v-for="item in props.media.data" :key="item.id" class="flex flex-col rounded-2xl border border-rule bg-paper shadow-xs p-4">
                     <div class="flex h-36 items-center justify-center overflow-hidden border border-rule bg-paper-muted">
                         <img v-if="item.is_image" :src="item.preview_url" :alt="item.alt || item.name" class="h-full w-full object-cover" />
                         <span v-else class="font-mono text-xs text-ink-muted uppercase">{{ item.mime_type }}</span>

@@ -55,11 +55,11 @@ const breadcrumbs: BreadcrumbItem[] = [
                 </Button>
             </div>
 
-            <div v-if="props.events.data.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+            <div v-if="props.events.data.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 No login attempts recorded yet.
             </div>
 
-            <div v-else class="overflow-x-auto border border-rule bg-paper">
+            <div v-else class="overflow-x-auto rounded-2xl border border-rule bg-paper shadow-xs">
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-rule bg-paper-muted text-xs font-semibold tracking-wider text-ink-muted uppercase">
                         <tr>

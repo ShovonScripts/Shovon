@@ -10,11 +10,11 @@ defineProps<Props>();
 </script>
 
 <template>
-    <div class="mb-8 space-y-0.5">
-        <h2 class="text-xl font-semibold tracking-tight">{{ title }}</h2>
-        <p v-if="description" class="text-sm text-muted-foreground">
+    <div class="mb-2 space-y-1">
+        <h1 class="font-display text-2xl font-bold tracking-tight text-ink sm:text-[26px]">{{ title }}</h1>
+        <p v-if="description" class="text-sm text-ink-muted">
             {{ description }}
         </p>
     </div>
-    <Separator class="my-6" />
+    <Separator class="my-4 bg-rule" />
 </template>

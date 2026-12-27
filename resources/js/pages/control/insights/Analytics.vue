@@ -32,15 +32,15 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <div class="flex gap-2">
                     <Link
                         href="/control/insights/analytics?days=30"
-                        class="inline-flex h-9 items-center border px-3 text-xs font-medium"
-                        :class="props.days === 30 ? 'border-foreground bg-foreground text-background' : 'border-border hover:bg-muted'"
+                        class="inline-flex h-9 items-center rounded-full border px-4 text-xs font-medium transition-colors"
+                        :class="props.days === 30 ? 'border-primary bg-primary text-primary-foreground shadow-xs' : 'border-rule bg-paper text-ink hover:bg-accent-soft hover:text-accent-hover'"
                     >
                         30 days
                     </Link>
                     <Link
                         href="/control/insights/analytics?days=90"
-                        class="inline-flex h-9 items-center border px-3 text-xs font-medium"
-                        :class="props.days === 90 ? 'border-foreground bg-foreground text-background' : 'border-border hover:bg-muted'"
+                        class="inline-flex h-9 items-center rounded-full border px-4 text-xs font-medium transition-colors"
+                        :class="props.days === 90 ? 'border-primary bg-primary text-primary-foreground shadow-xs' : 'border-rule bg-paper text-ink hover:bg-accent-soft hover:text-accent-hover'"
                     >
                         90 days
                     </Link>
@@ -48,18 +48,18 @@ const breadcrumbs: BreadcrumbItem[] = [
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div class="border border-border bg-card p-5">
+                <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                     <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Page views ({{ props.days }}d)</p>
                     <p class="mt-2 font-mono text-3xl font-bold">{{ props.totalViews }}</p>
                 </div>
-                <div class="border border-border bg-card p-5">
+                <div class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                     <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Resume downloads ({{ props.days }}d)</p>
                     <p class="mt-2 font-mono text-3xl font-bold">{{ props.totalDownloads }}</p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <section class="border border-border bg-card p-5">
+                <section class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                     <h2 class="text-sm font-semibold">Top pages</h2>
                     <p v-if="props.topPages.length === 0" class="mt-3 text-xs text-muted-foreground">No page views recorded yet.</p>
                     <ul v-else class="mt-3 divide-y divide-border text-sm">
@@ -70,7 +70,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                     </ul>
                 </section>
 
-                <section class="border border-border bg-card p-5">
+                <section class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                     <h2 class="text-sm font-semibold">Referrer domains</h2>
                     <p v-if="props.topReferrers.length === 0" class="mt-3 text-xs text-muted-foreground">No external referrers yet.</p>
                     <ul v-else class="mt-3 divide-y divide-border text-sm">
@@ -81,7 +81,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                     </ul>
                 </section>
 
-                <section class="border border-border bg-card p-5">
+                <section class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                     <h2 class="text-sm font-semibold">Downloads per variant</h2>
                     <p v-if="props.downloads.length === 0" class="mt-3 text-xs text-muted-foreground">No downloads recorded yet.</p>
                     <ul v-else class="mt-3 divide-y divide-border text-sm">

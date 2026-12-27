@@ -63,7 +63,7 @@ const deleteMessage = (msg: MessageRow) => {
                 description="Private contact form messages. Spam is retained for 30 days; genuine messages stay until you delete them."
             />
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
@@ -72,11 +72,11 @@ const deleteMessage = (msg: MessageRow) => {
                     v-for="filter in filters"
                     :key="filter.key"
                     :href="filter.key === 'all' ? '/control/site/inbox' : `/control/site/inbox?status=${filter.key}`"
-                    class="inline-flex h-9 items-center gap-2 border px-3 text-xs font-medium transition-colors"
+                    class="inline-flex h-9 items-center gap-2 rounded-full border px-4 text-xs font-medium transition-colors"
                     :class="
                         props.activeFilter === filter.key
-                            ? 'border-foreground bg-foreground text-background'
-                            : 'border-border bg-background text-foreground hover:bg-muted'
+                            ? 'border-primary bg-primary text-primary-foreground shadow-xs'
+                            : 'border-rule bg-paper text-ink hover:bg-accent-soft hover:text-accent-hover'
                     "
                 >
                     <span>{{ filter.label }}</span>
@@ -84,13 +84,13 @@ const deleteMessage = (msg: MessageRow) => {
                 </Link>
             </nav>
 
-            <div v-if="messages.data.length === 0" class="border border-dashed border-border p-8 text-center">
+            <div v-if="messages.data.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-8 text-center">
                 <h2 class="text-base font-semibold">No messages in this view</h2>
                 <p class="mt-2 text-sm text-muted-foreground">Messages submitted on your public /contact page will appear here.</p>
             </div>
 
             <div v-else class="space-y-3">
-                <article v-for="msg in messages.data" :key="msg.id" class="border border-border bg-card p-5">
+                <article v-for="msg in messages.data" :key="msg.id" class="rounded-2xl border border-rule bg-paper shadow-xs p-5">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
@@ -100,11 +100,11 @@ const deleteMessage = (msg: MessageRow) => {
                                 </a>
                                 <span v-if="msg.company" class="text-xs text-muted-foreground">&middot; {{ msg.company }}</span>
                                 <span
-                                    class="px-1.5 py-0.5 font-mono text-[10px] uppercase"
+                                    class="rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase"
                                     :class="{
-                                        'bg-foreground text-background': msg.status === 'new',
-                                        'border border-border text-muted-foreground': msg.status === 'read' || msg.status === 'archived',
-                                        'border border-destructive/40 text-destructive': msg.status === 'spam',
+                                        'bg-primary text-primary-foreground': msg.status === 'new',
+                                        'border border-rule bg-paper-muted text-ink-muted': msg.status === 'read' || msg.status === 'archived',
+                                        'border border-destructive/40 bg-google-red-soft text-destructive': msg.status === 'spam',
                                     }"
                                 >
                                     {{ msg.status }}

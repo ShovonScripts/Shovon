@@ -127,16 +127,16 @@ const deleteWork = (work: WorkRow) => {
                 description="Manage design and video portfolio items. Only YouTube/Vimeo embeds are allowed, and client permission must be cleared before publishing."
             />
 
-            <div v-if="status" class="border border-border bg-muted px-4 py-2.5 text-sm text-foreground">
+            <div v-if="status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">
                 {{ status }}
             </div>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div class="space-y-6 lg:col-span-5">
-                    <form class="space-y-3 border border-border bg-card p-4" @submit.prevent="addCategory">
+                    <form class="space-y-3 rounded-2xl border border-rule bg-paper shadow-xs p-4" @submit.prevent="addCategory">
                         <h2 class="text-sm font-semibold">Categories</h2>
                         <div class="flex flex-wrap gap-1.5">
-                            <span v-for="cat in categories" :key="cat.id" class="border border-border px-2 py-0.5 text-xs">
+                            <span v-for="cat in categories" :key="cat.id" class="rounded-full border border-rule bg-paper-muted px-3 py-0.5 text-xs text-ink">
                                 {{ cat.name }} ({{ cat.works_count }})
                             </span>
                             <span v-if="categories.length === 0" class="text-xs text-muted-foreground">No categories yet.</span>
@@ -151,10 +151,10 @@ const deleteWork = (work: WorkRow) => {
                     </form>
 
                     <div class="space-y-3">
-                        <div v-if="works.length === 0" class="border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                        <div v-if="works.length === 0" class="rounded-2xl border border-dashed border-rule bg-paper-muted/60 p-6 text-center text-sm text-muted-foreground">
                             No creative works yet.
                         </div>
-                        <div v-for="work in works" :key="work.id" class="border border-border bg-card p-4">
+                        <div v-for="work in works" :key="work.id" class="rounded-2xl border border-rule bg-paper shadow-xs p-4">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
                                     <h3 class="text-sm font-semibold">{{ work.title }}</h3>
@@ -176,7 +176,7 @@ const deleteWork = (work: WorkRow) => {
                 </div>
 
                 <div class="lg:col-span-7">
-                    <form class="space-y-4 border border-border bg-card p-5" @submit.prevent="submit">
+                    <form class="space-y-4 rounded-2xl border border-rule bg-paper shadow-xs p-5" @submit.prevent="submit">
                         <h2 class="text-sm font-semibold">{{ editingId ? 'Edit creative work' : 'New creative work' }}</h2>
 
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -185,7 +185,7 @@ const deleteWork = (work: WorkRow) => {
                                 <select
                                     id="crv-cat"
                                     v-model="form.creative_category_id"
-                                    class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                     required
                                 >
                                     <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
@@ -215,7 +215,7 @@ const deleteWork = (work: WorkRow) => {
                                 id="crv-desc"
                                 v-model="form.description"
                                 rows="4"
-                                class="w-full border border-input bg-background px-3 py-2 text-sm"
+                                class="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                             />
                         </div>
 
@@ -225,7 +225,7 @@ const deleteWork = (work: WorkRow) => {
                                 <select
                                     id="crv-perm"
                                     v-model="form.permission_status"
-                                    class="h-10 w-full border border-input bg-background px-3 text-sm"
+                                    class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
                                 >
                                     <option value="pending">Pending</option>
                                     <option value="granted">Granted</option>
@@ -235,7 +235,7 @@ const deleteWork = (work: WorkRow) => {
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="crv-status">Status</Label>
-                                <select id="crv-status" v-model="form.status" class="h-10 w-full border border-input bg-background px-3 text-sm">
+                                <select id="crv-status" v-model="form.status" class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none">
                                     <option value="draft">Draft</option>
                                     <option value="published" :disabled="!canPublish">Published</option>
                                     <option value="archived">Archived</option>
@@ -244,7 +244,7 @@ const deleteWork = (work: WorkRow) => {
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="crv-vis">Visibility</Label>
-                                <select id="crv-vis" v-model="form.visibility" class="h-10 w-full border border-input bg-background px-3 text-sm">
+                                <select id="crv-vis" v-model="form.visibility" class="h-10 w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-ink transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none">
                                     <option value="private">Private</option>
                                     <option value="unlisted">Unlisted</option>
                                     <option value="public">Public</option>

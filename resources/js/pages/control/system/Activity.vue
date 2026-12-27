@@ -45,11 +45,11 @@ const breadcrumbs: BreadcrumbItem[] = [
         <div class="flex flex-col gap-6 p-4 md:p-6">
             <Heading title="Activity log" description="System and authentication events (times shown in Asia/Dhaka)." />
 
-            <div v-if="props.activities.data.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+            <div v-if="props.activities.data.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 No activity records logged yet.
             </div>
 
-            <div v-else class="overflow-x-auto border border-rule bg-paper">
+            <div v-else class="overflow-x-auto rounded-2xl border border-rule bg-paper shadow-xs">
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-rule bg-paper-muted text-xs font-semibold tracking-wider text-ink-muted uppercase">
                         <tr>

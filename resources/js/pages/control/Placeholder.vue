@@ -21,7 +21,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="p-4 md:p-6">
             <Heading :title="props.title" :description="props.description" />
-            <div class="mt-6 border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+            <div class="mt-6 rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 This owner-only screen is protected and ready for implementation.
             </div>
         </div>

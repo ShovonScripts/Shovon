@@ -76,9 +76,9 @@ const deleteCategory = (id: number) => {
         <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
             <Heading title="Project categories" description="Group case studies. Categories with projects cannot be deleted." />
 
-            <div v-if="props.status" class="border border-rule bg-paper-muted p-3 text-sm text-ink">{{ props.status }}</div>
+            <div v-if="props.status" class="rounded-2xl border border-google-green/30 bg-google-green-soft px-4 py-3 text-sm font-medium text-ink">{{ props.status }}</div>
 
-            <form @submit.prevent="submit" class="grid grid-cols-1 gap-4 border border-rule bg-paper p-5 md:grid-cols-12 md:items-end">
+            <form @submit.prevent="submit" class="grid grid-cols-1 gap-4 rounded-2xl border border-rule bg-paper shadow-xs p-5 md:grid-cols-12 md:items-end">
                 <div class="grid gap-2 md:col-span-5">
                     <Label for="pcat_name">Name</Label>
                     <Input id="pcat_name" v-model="form.name" type="text" required />
@@ -94,11 +94,11 @@ const deleteCategory = (id: number) => {
                 </div>
             </form>
 
-            <div v-if="props.categories.length === 0" class="border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
+            <div v-if="props.categories.length === 0" class="rounded-2xl border border-rule bg-paper-muted p-6 text-sm text-ink-muted">
                 No project categories added yet.
             </div>
 
-            <ul v-else class="divide-y divide-rule border border-rule bg-paper">
+            <ul v-else class="divide-y divide-rule overflow-hidden rounded-2xl border border-rule bg-paper shadow-xs">
                 <li v-for="cat in props.categories" :key="cat.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="font-semibold text-ink">{{ cat.name }}</p>
