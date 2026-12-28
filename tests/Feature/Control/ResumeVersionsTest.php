@@ -220,7 +220,9 @@ it('generates a PDF on local disk, allows retry on failure, and serves public do
         ->assertOk()
         ->assertSee('Johirul Islam Shovon')
         ->assertSee('Builds scalable web platforms.')
-        ->assertSee('Download PDF');
+        ->assertSee('Download PDF')
+        ->assertSee('resume-print-sheet')
+        ->assertSee('resume-print-header');
 
     $download = $this->get("/resume/{$variant->slug}/download");
     $download->assertOk()

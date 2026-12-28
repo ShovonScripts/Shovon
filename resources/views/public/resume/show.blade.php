@@ -7,6 +7,12 @@
     $education = $snapshot['education'] ?? [];
     $certifications = $snapshot['certifications'] ?? [];
     $achievements = $snapshot['achievements'] ?? [];
+
+    $formatLink = static function (string $url): string {
+        $clean = preg_replace('#^https?://(www\.)?#i', '', trim($url));
+
+        return rtrim((string) $clean, '/');
+    };
 @endphp
 
 <x-public.layouts.app
@@ -14,9 +20,9 @@
     :description="$summary ?? ($variant['name'].' resume.')"
     :noindex="$variant['noindex'] ?? false"
 >
-    <section class="google-hero-surface bg-paper py-14 md:py-20">
-        <div class="editorial-container">
-            <div class="google-hero-stagger">
+    <section class="resume-print-section google-hero-surface bg-paper py-14 md:py-20">
+        <div class="editorial-container resume-print-container">
+            <div class="print-hidden google-hero-stagger">
                 <x-public.section-header
                     eyebrow="Resume"
                     :title="$variant['name']"
@@ -24,7 +30,7 @@
                     as="h1"
                 >
                     <x-slot:action>
-                        <div class="print-hidden flex flex-wrap items-center gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
                             <x-public.button variant="primary" :href="$variant['download_url']">Download PDF</x-public.button>
                             <x-public.button variant="secondary" type="button" x-data @click="window.print()">Print</x-public.button>
                         </div>
@@ -45,15 +51,15 @@
                 </nav>
             @endif
 
-            <div class="google-card mt-8 p-6 md:p-10" data-reveal>
-                <header class="border-b border-rule pb-6">
+            <div class="resume-print-sheet google-card mt-8 p-6 md:p-10" data-reveal>
+                <header class="resume-print-header border-b border-rule pb-6">
                     @if (! empty($header['full_name']))
-                        <h2 class="font-display text-3xl font-bold tracking-tight text-ink">
+                        <h2 class="resume-print-name font-display text-3xl font-bold tracking-tight text-ink">
                             {{ $header['full_name'] }}
                         </h2>
                     @endif
                     @if (! empty($header['headline']))
-                        <p class="mt-1 font-sans text-lg font-semibold text-accent-hover">
+                        <p class="resume-print-headline mt-1 font-sans text-lg font-semibold text-accent-hover">
                             {{ $header['headline'] }}
                         </p>
                     @endif
@@ -61,12 +67,12 @@
                         $contactParts = array_filter([$header['location'] ?? null, $header['email'] ?? null, $header['phone'] ?? null]);
                     @endphp
                     @if (! empty($contactParts))
-                        <p class="mt-2 font-mono text-xs text-ink-muted">
+                        <p class="resume-print-contact mt-2 font-mono text-xs text-ink-muted">
                             {{ implode(' · ', $contactParts) }}
                         </p>
                     @endif
                     @if (! empty($header['links']))
-                        <ul class="mt-3 flex flex-wrap gap-3 font-sans text-xs font-medium text-accent-hover">
+                        <ul class="print-hidden mt-3 flex flex-wrap gap-3 font-sans text-xs font-medium text-accent-hover">
                             @foreach ($header['links'] as $link)
                                 <li>
                                     <a
@@ -80,121 +86,141 @@
                                 </li>
                             @endforeach
                         </ul>
+                        <p class="resume-print-links">
+                            @foreach ($header['links'] as $idx => $link)
+                                @if ($idx > 0) &nbsp;·&nbsp; @endif<span class="font-semibold text-ink-muted">{{ ucfirst($link['platform']) }}:</span> <a href="{{ $link['url'] }}">{{ $formatLink($link['url']) }}</a>
+                            @endforeach
+                        </p>
                     @endif
                 </header>
 
                 @if (! empty($summary))
-                    <div class="mt-8">
-                        <h3 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Summary</h3>
-                        <p class="editorial-measure mt-2 font-sans text-base leading-relaxed text-ink">{{ $summary }}</p>
-                    </div>
+                    <section class="resume-print-block mt-8">
+                        <h3 class="resume-print-section-title font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Summary</h3>
+                        <p class="resume-print-copy editorial-measure mt-2 font-sans text-base leading-relaxed text-ink">{{ $summary }}</p>
+                    </section>
                 @endif
 
                 @if (! empty($skills))
-                    <div class="mt-8 border-t border-rule pt-6">
-                        <h3 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Skills</h3>
-                        <dl class="mt-3 space-y-2 font-sans text-base text-ink">
+                    <section class="resume-print-block mt-8 border-t border-rule pt-6">
+                        <h3 class="resume-print-section-title font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Skills</h3>
+                        <dl class="resume-print-skills mt-3 space-y-2 font-sans text-base text-ink">
                             @foreach ($skills as $group)
-                                <div>
+                                <div class="resume-print-skill-row">
                                     <dt class="inline font-semibold text-ink">{{ $group['category'] }}:</dt>
                                     <dd class="inline text-ink-muted"> {{ implode(', ', $group['items']) }}</dd>
                                 </div>
                             @endforeach
                         </dl>
-                    </div>
+                    </section>
                 @endif
 
                 @if (! empty($experience))
-                    <div class="mt-8 border-t border-rule pt-6">
-                        <h3 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Experience</h3>
-                        <div class="mt-4 space-y-6">
+                    <section class="resume-print-block mt-8 border-t border-rule pt-6">
+                        <h3 class="resume-print-section-title font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Experience</h3>
+                        <div class="resume-print-entries mt-4 space-y-6">
                             @foreach ($experience as $item)
-                                <div>
-                                    <p class="font-display text-lg font-bold text-ink">{{ $item['title'] }} — {{ $item['organization'] }}</p>
-                                    <p class="font-mono text-xs text-ink-muted">
-                                        {{ implode(' · ', array_filter([$item['period'] ?? null, $item['location'] ?? null])) }}
+                                <article class="resume-print-entry">
+                                    <p class="resume-print-entry-title font-display text-lg font-bold text-ink">
+                                        {{ $item['title'] }} <span class="font-semibold text-ink-muted">— {{ $item['organization'] }}</span>
                                     </p>
+                                    @php
+                                        $meta = implode(' · ', array_filter([$item['period'] ?? null, $item['location'] ?? null]));
+                                    @endphp
+                                    @if ($meta !== '')
+                                        <p class="resume-print-entry-meta font-mono text-xs text-ink-muted">{{ $meta }}</p>
+                                    @endif
                                     @if (! empty($item['summary']))
-                                        <p class="editorial-measure mt-2 font-sans text-base leading-relaxed text-ink-muted">{{ $item['summary'] }}</p>
+                                        <p class="resume-print-copy editorial-measure mt-2 font-sans text-base leading-relaxed text-ink-muted">{{ $item['summary'] }}</p>
                                     @endif
                                     @if (! empty($item['bullets']))
-                                        <ul class="mt-2 list-disc space-y-1 pl-5 font-sans text-sm leading-relaxed text-ink md:text-base">
+                                        <ul class="resume-print-list mt-2 list-disc space-y-1 pl-5 font-sans text-sm leading-relaxed text-ink md:text-base">
                                             @foreach ($item['bullets'] as $bullet)
                                                 <li>{{ $bullet }}</li>
                                             @endforeach
                                         </ul>
                                     @endif
-                                </div>
+                                </article>
                             @endforeach
                         </div>
-                    </div>
+                    </section>
                 @endif
 
                 @if (! empty($projects))
-                    <div class="mt-8 border-t border-rule pt-6">
-                        <h3 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Projects</h3>
-                        <div class="mt-4 space-y-5">
+                    <section class="resume-print-block mt-8 border-t border-rule pt-6">
+                        <h3 class="resume-print-section-title font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Projects</h3>
+                        <div class="resume-print-entries mt-4 space-y-5">
                             @foreach ($projects as $project)
-                                <div>
-                                    <p class="font-display text-lg font-bold text-ink">{{ $project['title'] }}</p>
-                                    <p class="font-mono text-xs text-ink-muted">
-                                        {{ implode(' · ', array_filter([$project['role'] ?? null, $project['period'] ?? null, ! empty($project['tools']) ? implode(', ', $project['tools']) : null])) }}
-                                    </p>
-                                    @if (! empty($project['description']))
-                                        <p class="editorial-measure mt-1.5 font-sans text-base leading-relaxed text-ink-muted">{{ $project['description'] }}</p>
+                                <article class="resume-print-entry">
+                                    <p class="resume-print-entry-title font-display text-lg font-bold text-ink">{{ $project['title'] }}</p>
+                                    @php
+                                        $meta = implode(' · ', array_filter([$project['role'] ?? null, $project['period'] ?? null, ! empty($project['tools']) ? implode(', ', $project['tools']) : null]));
+                                    @endphp
+                                    @if ($meta !== '')
+                                        <p class="resume-print-entry-meta font-mono text-xs text-ink-muted">{{ $meta }}</p>
                                     @endif
-                                </div>
+                                    @if (! empty($project['description']))
+                                        <p class="resume-print-copy editorial-measure mt-1.5 font-sans text-base leading-relaxed text-ink-muted">{{ $project['description'] }}</p>
+                                    @endif
+                                    @if (! empty($project['url']))
+                                        <p class="resume-print-entry-url mt-1 font-mono text-xs text-accent-hover">{{ $formatLink($project['url']) }}</p>
+                                    @endif
+                                </article>
                             @endforeach
                         </div>
-                    </div>
+                    </section>
                 @endif
 
                 @if (! empty($education))
-                    <div class="mt-8 border-t border-rule pt-6">
-                        <h3 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Education</h3>
-                        <div class="mt-3 space-y-4">
+                    <section class="resume-print-block mt-8 border-t border-rule pt-6">
+                        <h3 class="resume-print-section-title font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Education</h3>
+                        <div class="resume-print-entries mt-3 space-y-4">
                             @foreach ($education as $ed)
-                                <div>
-                                    <p class="font-display text-base font-bold text-ink">
-                                        {{ $ed['qualification'] }}@if (! empty($ed['field'])) — {{ $ed['field'] }} @endif
+                                <article class="resume-print-entry">
+                                    <p class="resume-print-entry-title font-display text-base font-bold text-ink">
+                                        {{ $ed['qualification'] }}@if (! empty($ed['field'])) <span class="font-semibold text-ink-muted">— {{ $ed['field'] }}</span>@endif
                                     </p>
-                                    <p class="font-mono text-xs text-ink-muted">
+                                    <p class="resume-print-entry-meta font-mono text-xs text-ink-muted">
                                         {{ implode(' · ', array_filter([$ed['institution'] ?? null, $ed['period'] ?? null])) }}
                                     </p>
-                                </div>
+                                    @if (! empty($ed['result']))
+                                        <p class="resume-print-copy mt-1 font-sans text-sm text-ink-muted">{{ $ed['result'] }}</p>
+                                    @endif
+                                </article>
                             @endforeach
                         </div>
-                    </div>
+                    </section>
                 @endif
 
                 @if (! empty($certifications))
-                    <div class="mt-8 border-t border-rule pt-6">
-                        <h3 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Certifications</h3>
-                        <ul class="mt-3 list-disc space-y-1 pl-5 font-sans text-base text-ink">
+                    <section class="resume-print-block mt-8 border-t border-rule pt-6">
+                        <h3 class="resume-print-section-title font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Certifications</h3>
+                        <ul class="resume-print-list mt-3 list-disc space-y-1 pl-5 font-sans text-base text-ink">
                             @foreach ($certifications as $cert)
                                 <li>
-                                    <strong>{{ $cert['name'] }}</strong>@if (! empty($cert['issuer'])), {{ $cert['issuer'] }}@endif
+                                    <strong>{{ $cert['name'] }}</strong>
+                                    @if (! empty($cert['issuer'])), {{ $cert['issuer'] }}@endif
                                     @if (! empty($cert['issued_on'])) ({{ $cert['issued_on'] }})@endif
                                 </li>
                             @endforeach
                         </ul>
-                    </div>
+                    </section>
                 @endif
 
                 @if (! empty($achievements))
-                    <div class="mt-8 border-t border-rule pt-6">
-                        <h3 class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Achievements</h3>
-                        <div class="mt-3 space-y-3">
+                    <section class="resume-print-block mt-8 border-t border-rule pt-6">
+                        <h3 class="resume-print-section-title font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Achievements</h3>
+                        <div class="resume-print-entries mt-3 space-y-3">
                             @foreach ($achievements as $ach)
-                                <div>
-                                    <p class="font-display text-base font-bold text-ink">{{ $ach['title'] }}</p>
+                                <article class="resume-print-entry">
+                                    <p class="resume-print-entry-title font-display text-base font-bold text-ink">{{ $ach['title'] }}</p>
                                     @if (! empty($ach['description']))
-                                        <p class="font-sans text-base text-ink-muted">{{ $ach['description'] }}</p>
+                                        <p class="resume-print-copy font-sans text-base text-ink-muted">{{ $ach['description'] }}</p>
                                     @endif
-                                </div>
+                                </article>
                             @endforeach
                         </div>
-                    </div>
+                    </section>
                 @endif
             </div>
         </div>
