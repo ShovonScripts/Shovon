@@ -98,7 +98,12 @@
         @endif
 
         <div class="flex min-h-screen flex-col">
-            <x-public.masthead :items="$resolvedNav" :brand="$seo['siteName']" />
+            <x-public.masthead
+                :items="$resolvedNav"
+                :brand="$seo['siteName']"
+                :logo="$seo['siteLogo']"
+                :logo-dark="$seo['siteLogoDark']"
+            />
 
             <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
                 {{ $slot }}
@@ -109,13 +114,40 @@
                     <div class="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center">
                         <div class="md:col-span-6">
                             <a href="{{ route('home') }}" class="group inline-flex min-h-[44px] items-center gap-2.5">
-                                <span class="google-dot-cluster inline-flex items-center gap-1" aria-hidden="true">
-                                    <span class="h-2.5 w-2.5 rounded-full bg-google-blue"></span>
-                                    <span class="h-2.5 w-2.5 rounded-full bg-google-red"></span>
-                                    <span class="h-2.5 w-2.5 rounded-full bg-google-yellow"></span>
-                                    <span class="h-2.5 w-2.5 rounded-full bg-google-green"></span>
-                                </span>
-                                <span class="font-display text-xl font-bold tracking-tight text-ink">{{ $seo['siteName'] }}</span>
+                                @if (! empty($seo['siteLogo']) || ! empty($seo['siteLogoDark']))
+                                    @if (! empty($seo['siteLogo']) && ! empty($seo['siteLogoDark']))
+                                        <img
+                                            src="{{ $seo['siteLogo'] }}"
+                                            alt="{{ $seo['siteName'] }}"
+                                            class="block h-8 w-auto max-w-[180px] object-contain dark:hidden"
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                        <img
+                                            src="{{ $seo['siteLogoDark'] }}"
+                                            alt="{{ $seo['siteName'] }}"
+                                            class="hidden h-8 w-auto max-w-[180px] object-contain dark:block"
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                    @else
+                                        <img
+                                            src="{{ $seo['siteLogo'] ?? $seo['siteLogoDark'] }}"
+                                            alt="{{ $seo['siteName'] }}"
+                                            class="h-8 w-auto max-w-[180px] object-contain"
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                    @endif
+                                @else
+                                    <span class="google-dot-cluster inline-flex items-center gap-1" aria-hidden="true">
+                                        <span class="h-2.5 w-2.5 rounded-full bg-google-blue"></span>
+                                        <span class="h-2.5 w-2.5 rounded-full bg-google-red"></span>
+                                        <span class="h-2.5 w-2.5 rounded-full bg-google-yellow"></span>
+                                        <span class="h-2.5 w-2.5 rounded-full bg-google-green"></span>
+                                    </span>
+                                    <span class="font-display text-xl font-bold tracking-tight text-ink">{{ $seo['siteName'] }}</span>
+                                @endif
                             </a>
                             <p class="mt-2 font-sans text-sm text-ink-muted">
                                 {{ $seo['footerTagline'] }}

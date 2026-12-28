@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,6 +41,13 @@ class SystemSettingsController extends Controller
             ];
         }
 
+        $logoPath = isset($saved['logo_path']) && is_string($saved['logo_path']) && $saved['logo_path'] !== ''
+            ? $saved['logo_path']
+            : null;
+        $logoDarkPath = isset($saved['logo_dark_path']) && is_string($saved['logo_dark_path']) && $saved['logo_dark_path'] !== ''
+            ? $saved['logo_dark_path']
+            : null;
+
         return Inertia::render('control/system/Settings', [
             'settings' => [
                 'site_name' => (string) ($saved['site_name'] ?? 'SHOVON'),
@@ -47,6 +55,8 @@ class SystemSettingsController extends Controller
                 'analytics_enabled' => (bool) ($saved['analytics_enabled'] ?? true),
                 'contact_form_enabled' => (bool) ($saved['contact_form_enabled'] ?? true),
                 'force_noindex' => (bool) ($saved['force_noindex'] ?? false),
+                'logo_url' => $logoPath && Storage::disk('public')->exists($logoPath) ? Storage::disk('public')->url($logoPath) : null,
+                'logo_dark_url' => $logoDarkPath && Storage::disk('public')->exists($logoDarkPath) ? Storage::disk('public')->url($logoDarkPath) : null,
             ],
             'environment' => [
                 'app_env' => app()->environment(),
@@ -73,7 +83,39 @@ class SystemSettingsController extends Controller
             'analytics_enabled' => ['required', 'boolean'],
             'contact_form_enabled' => ['required', 'boolean'],
             'force_noindex' => ['required', 'boolean'],
+            'logo' => ['nullable', 'file', 'mimes:png,webp,jpg,jpeg,svg', 'max:2048'],
+            'logo_dark' => ['nullable', 'file', 'mimes:png,webp,jpg,jpeg,svg', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
+            'remove_logo_dark' => ['nullable', 'boolean'],
         ]);
+
+        $existing = SiteSetting::getValue('system_settings', []);
+        $logoPath = isset($existing['logo_path']) && is_string($existing['logo_path']) ? $existing['logo_path'] : null;
+        $logoDarkPath = isset($existing['logo_dark_path']) && is_string($existing['logo_dark_path']) ? $existing['logo_dark_path'] : null;
+
+        if (! empty($validated['remove_logo']) && $logoPath) {
+            Storage::disk('public')->delete($logoPath);
+            $logoPath = null;
+        }
+
+        if ($request->hasFile('logo')) {
+            if ($logoPath) {
+                Storage::disk('public')->delete($logoPath);
+            }
+            $logoPath = $request->file('logo')->store('branding', 'public');
+        }
+
+        if (! empty($validated['remove_logo_dark']) && $logoDarkPath) {
+            Storage::disk('public')->delete($logoDarkPath);
+            $logoDarkPath = null;
+        }
+
+        if ($request->hasFile('logo_dark')) {
+            if ($logoDarkPath) {
+                Storage::disk('public')->delete($logoDarkPath);
+            }
+            $logoDarkPath = $request->file('logo_dark')->store('branding', 'public');
+        }
 
         SiteSetting::setValue('system_settings', [
             'site_name' => trim($validated['site_name']),
@@ -81,6 +123,8 @@ class SystemSettingsController extends Controller
             'analytics_enabled' => (bool) $validated['analytics_enabled'],
             'contact_form_enabled' => (bool) $validated['contact_form_enabled'],
             'force_noindex' => (bool) $validated['force_noindex'],
+            'logo_path' => $logoPath,
+            'logo_dark_path' => $logoDarkPath,
         ]);
 
         activity('system')

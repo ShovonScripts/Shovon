@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 interface SystemSettingsData {
     site_name: string;
@@ -15,6 +15,8 @@ interface SystemSettingsData {
     analytics_enabled: boolean;
     contact_form_enabled: boolean;
     force_noindex: boolean;
+    logo_url: string | null;
+    logo_dark_url: string | null;
 }
 
 interface EnvironmentSummary {
@@ -56,7 +58,46 @@ const form = useForm({
     analytics_enabled: props.settings.analytics_enabled,
     contact_form_enabled: props.settings.contact_form_enabled,
     force_noindex: props.settings.force_noindex,
+    logo: null as File | null,
+    logo_dark: null as File | null,
+    remove_logo: false,
+    remove_logo_dark: false,
 });
+
+const logoPreview = ref<string | null>(props.settings.logo_url);
+const logoDarkPreview = ref<string | null>(props.settings.logo_dark_url);
+
+const onLogoChange = (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    form.logo = file;
+    if (file) {
+        form.remove_logo = false;
+        logoPreview.value = URL.createObjectURL(file);
+    }
+};
+
+const onLogoDarkChange = (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    form.logo_dark = file;
+    if (file) {
+        form.remove_logo_dark = false;
+        logoDarkPreview.value = URL.createObjectURL(file);
+    }
+};
+
+const clearLogo = () => {
+    form.logo = null;
+    form.remove_logo = true;
+    logoPreview.value = null;
+};
+
+const clearLogoDark = () => {
+    form.logo_dark = null;
+    form.remove_logo_dark = true;
+    logoDarkPreview.value = null;
+};
 
 const backupForm = useForm<Record<string, never>>({});
 
@@ -64,7 +105,16 @@ const backupError = computed(() => (backupForm.errors as Record<string, string |
 
 const submit = () => {
     form.post('/control/system/settings', {
+        forceFormData: true,
         preserveScroll: true,
+        onSuccess: () => {
+            form.logo = null;
+            form.logo_dark = null;
+            form.remove_logo = false;
+            form.remove_logo_dark = false;
+            logoPreview.value = props.settings.logo_url;
+            logoDarkPreview.value = props.settings.logo_dark_url;
+        },
     });
 };
 
@@ -118,6 +168,86 @@ const runBackupNow = () => {
                         <Label for="footer_tagline">Public footer tagline</Label>
                         <Input id="footer_tagline" v-model="form.footer_tagline" type="text" maxlength="180" />
                         <InputError :message="form.errors.footer_tagline" />
+                    </div>
+                </div>
+
+                <!-- Brand Logo Upload -->
+                <div class="space-y-4 border-t border-rule pt-5">
+                    <div>
+                        <h3 class="font-display text-sm font-semibold text-ink">Site logo</h3>
+                        <p class="mt-1 text-xs text-ink-muted">
+                            Recommended: <strong>320 × 80 px</strong> (4:1 horizontal wordmark) or <strong>128 × 128 px / 512 × 512 px</strong>
+                            square icon mark. Formats: transparent <strong>PNG, WebP, or SVG</strong> (max 2 MB). Rendered at 32 px height in
+                            the header and footer.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div class="space-y-3 rounded-2xl border border-rule bg-paper-muted p-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <Label for="logo">Logo (Light mode / default)</Label>
+                                <button
+                                    v-if="logoPreview"
+                                    type="button"
+                                    class="text-xs font-medium text-destructive hover:underline"
+                                    @click="clearLogo"
+                                >
+                                    Remove
+                                </button>
+                            </div>
+
+                            <div class="flex h-16 items-center justify-center rounded-xl border border-rule bg-white px-4">
+                                <img
+                                    v-if="logoPreview"
+                                    :src="logoPreview"
+                                    alt="Light mode logo preview"
+                                    class="h-8 w-auto max-w-[180px] object-contain"
+                                />
+                                <span v-else class="text-xs text-[#5f6368]">Using default dots + "{{ form.site_name }}"</span>
+                            </div>
+
+                            <input
+                                id="logo"
+                                type="file"
+                                accept=".png,.webp,.jpg,.jpeg,.svg,image/png,image/webp,image/jpeg,image/svg+xml"
+                                class="block w-full text-xs text-ink-muted file:mr-3 file:rounded-full file:border file:border-rule file:bg-paper file:px-4 file:py-1.5 file:text-xs file:font-medium file:text-ink hover:file:bg-surface-tonal"
+                                @change="onLogoChange"
+                            />
+                            <InputError :message="form.errors.logo" />
+                        </div>
+
+                        <div class="space-y-3 rounded-2xl border border-rule bg-paper-muted p-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <Label for="logo_dark">Dark mode logo (optional)</Label>
+                                <button
+                                    v-if="logoDarkPreview"
+                                    type="button"
+                                    class="text-xs font-medium text-destructive hover:underline"
+                                    @click="clearLogoDark"
+                                >
+                                    Remove
+                                </button>
+                            </div>
+
+                            <div class="flex h-16 items-center justify-center rounded-xl border border-[#3c4043] bg-[#131314] px-4">
+                                <img
+                                    v-if="logoDarkPreview || logoPreview"
+                                    :src="logoDarkPreview || logoPreview!"
+                                    alt="Dark mode logo preview"
+                                    class="h-8 w-auto max-w-[180px] object-contain"
+                                />
+                                <span v-else class="text-xs text-[#9aa0a6]">Using default dots + "{{ form.site_name }}"</span>
+                            </div>
+
+                            <input
+                                id="logo_dark"
+                                type="file"
+                                accept=".png,.webp,.jpg,.jpeg,.svg,image/png,image/webp,image/jpeg,image/svg+xml"
+                                class="block w-full text-xs text-ink-muted file:mr-3 file:rounded-full file:border file:border-rule file:bg-paper file:px-4 file:py-1.5 file:text-xs file:font-medium file:text-ink hover:file:bg-surface-tonal"
+                                @change="onLogoDarkChange"
+                            />
+                            <InputError :message="form.errors.logo_dark" />
+                        </div>
                     </div>
                 </div>
 

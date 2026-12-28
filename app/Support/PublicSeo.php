@@ -8,6 +8,7 @@ use App\Models\SeoMeta;
 use App\Models\SiteSetting;
 use App\Models\Skill;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PublicSeo
@@ -107,6 +108,13 @@ class PublicSeo
             );
         }
 
+        $logoPath = isset($systemSettings['logo_path']) && is_string($systemSettings['logo_path']) && $systemSettings['logo_path'] !== ''
+            ? $systemSettings['logo_path']
+            : null;
+        $logoDarkPath = isset($systemSettings['logo_dark_path']) && is_string($systemSettings['logo_dark_path']) && $systemSettings['logo_dark_path'] !== ''
+            ? $systemSettings['logo_dark_path']
+            : null;
+
         return [
             'title' => $title,
             'description' => $description,
@@ -115,6 +123,8 @@ class PublicSeo
             'robots' => $robots,
             'author' => $profile?->full_name,
             'siteName' => trim((string) ($systemSettings['site_name'] ?? '')) ?: config('app.name', 'SHOVON'),
+            'siteLogo' => $logoPath && Storage::disk('public')->exists($logoPath) ? Storage::disk('public')->url($logoPath) : null,
+            'siteLogoDark' => $logoDarkPath && Storage::disk('public')->exists($logoDarkPath) ? Storage::disk('public')->url($logoDarkPath) : null,
             'footerTagline' => trim((string) ($systemSettings['footer_tagline'] ?? '')) ?: 'Johirul Islam Shovon — Full-Stack Digital Professional, Dhaka, Bangladesh.',
             'ogType' => $ogType,
             'ogImage' => $ogImage,

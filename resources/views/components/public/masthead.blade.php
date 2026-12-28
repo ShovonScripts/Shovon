@@ -1,6 +1,8 @@
 @props([
     'items' => [],
     'brand' => 'SHOVON',
+    'logo' => null,
+    'logoDark' => null,
 ])
 
 <header
@@ -24,15 +26,39 @@
                 href="{{ route('home') }}"
                 class="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full px-2 -ml-2 transition-colors duration-200 hover:bg-surface-tonal"
             >
-                <span class="google-dot-cluster inline-flex items-center gap-1" aria-hidden="true">
-                    <span class="h-2.5 w-2.5 rounded-full bg-google-blue"></span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-google-red"></span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-google-yellow"></span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-google-green"></span>
-                </span>
-                <span class="font-display text-xl font-bold tracking-tight text-ink">
-                    {{ $brand }}
-                </span>
+                @if ($logo || $logoDark)
+                    @if ($logo && $logoDark)
+                        <img
+                            src="{{ $logo }}"
+                            alt="{{ $brand }}"
+                            class="block h-8 w-auto max-w-[180px] object-contain dark:hidden"
+                            decoding="async"
+                        />
+                        <img
+                            src="{{ $logoDark }}"
+                            alt="{{ $brand }}"
+                            class="hidden h-8 w-auto max-w-[180px] object-contain dark:block"
+                            decoding="async"
+                        />
+                    @else
+                        <img
+                            src="{{ $logo ?? $logoDark }}"
+                            alt="{{ $brand }}"
+                            class="h-8 w-auto max-w-[180px] object-contain"
+                            decoding="async"
+                        />
+                    @endif
+                @else
+                    <span class="google-dot-cluster inline-flex items-center gap-1" aria-hidden="true">
+                        <span class="h-2.5 w-2.5 rounded-full bg-google-blue"></span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-google-red"></span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-google-yellow"></span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-google-green"></span>
+                    </span>
+                    <span class="font-display text-xl font-bold tracking-tight text-ink">
+                        {{ $brand }}
+                    </span>
+                @endif
             </a>
 
             <div class="flex items-center gap-2 lg:gap-3">
