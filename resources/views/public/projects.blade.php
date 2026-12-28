@@ -2,7 +2,18 @@
     title="Projects — Johirul Islam Shovon"
     description="Published case studies with problem statements, approaches, roles, and verified outcomes."
 >
-    <section class="google-hero-surface bg-paper py-14 md:py-20">
+    @php
+        $accentPalette = [
+            'bg-google-blue',
+            'bg-google-green',
+            'bg-google-yellow',
+            'bg-google-red',
+        ];
+        $projectCount = count($projects);
+        $categoryCount = count($categories);
+    @endphp
+
+    <section class="google-hero-surface border-b border-rule bg-paper py-14 md:py-20">
         <div class="editorial-container">
             <div class="google-hero-stagger">
                 <x-public.section-header
@@ -11,22 +22,46 @@
                     title="Projects"
                     subtitle="Selected systems and products published with explicit owner permission."
                 />
+
+                @if ($projectCount > 0)
+                    <div class="mt-6 flex flex-wrap items-center gap-2.5">
+                        <span class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper/80 px-3.5 py-1.5 font-mono text-xs text-ink-muted">
+                            <span class="h-1.5 w-1.5 rounded-full bg-google-blue" aria-hidden="true"></span>
+                            <strong class="font-semibold text-ink">{{ $projectCount }}</strong> {{ \Illuminate\Support\Str::plural('case study', $projectCount) }} shown
+                        </span>
+                        @if ($categoryCount > 0)
+                            <span class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper/80 px-3.5 py-1.5 font-mono text-xs text-ink-muted">
+                                <span class="h-1.5 w-1.5 rounded-full bg-google-green" aria-hidden="true"></span>
+                                <strong class="font-semibold text-ink">{{ $categoryCount }}</strong> {{ \Illuminate\Support\Str::plural('category', $categoryCount) }}
+                            </span>
+                        @endif
+                    </div>
+                @endif
             </div>
 
             @if (! empty($categories))
-                <nav aria-label="Filter by category" class="mt-8 flex flex-wrap gap-2 border-b border-rule pb-5">
+                <nav aria-label="Filter by category" class="mt-8 flex flex-nowrap gap-2 overflow-x-auto border-b border-rule pb-5 sm:flex-wrap sm:overflow-visible">
                     <a
                         href="{{ route('projects.index') }}"
-                        class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ $selectedCategory === '' ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
+                        @if ($selectedCategory === '') aria-current="page" @endif
+                        class="google-pill-interactive inline-flex min-h-[42px] shrink-0 items-center rounded-full border px-5 font-sans text-sm font-medium {{ $selectedCategory === '' ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
                     >
                         All projects
                     </a>
-                    @foreach ($categories as $cat)
+                    @foreach ($categories as $catIndex => $cat)
+                        @php
+                            $isActive = $selectedCategory === $cat['slug'];
+                            $dotColor = $accentPalette[$catIndex % count($accentPalette)];
+                        @endphp
                         <a
                             href="{{ route('projects.index', ['category' => $cat['slug']]) }}"
-                            class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ $selectedCategory === $cat['slug'] ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
+                            @if ($isActive) aria-current="page" @endif
+                            class="google-pill-interactive inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full border px-5 font-sans text-sm font-medium {{ $isActive ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
                         >
-                            {{ $cat['name'] }}
+                            @if (! $isActive)
+                                <span class="h-1.5 w-1.5 rounded-full {{ $dotColor }}" aria-hidden="true"></span>
+                            @endif
+                            <span>{{ $cat['name'] }}</span>
                         </a>
                     @endforeach
                 </nav>
@@ -50,7 +85,7 @@
                             :outcome="$project['outcome_line']"
                             :tags="$project['tools']"
                             :href="$project['url']"
-                            data-reveal-delay="{{ ($index % 2) * 80 }}"
+                            data-reveal-delay="{{ ($index % 2) * 70 }}"
                         />
                     @endforeach
                 </div>

@@ -136,9 +136,17 @@
                                     @endforeach
                                 </div>
                             @endif
-                            <p class="border-t border-rule pt-3 font-mono text-xs text-ink-muted md:border-t-0 md:pt-0">
-                                &copy; {{ date('Y') }} Johirul Islam Shovon
-                            </p>
+                            <div class="flex w-full items-center justify-between gap-4 border-t border-rule pt-3 font-mono text-xs text-ink-muted md:w-auto md:justify-end md:border-t-0 md:pt-0">
+                                <span>&copy; {{ date('Y') }} Johirul Islam Shovon</span>
+                                <a
+                                    href="#main-content"
+                                    onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); return false;"
+                                    class="inline-flex min-h-[32px] items-center gap-1 rounded-full px-2.5 font-sans text-xs font-medium text-ink-muted transition-colors hover:bg-surface-tonal hover:text-ink"
+                                >
+                                    <span>Back to top</span>
+                                    <span aria-hidden="true">&uarr;</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

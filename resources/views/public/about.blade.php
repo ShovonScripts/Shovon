@@ -40,9 +40,9 @@
                                 <img
                                     src="{{ $profile['portrait_url'] }}"
                                     alt="{{ $profile['portrait_alt'] ?? $profile['full_name'] }}"
-                                    width="280"
-                                    height="280"
-                                    class="aspect-square w-full max-w-[240px] rounded-2xl object-cover"
+                                    width="320"
+                                    height="320"
+                                    class="aspect-square w-full rounded-2xl object-cover"
                                 />
                             </picture>
                         @endif
@@ -122,19 +122,26 @@
                 <div data-reveal>
                     <x-public.section-header eyebrow="Background" title="Education" />
                 </div>
-                <div class="mt-8 space-y-5">
-                    @foreach ($educations as $index => $edu)
-                        <x-public.timeline-entry
-                            :period="$edu['period']"
-                            :location="$edu['field']"
-                            :title="$edu['qualification']"
-                            :organization="$edu['institution']"
-                            :summary="$edu['result'] ? 'Result: '.$edu['result'] : null"
-                            :logo="$edu['logo']"
-                            :campus="$edu['campus']"
-                            data-reveal-delay="{{ $index * 70 }}"
-                        />
-                    @endforeach
+                <div class="relative mt-10">
+                    <div
+                        class="pointer-events-none absolute top-4 bottom-4 left-[13.5rem] hidden w-px bg-gradient-to-b from-accent/50 via-rule to-rule/40 md:block lg:left-[15.5rem]"
+                        aria-hidden="true"
+                    ></div>
+                    <div class="space-y-6">
+                        @foreach ($educations as $index => $edu)
+                            <x-public.timeline-entry
+                                :period="$edu['period']"
+                                :location="$edu['field']"
+                                :title="$edu['qualification']"
+                                :organization="$edu['institution']"
+                                :summary="$edu['result'] ? 'Result: '.$edu['result'] : null"
+                                :logo="$edu['logo']"
+                                :campus="$edu['campus']"
+                                :connected="true"
+                                data-reveal-delay="{{ $index * 70 }}"
+                            />
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </section>
@@ -164,17 +171,19 @@
                                     </span>
                                 @endif
                             </div>
-                            <h3 class="mt-3 font-display text-lg font-bold text-ink">{{ $cert['name'] }}</h3>
+                            <h3 class="mt-3 flex-1 font-display text-lg font-bold text-ink">{{ $cert['name'] }}</h3>
                             @if (! empty($cert['credential_url']))
-                                <a
-                                    href="{{ $cert['credential_url'] }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="mt-4 inline-flex min-h-[44px] items-center gap-1.5 font-sans text-sm font-semibold text-accent-hover transition-colors hover:text-accent"
-                                >
-                                    <span>View credential</span>
-                                    <span aria-hidden="true">&rarr;</span>
-                                </a>
+                                <div class="mt-auto border-t border-rule/80 pt-3">
+                                    <a
+                                        href="{{ $cert['credential_url'] }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex min-h-[36px] items-center gap-1.5 font-sans text-sm font-semibold text-accent-hover transition-colors hover:text-accent"
+                                    >
+                                        <span>View credential</span>
+                                        <span aria-hidden="true">&nearr;</span>
+                                    </a>
+                                </div>
                             @endif
                         </article>
                     @endforeach

@@ -21,13 +21,21 @@
                         @endif
                     </div>
 
-                    <div class="flex shrink-0 flex-wrap gap-3">
-                        <x-public.button variant="primary" :href="route('contact.show')">
-                            Send a message
-                        </x-public.button>
-                        <x-public.button variant="secondary" :href="'mailto:'.$data['public_email']" class="max-w-full break-all text-center">
+                    <div class="flex shrink-0 flex-col items-start gap-2.5 sm:flex-row sm:items-center md:flex-col md:items-end">
+                        <div class="flex flex-wrap gap-3">
+                            <x-public.button variant="primary" :href="route('contact.show')">
+                                Send a message &rarr;
+                            </x-public.button>
+                            <x-public.button variant="secondary" :href="'mailto:'.$data['public_email']">
+                                Email directly
+                            </x-public.button>
+                        </div>
+                        <a
+                            href="mailto:{{ $data['public_email'] }}"
+                            class="font-mono text-xs text-ink-muted transition-colors hover:text-accent-hover hover:underline"
+                        >
                             {{ $data['public_email'] }}
-                        </x-public.button>
+                        </a>
                     </div>
                 </div>
             </div>

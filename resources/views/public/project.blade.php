@@ -188,6 +188,15 @@
                     </ul>
                 </section>
             @endif
+
+            <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-8" data-reveal>
+                <x-public.button variant="secondary" :href="route('projects.index')">
+                    &larr; All projects
+                </x-public.button>
+                <x-public.button variant="primary" :href="route('contact.show')">
+                    Start a conversation &rarr;
+                </x-public.button>
+            </div>
         </div>
     </section>
 </x-public.layouts.app>

@@ -30,6 +30,13 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+        scrollbar-gutter: stable;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+            navigation: auto;
+        }
     }
 
     html,
@@ -43,6 +50,13 @@
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
+    }
+
+    a,
+    button {
+        transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+        transition-duration: var(--duration-ui);
+        transition-timing-function: var(--ease-material);
     }
 
     :focus-visible {
@@ -108,9 +122,10 @@
 
 /* Google Material Design 3 surfaces, cards, & interactive motion */
 .google-header {
-    background-color: color-mix(in srgb, var(--color-paper) 92%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    view-transition-name: site-header;
+    background-color: color-mix(in srgb, var(--color-paper) 88%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
     transition:
         box-shadow var(--duration-card) var(--ease-material),
         border-color var(--duration-ui) var(--ease-standard),
@@ -118,9 +133,66 @@
 }
 
 .google-header[data-scrolled='true'] {
-    background-color: color-mix(in srgb, var(--color-paper) 97%, transparent);
+    background-color: color-mix(in srgb, var(--color-paper) 94%, transparent);
     box-shadow: var(--shadow-header);
     border-bottom-color: transparent;
+}
+
+/* Smooth GPU-composited scroll progress indicator (replaces top brand stripe smoothly while scrolling) */
+.scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 60;
+    pointer-events: none;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--color-google-blue), var(--color-google-green), var(--color-google-yellow), var(--color-google-red));
+    opacity: 0;
+    transition: opacity 220ms var(--ease-standard);
+}
+
+.scroll-progress-bar[data-active='true'] {
+    opacity: 1;
+}
+
+/* Native cross-document view transition choreography */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 240ms;
+    animation-timing-function: var(--ease-material);
+}
+
+::view-transition-old(root) {
+    animation-name: page-fade-out;
+}
+
+::view-transition-new(root) {
+    animation-name: page-fade-in;
+}
+
+@keyframes page-fade-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .google-hero-surface {
@@ -218,12 +290,12 @@
 /* Progressive scroll reveal (elements stay visible if JS is disabled) */
 [data-reveal].will-reveal {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translate3d(0, 16px, 0);
 }
 
 [data-reveal].will-reveal.is-revealed {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
     transition:
         opacity var(--duration-reveal) var(--ease-material) var(--reveal-delay, 0ms),
         transform var(--duration-reveal) var(--ease-material) var(--reveal-delay, 0ms);
@@ -238,6 +310,10 @@
 
     .google-hero-stagger > * {
         animation: none;
+    }
+
+    .scroll-progress-bar {
+        display: none;
     }
 
     [data-reveal].will-reveal {

@@ -105,6 +105,15 @@
                     @endif
                 </div>
             </div>
+
+            <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-8" data-reveal>
+                <x-public.button variant="secondary" :href="route('expertise.index')">
+                    &larr; All expertise
+                </x-public.button>
+                <x-public.button variant="primary" :href="route('projects.index')">
+                    Browse case studies &rarr;
+                </x-public.button>
+            </div>
         </div>
     </section>
 </x-public.layouts.app>

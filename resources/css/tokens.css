@@ -41,11 +41,11 @@
     --shadow-pill: 0 1px 2px 0 rgba(26, 115, 232, 0.25), 0 1px 3px 1px rgba(26, 115, 232, 0.14);
 
     /* Material motion timing & easing */
-    --ease-material: cubic-bezier(0.2, 0, 0, 1);
+    --ease-material: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
     --duration-ui: 220ms;
-    --duration-card: 320ms;
-    --duration-reveal: 560ms;
+    --duration-card: 340ms;
+    --duration-reveal: 640ms;
 }
 
 :root {

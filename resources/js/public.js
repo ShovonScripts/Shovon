@@ -38,23 +38,51 @@ window.Alpine = Alpine;
 Alpine.start();
 
 function initGoogleMotion() {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const header = document.querySelector('[data-google-header]');
-    if (header) {
-        const syncHeaderState = () => {
-            header.setAttribute('data-scrolled', window.scrollY > 8 ? 'true' : 'false');
-        };
-        syncHeaderState();
-        window.addEventListener('scroll', syncHeaderState, { passive: true });
+
+    // Smooth GPU-composited scroll progress bar
+    let progressBar = null;
+    if (!prefersReducedMotion && document.body) {
+        progressBar = document.createElement('div');
+        progressBar.className = 'scroll-progress-bar print-hidden';
+        progressBar.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(progressBar);
     }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let scrollRafPending = false;
+    const syncScrollState = () => {
+        scrollRafPending = false;
+        const y = window.scrollY;
+        if (header) {
+            header.setAttribute('data-scrolled', y > 8 ? 'true' : 'false');
+        }
+        if (progressBar) {
+            const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+            const ratio = maxScroll > 0 ? Math.min(Math.max(y / maxScroll, 0), 1) : 0;
+            progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+            progressBar.setAttribute('data-active', y > 16 ? 'true' : 'false');
+        }
+    };
+
+    const onScroll = () => {
+        if (!scrollRafPending) {
+            scrollRafPending = true;
+            window.requestAnimationFrame(syncScrollState);
+        }
+    };
+
+    syncScrollState();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
     const revealTargets = Array.from(document.querySelectorAll('[data-reveal]'));
 
     if (prefersReducedMotion || revealTargets.length === 0 || !('IntersectionObserver' in window)) {
         return;
     }
 
-    const viewportLimit = window.innerHeight * 0.94;
+    const viewportLimit = window.innerHeight * 0.96;
     const pendingTargets = [];
 
     revealTargets.forEach((el) => {
@@ -73,33 +101,57 @@ function initGoogleMotion() {
         return;
     }
 
+    const revealElement = (el) => {
+        el.classList.add('is-revealed');
+        el.addEventListener(
+            'transitionend',
+            () => {
+                el.style.removeProperty('will-change');
+            },
+            { once: true },
+        );
+    };
+
     const observer = new IntersectionObserver(
         (entries) => {
+            let batchIndex = 0;
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('is-revealed');
-                    observer.unobserve(entry.target);
+                    const el = entry.target;
+                    if (!el.getAttribute('data-reveal-delay') && batchIndex > 0) {
+                        el.style.setProperty('--reveal-delay', `${Math.min(batchIndex * 55, 220)}ms`);
+                    }
+                    el.style.willChange = 'opacity, transform';
+                    revealElement(el);
+                    observer.unobserve(el);
+                    batchIndex += 1;
                 }
             });
         },
         {
-            rootMargin: '0px 0px -36px 0px',
-            threshold: 0.06,
+            rootMargin: '0px 0px -28px 0px',
+            threshold: 0.04,
         },
     );
 
     pendingTargets.forEach((el) => observer.observe(el));
 
-    // Ensure elements restored by browser back/forward navigation or late layout shifts never stay hidden.
-    window.addEventListener('pageshow', () => {
+    // Ensure elements restored by browser back/forward navigation or fast scrolling never stay hidden.
+    const revealVisibleFallback = () => {
         pendingTargets.forEach((el) => {
+            if (el.classList.contains('is-revealed')) {
+                return;
+            }
             const rect = el.getBoundingClientRect();
-            if (rect.top <= window.innerHeight) {
-                el.classList.add('is-revealed');
+            if (rect.top <= window.innerHeight * 1.02) {
+                revealElement(el);
                 observer.unobserve(el);
             }
         });
-    });
+    };
+
+    window.addEventListener('pageshow', revealVisibleFallback);
+    window.addEventListener('scroll', revealVisibleFallback, { passive: true });
 }
 
 function initMarkdownCodeBlocks() {

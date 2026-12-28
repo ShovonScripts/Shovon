@@ -38,18 +38,30 @@
                 </p>
 
                 @if (! empty($profile) || $hasResume || $hasExperience || $hasProjects)
+                    @php
+                        $primaryCta = match (true) {
+                            $hasResume => ['label' => 'View Resume', 'href' => route('resume.index')],
+                            $hasProjects => ['label' => 'See Projects', 'href' => route('projects.index')],
+                            $hasExperience => ['label' => 'View Experience', 'href' => route('experience')],
+                            default => ['label' => 'About & Journey', 'href' => route('about')],
+                        };
+
+                        $secondaryCta = match (true) {
+                            $hasResume && $hasProjects => ['label' => 'See Projects', 'href' => route('projects.index')],
+                            $hasResume && $hasExperience => ['label' => 'View Experience', 'href' => route('experience')],
+                            $hasProjects && $hasExperience => ['label' => 'View Experience', 'href' => route('experience')],
+                            ! empty($profile) && $primaryCta['href'] !== route('about') => ['label' => 'About & Journey', 'href' => route('about')],
+                            default => null,
+                        };
+                    @endphp
                     <div class="mt-8 flex flex-wrap gap-3">
-                        @if ($hasResume)
-                            <x-public.button variant="primary" :href="route('resume.index')">View Resume</x-public.button>
-                        @endif
-                        @if ($hasProjects)
-                            <x-public.button :variant="$hasResume ? 'secondary' : 'primary'" :href="route('projects.index')">See Projects</x-public.button>
-                        @endif
-                        @if ($hasExperience)
-                            <x-public.button :variant="($hasResume || $hasProjects) ? 'secondary' : 'primary'" :href="route('experience')">View Experience</x-public.button>
-                        @endif
-                        @if (! empty($profile))
-                            <x-public.button variant="secondary" :href="route('about')">About &amp; Journey</x-public.button>
+                        <x-public.button variant="primary" :href="$primaryCta['href']">
+                            {{ $primaryCta['label'] }}
+                        </x-public.button>
+                        @if ($secondaryCta)
+                            <x-public.button variant="secondary" :href="$secondaryCta['href']">
+                                {{ $secondaryCta['label'] }} &rarr;
+                            </x-public.button>
                         @endif
                     </div>
                 @endif

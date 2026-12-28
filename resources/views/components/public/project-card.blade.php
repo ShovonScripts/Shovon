@@ -11,56 +11,69 @@
 
 @php
     $headingTag = in_array($heading, ['h2', 'h3', 'h4'], true) ? $heading : 'h3';
+
+    $palette = [
+        ['dot' => 'bg-google-blue', 'soft' => 'bg-google-blue-soft', 'text' => 'text-accent-hover', 'hoverBorder' => 'hover:border-google-blue/45'],
+        ['dot' => 'bg-google-green', 'soft' => 'bg-google-green-soft', 'text' => 'text-ink', 'hoverBorder' => 'hover:border-google-green/45'],
+        ['dot' => 'bg-google-yellow', 'soft' => 'bg-google-yellow-soft', 'text' => 'text-ink', 'hoverBorder' => 'hover:border-google-yellow/55'],
+        ['dot' => 'bg-google-red', 'soft' => 'bg-google-red-soft', 'text' => 'text-ink', 'hoverBorder' => 'hover:border-google-red/45'],
+    ];
+    $accent = $palette[abs(crc32((string) ($category ?? $title))) % count($palette)];
 @endphp
 
-<article {{ $attributes->merge(['class' => 'google-card group flex h-full flex-col p-6 md:p-7']) }} data-reveal>
-    @if ($category || $period)
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            @if ($category)
-                <span class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 font-sans text-xs font-semibold text-accent-hover">
-                    {{ $category }}
-                </span>
-            @endif
-            @if ($period)
-                <span class="font-mono text-xs text-ink-muted">{{ $period }}</span>
-            @endif
-        </div>
-    @endif
-
-    <{{ $headingTag }} class="display-card mt-4 font-display font-bold leading-snug text-ink">
-        @if ($href)
-            <a
-                href="{{ $href }}"
-                class="transition-colors duration-200 group-hover:text-accent-hover"
-            >
-                {{ $title }}
-            </a>
-        @else
-            {{ $title }}
+<article {{ $attributes->merge(['class' => 'google-card group flex h-full flex-col p-6 md:p-7 '.$accent['hoverBorder']]) }} data-reveal>
+    <div class="flex-1">
+        @if ($category || $period)
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                @if ($category)
+                    <span class="inline-flex items-center gap-1.5 rounded-full {{ $accent['soft'] }} px-3 py-1 font-sans text-xs font-semibold {{ $accent['text'] }}">
+                        <span class="h-1.5 w-1.5 rounded-full {{ $accent['dot'] }}" aria-hidden="true"></span>
+                        {{ $category }}
+                    </span>
+                @endif
+                @if ($period)
+                    <span class="rounded-full bg-paper-muted px-2.5 py-0.5 font-mono text-[11px] font-medium text-ink-muted">
+                        {{ $period }}
+                    </span>
+                @endif
+            </div>
         @endif
-    </{{ $headingTag }}>
 
-    @if ($outcome)
-        <p class="mt-3 flex-1 font-sans text-base leading-relaxed text-ink-muted">
-            {{ $outcome }}
-        </p>
-    @endif
+        <{{ $headingTag }} class="display-card mt-4 font-display font-bold leading-snug text-ink">
+            @if ($href)
+                <a
+                    href="{{ $href }}"
+                    class="transition-colors duration-200 group-hover:text-accent-hover"
+                >
+                    {{ $title }}
+                </a>
+            @else
+                {{ $title }}
+            @endif
+        </{{ $headingTag }}>
 
-    @if (! empty($tags))
-        <ul class="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
-            @foreach ($tags as $tag)
-                <li>
-                    <x-public.tag>{{ $tag }}</x-public.tag>
-                </li>
-            @endforeach
-        </ul>
-    @endif
+        @if ($outcome)
+            <p class="mt-3 font-sans text-sm leading-relaxed text-ink-muted md:text-[15px]">
+                {{ $outcome }}
+            </p>
+        @endif
+
+        @if (! empty($tags))
+            <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
+                @foreach ($tags as $tag)
+                    <li>
+                        <x-public.tag>{{ $tag }}</x-public.tag>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
 
     @if ($href)
-        <div class="mt-6 border-t border-rule pt-4">
+        <div class="mt-5 flex items-center justify-between border-t border-rule/80 pt-3.5">
             <a
                 href="{{ $href }}"
-                class="inline-flex min-h-[44px] items-center gap-2 font-sans text-sm font-semibold text-accent-hover transition-colors duration-200 hover:text-accent"
+                class="inline-flex min-h-[36px] items-center gap-1.5 font-sans text-sm font-semibold text-accent-hover transition-colors duration-200 hover:text-accent"
             >
                 <span>{{ $linkLabel }}</span>
                 <span class="inline-block transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>

@@ -14,17 +14,19 @@
             </div>
 
             @if (! empty($categories))
-                <nav class="mt-8 flex flex-wrap gap-2 border-b border-rule pb-5" aria-label="Filter creative works by category">
+                <nav class="mt-8 flex flex-nowrap gap-2 overflow-x-auto border-b border-rule pb-5 sm:flex-wrap sm:overflow-visible" aria-label="Filter creative works by category">
                     <a
                         href="{{ route('creative') }}"
-                        class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ ! $activeCategory ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
+                        @if (! $activeCategory) aria-current="page" @endif
+                        class="google-pill-interactive inline-flex min-h-[42px] shrink-0 items-center rounded-full border px-5 font-sans text-sm font-medium {{ ! $activeCategory ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
                     >
                         All
                     </a>
                     @foreach ($categories as $category)
                         <a
                             href="{{ route('creative', ['category' => $category['slug']]) }}"
-                            class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border px-5 font-sans text-sm font-medium {{ $activeCategory === $category['slug'] ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
+                            @if ($activeCategory === $category['slug']) aria-current="page" @endif
+                            class="google-pill-interactive inline-flex min-h-[42px] shrink-0 items-center rounded-full border px-5 font-sans text-sm font-medium {{ $activeCategory === $category['slug'] ? 'border-accent bg-accent text-paper shadow-sm' : 'border-rule bg-paper text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover' }}"
                         >
                             {{ $category['name'] }}
                         </a>
@@ -74,7 +76,7 @@
 
                             @if (! empty($work['gallery']))
                                 <x-public.lightbox :items="$work['gallery']">
-                                    <div class="mt-5 space-y-3">
+                                    <div class="mt-5 grid gap-3 {{ count($work['gallery']) > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1' }}">
                                         @foreach ($work['gallery'] as $imgIndex => $image)
                                             <button
                                                 type="button"
