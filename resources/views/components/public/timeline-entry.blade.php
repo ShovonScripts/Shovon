@@ -92,7 +92,7 @@
             @if ($hasSplitLists)
                 @if (! empty($responsibilities))
                     <div class="mt-4">
-                        <p class="font-mono text-[11px] font-semibold tracking-wider text-ink-muted uppercase">Key responsibilities</p>
+                        <p class="font-mono text-[11px] font-semibold tracking-wider text-ink-muted uppercase">Responsibilities</p>
                         <ul class="editorial-measure mt-3 space-y-2.5 font-sans text-sm leading-relaxed text-ink md:text-[15px]">
                             @foreach ($responsibilities as $item)
                                 <li class="flex items-start gap-3">

@@ -60,8 +60,8 @@ const form = useForm({
     force_noindex: props.settings.force_noindex,
     logo: null as File | null,
     logo_dark: null as File | null,
-    remove_logo: false,
-    remove_logo_dark: false,
+    remove_logo: false as boolean,
+    remove_logo_dark: false as boolean,
 });
 
 const logoPreview = ref<string | null>(props.settings.logo_url);

@@ -85,7 +85,7 @@ const form = useForm({
     visibility: 'private',
     published_at: '',
     cover: null as File | null,
-    remove_cover: false,
+    remove_cover: false as boolean,
 });
 
 const coverPreview = ref<string | null>(null);
