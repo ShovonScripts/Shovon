@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\SiteSetting;
+use App\Support\TelegramNotifier;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,10 @@ class TrackPageView
                 ['views' => DB::raw('views + 1'), 'updated_at' => now()]
             );
         }
+
+        app()->terminating(function () use ($request, $path, $domain): void {
+            app(TelegramNotifier::class)->sendVisitNotification($request, $path, $domain);
+        });
 
         return $response;
     }
