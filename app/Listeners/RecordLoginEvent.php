@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Models\LoginEvent;
+use App\Support\TelegramNotifier;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -27,6 +28,8 @@ class RecordLoginEvent
             ->event('login')
             ->withProperties(['ip' => $request?->ip()])
             ->log('User signed in');
+
+        app(TelegramNotifier::class)->sendAuthEvent('login', (string) ($event->user->email ?? ''), $request);
     }
 
     public function handleFailed(Failed $event): void
@@ -49,6 +52,8 @@ class RecordLoginEvent
                 'ip' => $request?->ip(),
             ])
             ->log('Failed sign-in attempt');
+
+        app(TelegramNotifier::class)->sendAuthEvent('login_failed', Str::lower(trim($email)), $request);
     }
 
     public function handleLogout(Logout $event): void
@@ -62,5 +67,7 @@ class RecordLoginEvent
             ->event('logout')
             ->withProperties(['ip' => request()?->ip()])
             ->log('User signed out');
+
+        app(TelegramNotifier::class)->sendAuthEvent('logout', (string) ($event->user->email ?? ''), request());
     }
 }

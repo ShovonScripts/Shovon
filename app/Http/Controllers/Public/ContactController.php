@@ -10,6 +10,7 @@ use App\Models\Profile;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Notifications\NewContactMessageNotification;
+use App\Support\TelegramNotifier;
 use App\ViewModels\ProfileViewModel;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -62,6 +63,10 @@ class ContactController extends Controller
                 ->first();
 
             $owner?->notify(new NewContactMessageNotification($message));
+
+            app()->terminating(function () use ($message, $request): void {
+                app(TelegramNotifier::class)->sendContactMessage($message, $request);
+            });
         }
 
         return back()->with('status', 'Thank you for reaching out. Your message has been received.');

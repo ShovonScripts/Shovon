@@ -6,7 +6,9 @@ use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
 use App\Models\ResumeVariant;
 use App\Models\ResumeVersion;
+use App\Support\TelegramNotifier;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -82,9 +84,9 @@ class ResumeController extends Controller
         return $response;
     }
 
-    public function download(string $slug): StreamedResponse
+    public function download(Request $request, string $slug): StreamedResponse
     {
-        [, $version] = $this->resolvePublicVariantAndVersion($slug);
+        [$variant, $version] = $this->resolvePublicVariantAndVersion($slug);
 
         abort_unless(
             $version->pdf_path && Storage::disk('local')->exists($version->pdf_path),
@@ -97,6 +99,10 @@ class ResumeController extends Controller
                 ['date', 'resume_version_id'],
                 ['count' => DB::raw('count + 1'), 'updated_at' => now()]
             );
+
+            app()->terminating(function () use ($variant, $version, $request): void {
+                app(TelegramNotifier::class)->sendResumeDownload($variant, $version, $request);
+            });
         }
 
         return Storage::disk('local')->download(

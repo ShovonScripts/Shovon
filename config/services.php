@@ -39,6 +39,10 @@ return [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'chat_id' => env('TELEGRAM_CHAT_ID'),
         'notify_visits' => env('TELEGRAM_NOTIFY_VISITS', true),
+        'notify_contact' => env('TELEGRAM_NOTIFY_CONTACT', true),
+        'notify_downloads' => env('TELEGRAM_NOTIFY_DOWNLOADS', true),
+        'notify_auth' => env('TELEGRAM_NOTIFY_AUTH', true),
+        'notify_backups' => env('TELEGRAM_NOTIFY_BACKUPS', true),
     ],
 
 ];

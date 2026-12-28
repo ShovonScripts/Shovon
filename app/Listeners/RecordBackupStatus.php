@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Models\SiteSetting;
+use App\Support\TelegramNotifier;
 use Spatie\Backup\Events\BackupHasFailed;
 use Spatie\Backup\Events\BackupWasSuccessful;
 
@@ -20,6 +21,8 @@ class RecordBackupStatus
         ]);
 
         activity('backup')->log("Backup succeeded on {$disk}");
+
+        app(TelegramNotifier::class)->sendBackupStatus(true, $disk, "Backup succeeded on {$disk}");
     }
 
     public function handleFailure(BackupHasFailed $event): void
@@ -34,5 +37,7 @@ class RecordBackupStatus
         ]);
 
         activity('backup')->log("Backup failed: {$message}");
+
+        app(TelegramNotifier::class)->sendBackupStatus(false, $event->backupDestination?->diskName(), $message);
     }
 }

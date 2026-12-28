@@ -2,9 +2,13 @@
 
 namespace App\Support;
 
+use App\Models\ContactMessage;
+use App\Models\ResumeVariant;
+use App\Models\ResumeVersion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 class TelegramNotifier
@@ -21,18 +25,108 @@ class TelegramNotifier
             return false;
         }
 
-        $host = $request->getHost();
-        $ip = $request->ip() ?? 'unknown';
-        $userAgent = $this->summarizeUserAgent((string) $request->userAgent());
-        $time = now()->format('Y-m-d H:i:s T');
-
         $lines = [
-            "New visit on {$host}",
+            "👀 New Visit — {$request->getHost()}",
             "Page: {$path}",
             'Referrer: '.($referrerDomain ?? 'Direct'),
-            "IP: {$ip}",
-            "Device: {$userAgent}",
-            "Time: {$time}",
+            'IP: '.($request->ip() ?? 'unknown'),
+            'Device: '.$this->summarizeUserAgent((string) $request->userAgent()),
+            'Time: '.$this->formattedTime(),
+        ];
+
+        return $this->sendMessage(implode("\n", $lines));
+    }
+
+    public function sendContactMessage(ContactMessage $message, ?Request $request = null): bool
+    {
+        if (! (bool) config('services.telegram.notify_contact', true) || ! $this->isConfigured()) {
+            return false;
+        }
+
+        $lines = [
+            '✉️ New Contact Message',
+            "From: {$message->name} <{$message->email}>",
+        ];
+
+        if (filled($message->company)) {
+            $lines[] = "Company: {$message->company}";
+        }
+
+        if (filled($message->subject)) {
+            $lines[] = "Subject: {$message->subject}";
+        }
+
+        $lines[] = '';
+        $lines[] = Str::limit(trim($message->message), 2500);
+        $lines[] = '';
+
+        if ($request) {
+            $lines[] = 'IP: '.($request->ip() ?? 'unknown');
+            $lines[] = 'Device: '.$this->summarizeUserAgent((string) $request->userAgent());
+        }
+
+        $lines[] = 'Time: '.$this->formattedTime();
+
+        return $this->sendMessage(implode("\n", $lines));
+    }
+
+    public function sendResumeDownload(ResumeVariant $variant, ResumeVersion $version, Request $request): bool
+    {
+        if (! (bool) config('services.telegram.notify_downloads', true) || ! $this->isConfigured()) {
+            return false;
+        }
+
+        $lines = [
+            '📄 Resume Downloaded',
+            "Variant: {$variant->name}",
+            "Version: v{$version->version}",
+            'IP: '.($request->ip() ?? 'unknown'),
+            'Device: '.$this->summarizeUserAgent((string) $request->userAgent()),
+            'Time: '.$this->formattedTime(),
+        ];
+
+        return $this->sendMessage(implode("\n", $lines));
+    }
+
+    public function sendAuthEvent(string $event, string $email, ?Request $request = null): bool
+    {
+        if (! (bool) config('services.telegram.notify_auth', true) || ! $this->isConfigured()) {
+            return false;
+        }
+
+        $header = match ($event) {
+            'login' => '🔐 Admin Sign-In',
+            'login_failed' => '🚨 Failed Sign-In Attempt',
+            'logout' => '👋 Admin Sign-Out',
+            default => "🔔 Auth Event: {$event}",
+        };
+
+        $lines = [
+            $header,
+            'Email: '.($email !== '' ? $email : 'unknown'),
+            'IP: '.($request?->ip() ?? 'unknown'),
+        ];
+
+        if ($request && $event !== 'logout') {
+            $lines[] = 'Device: '.$this->summarizeUserAgent((string) $request->userAgent());
+        }
+
+        $lines[] = 'Time: '.$this->formattedTime();
+
+        return $this->sendMessage(implode("\n", $lines));
+    }
+
+    public function sendBackupStatus(bool $succeeded, ?string $disk, string $message): bool
+    {
+        if (! (bool) config('services.telegram.notify_backups', true) || ! $this->isConfigured()) {
+            return false;
+        }
+
+        $lines = [
+            $succeeded ? '💾 Backup Succeeded' : '❌ Backup Failed',
+            'Disk: '.($disk ?? 'unknown'),
+            'Details: '.Str::limit($message, 500),
+            'Time: '.$this->formattedTime(),
         ];
 
         return $this->sendMessage(implode("\n", $lines));
@@ -52,7 +146,7 @@ class TelegramNotifier
                 ->asForm()
                 ->post("https://api.telegram.org/bot{$token}/sendMessage", [
                     'chat_id' => $chatId,
-                    'text' => $text,
+                    'text' => Str::limit($text, 4000),
                     'disable_web_page_preview' => true,
                 ]);
 
@@ -73,6 +167,11 @@ class TelegramNotifier
 
             return false;
         }
+    }
+
+    private function formattedTime(): string
+    {
+        return now()->timezone('Asia/Dhaka')->format('Y-m-d H:i:s').' BST';
     }
 
     private function summarizeUserAgent(string $userAgent): string
