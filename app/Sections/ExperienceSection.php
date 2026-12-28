@@ -60,6 +60,7 @@ class ExperienceSection implements SectionType
 
         $experiences = $experiencesQuery
             ->with([
+                'media',
                 'responsibilities',
                 'projects' => fn ($q) => $q->published()->orderBy('sort_order')->orderByDesc('started_on'),
             ])

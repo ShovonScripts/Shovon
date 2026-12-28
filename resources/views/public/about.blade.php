@@ -2,38 +2,51 @@
     :title="'About — '.($profile['full_name'] ?? 'Johirul Islam Shovon')"
     :description="$profile['short_bio'] ?? 'About Johirul Islam Shovon.'"
 >
-    <section class="google-hero-surface border-b border-rule bg-paper py-14 md:py-20">
+    <section class="google-hero-surface border-b border-rule bg-paper py-12 md:py-16">
         <div class="editorial-container">
             @if ($profile)
-                <div class="google-hero-stagger">
-                    <x-public.section-header
-                        as="h1"
-                        eyebrow="About"
-                        :title="$profile['full_name']"
-                        :subtitle="$profile['headline']"
-                    />
-                </div>
+                @php
+                    $platformLabels = [
+                        'github' => 'GitHub',
+                        'linkedin' => 'LinkedIn',
+                        'whatsapp' => 'WhatsApp',
+                        'website' => 'Website',
+                        'youtube' => 'YouTube',
+                        'x' => 'X',
+                        'twitter' => 'Twitter',
+                    ];
+                @endphp
+                <div class="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start lg:gap-12">
+                    <div class="md:col-span-7 lg:col-span-8">
+                        <div class="google-hero-stagger">
+                            <x-public.section-header
+                                as="h1"
+                                eyebrow="About"
+                                :title="$profile['full_name']"
+                                :subtitle="$profile['headline']"
+                            />
+                        </div>
 
-                <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-12">
-                    <div class="{{ ! empty($profile['portrait_url']) ? 'md:col-span-8' : 'md:col-span-8' }}">
-                        @if (! empty($profile['long_bio']))
-                            <div class="editorial-measure space-y-5 font-sans text-base leading-relaxed text-ink md:text-lg">
-                                @foreach (preg_split('/\r\n|\r|\n/', trim($profile['long_bio'])) as $paragraph)
-                                    @if (trim($paragraph) !== '')
-                                        <p>{{ trim($paragraph) }}</p>
-                                    @endif
-                                @endforeach
-                            </div>
-                        @elseif (! empty($profile['short_bio']))
-                            <p class="editorial-measure font-sans text-base leading-relaxed text-ink md:text-lg">
-                                {{ $profile['short_bio'] }}
-                            </p>
-                        @endif
+                        <div class="mt-8">
+                            @if (! empty($profile['long_bio']))
+                                <div class="editorial-measure space-y-5 font-sans text-base leading-relaxed text-ink md:text-lg">
+                                    @foreach (preg_split('/\r\n|\r|\n/', trim($profile['long_bio'])) as $paragraph)
+                                        @if (trim($paragraph) !== '')
+                                            <p>{{ trim($paragraph) }}</p>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            @elseif (! empty($profile['short_bio']))
+                                <p class="editorial-measure font-sans text-base leading-relaxed text-ink md:text-lg">
+                                    {{ $profile['short_bio'] }}
+                                </p>
+                            @endif
+                        </div>
                     </div>
 
-                    <aside class="google-card space-y-5 p-6 md:col-span-4 md:self-start">
+                    <aside class="google-card flex flex-col gap-5 p-5 sm:p-6 md:col-span-5 lg:col-span-4">
                         @if (! empty($profile['portrait_url']))
-                            <picture>
+                            <picture class="block overflow-hidden rounded-2xl bg-paper-muted">
                                 @if (! empty($profile['portrait_webp_url']))
                                     <source srcset="{{ $profile['portrait_webp_url'] }}" type="image/webp" />
                                 @endif
@@ -42,60 +55,71 @@
                                     alt="{{ $profile['portrait_alt'] ?? $profile['full_name'] }}"
                                     width="320"
                                     height="320"
-                                    class="aspect-square w-full rounded-2xl object-cover"
+                                    class="block aspect-square w-full object-cover"
                                 />
                             </picture>
                         @endif
 
-                        @if (! empty($profile['location']))
-                            <div>
-                                <p class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Location</p>
-                                <p class="mt-1 font-sans text-sm font-medium text-ink">{{ $profile['location'] }}</p>
-                            </div>
-                        @endif
+                        <div class="space-y-4">
+                            @if (! empty($profile['location']))
+                                <div>
+                                    <p class="font-sans text-[11px] font-semibold tracking-wider text-ink-muted uppercase">Location</p>
+                                    <p class="mt-1 font-sans text-sm font-medium text-ink">{{ $profile['location'] }}</p>
+                                </div>
+                            @endif
 
-                        @if (! empty($profile['availability']))
-                            <div>
-                                <p class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Availability</p>
-                                <p class="mt-1 inline-flex items-center gap-1.5 rounded-full bg-google-green-soft px-3 py-1 font-sans text-xs font-semibold text-ink">
-                                    <span class="h-2 w-2 rounded-full bg-google-green" aria-hidden="true"></span>
-                                    {{ $profile['availability'] }}
-                                </p>
-                            </div>
-                        @endif
+                            @if (! empty($profile['availability']))
+                                <div>
+                                    <p class="font-sans text-[11px] font-semibold tracking-wider text-ink-muted uppercase">Availability</p>
+                                    <p class="mt-1 inline-flex items-center gap-1.5 rounded-full bg-google-green-soft px-3 py-1 font-sans text-xs font-semibold text-ink">
+                                        <span class="h-2 w-2 rounded-full bg-google-green" aria-hidden="true"></span>
+                                        {{ $profile['availability'] }}
+                                    </p>
+                                </div>
+                            @endif
 
-                        @if (! empty($profile['public_email']))
-                            <div>
-                                <p class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Email</p>
-                                <a
-                                    href="mailto:{{ $profile['public_email'] }}"
-                                    class="inline-flex min-h-[44px] items-center font-mono text-sm font-medium text-accent-hover transition-colors hover:text-accent hover:underline"
-                                >
-                                    {{ $profile['public_email'] }}
-                                </a>
-                            </div>
-                        @endif
+                            @if (! empty($profile['public_email']))
+                                <div>
+                                    <p class="font-sans text-[11px] font-semibold tracking-wider text-ink-muted uppercase">Email</p>
+                                    <a
+                                        href="mailto:{{ $profile['public_email'] }}"
+                                        class="mt-1 inline-block break-all font-mono text-sm font-medium text-accent-hover transition-colors hover:text-accent hover:underline"
+                                    >
+                                        {{ $profile['public_email'] }}
+                                    </a>
+                                </div>
+                            @endif
 
-                        @if (! empty($profile['phone']))
-                            <div>
-                                <p class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Phone</p>
-                                <p class="mt-1 font-mono text-sm text-ink">{{ $profile['phone'] }}</p>
-                            </div>
-                        @endif
+                            @if (! empty($profile['phone']))
+                                <div>
+                                    <p class="font-sans text-[11px] font-semibold tracking-wider text-ink-muted uppercase">Phone</p>
+                                    <a
+                                        href="tel:{{ preg_replace('/[^+\d]/', '', $profile['phone']) }}"
+                                        class="mt-1 inline-block font-mono text-sm font-medium text-ink transition-colors hover:text-accent-hover hover:underline"
+                                    >
+                                        {{ $profile['phone'] }}
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
 
                         @if (! empty($profile['social_links']))
                             <div class="border-t border-rule pt-4">
-                                <p class="font-sans text-xs font-semibold tracking-wider text-ink-muted uppercase">Links</p>
+                                <p class="font-sans text-[11px] font-semibold tracking-wider text-ink-muted uppercase">Links</p>
                                 <ul class="mt-3 flex flex-wrap gap-2">
                                     @foreach ($profile['social_links'] as $link)
+                                        @php
+                                            $label = $platformLabels[strtolower($link['platform'])] ?? ucfirst($link['platform']);
+                                        @endphp
                                         <li>
                                             <a
                                                 href="{{ $link['url'] }}"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                class="google-pill-interactive inline-flex min-h-[44px] items-center rounded-full border border-rule bg-paper-muted px-4 font-sans text-sm font-medium text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover"
+                                                class="google-pill-interactive inline-flex min-h-[38px] items-center gap-1 rounded-full border border-rule bg-paper-muted px-3.5 font-sans text-xs font-semibold text-ink hover:border-accent/40 hover:bg-accent-soft hover:text-accent-hover"
                                             >
-                                                {{ ucfirst($link['platform']) }}
+                                                <span>{{ $label }}</span>
+                                                <span class="text-[11px] text-ink-muted" aria-hidden="true">&nearr;</span>
                                             </a>
                                         </li>
                                     @endforeach
@@ -138,6 +162,7 @@
                                 :logo="$edu['logo']"
                                 :campus="$edu['campus']"
                                 :connected="true"
+                                :showLocationIcon="false"
                                 data-reveal-delay="{{ $index * 70 }}"
                             />
                         @endforeach

@@ -59,7 +59,7 @@ class FeaturedProjectsSection implements SectionType
         $totalCount = (clone $baseQuery)->count();
 
         $projects = $baseQuery
-            ->with(['category', 'tools'])
+            ->with(['category', 'tools', 'media'])
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')
             ->orderByDesc('started_on')

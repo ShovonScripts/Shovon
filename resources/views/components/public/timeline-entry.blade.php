@@ -13,17 +13,19 @@
     'isCurrent' => false,
     'heading' => 'h3',
     'connected' => false,
+    'showLocationIcon' => true,
 ])
 
 @php
     $headingTag = in_array($heading, ['h2', 'h3', 'h4'], true) ? $heading : 'h3';
     $hasSplitLists = ! empty($responsibilities) || ! empty($outcomes);
+    $hasBodyContent = $hasSplitLists || ! empty($items) || ! empty($projects) || trim((string) $slot) !== '';
 @endphp
 
 @if ($connected)
     <div {{ $attributes->merge(['class' => 'relative grid grid-cols-1 gap-3 md:grid-cols-[13.5rem_1fr] md:gap-10 lg:grid-cols-[15.5rem_1fr]']) }} data-reveal>
         {{-- Left date & location column --}}
-        <div class="relative flex items-center justify-between gap-3 md:flex-col md:items-end md:justify-start md:pt-7 md:pr-8 md:text-right">
+        <div class="relative flex items-center justify-start gap-4 md:flex-col md:items-end md:justify-start md:pt-7 md:pr-8 md:text-right">
             @if (! empty($logo))
                 <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-rule bg-paper p-2 shadow-xs md:mb-3 md:h-16 md:w-16">
                     <picture class="flex h-full w-full items-center justify-center">
@@ -42,16 +44,22 @@
                     </picture>
                 </div>
             @endif
-            <div>
+            <div class="min-w-0 flex-1 md:flex-none">
                 <p class="font-mono text-sm font-semibold text-ink">{{ $period }}</p>
                 @if ($location)
-                    <p class="mt-1 inline-flex items-center gap-1 font-sans text-xs text-ink-muted md:justify-end">
-                        <svg class="h-3.5 w-3.5 shrink-0 text-ink-muted/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z" />
-                            <circle cx="12" cy="10" r="2.5" />
-                        </svg>
-                        <span>{{ $location }}</span>
-                    </p>
+                    @if ($showLocationIcon)
+                        <p class="mt-1 inline-flex items-start gap-1.5 font-sans text-xs text-ink-muted md:justify-end md:text-right">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z" />
+                                <circle cx="12" cy="10" r="2.5" />
+                            </svg>
+                            <span class="min-w-0">{{ $location }}</span>
+                        </p>
+                    @else
+                        <p class="mt-1 font-sans text-xs leading-snug text-ink-muted md:text-right">
+                            {{ $location }}
+                        </p>
+                    @endif
                 @endif
             </div>
 
@@ -72,7 +80,7 @@
         {{-- Right role card --}}
         <article class="google-card p-6 md:p-7 {{ ! empty($campus) ? 'grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start' : '' }}">
             <div class="{{ ! empty($campus) ? 'lg:col-span-7' : '' }}">
-            <div class="border-b border-rule/80 pb-4">
+            <div class="{{ $hasBodyContent ? 'border-b border-rule/80 pb-4' : '' }}">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <{{ $headingTag }} class="font-display text-xl font-bold leading-snug text-ink md:text-[1.375rem]">
