@@ -32,6 +32,7 @@ interface ArticleRow {
     status: string;
     visibility: string;
     published_at: string | null;
+    cover_url: string | null;
 }
 
 const props = defineProps<{
@@ -83,7 +84,28 @@ const form = useForm({
     status: 'draft',
     visibility: 'private',
     published_at: '',
+    cover: null as File | null,
+    remove_cover: false,
 });
+
+const coverPreview = ref<string | null>(null);
+const coverInputRef = ref<HTMLInputElement | null>(null);
+
+const onCoverChange = (event: Event) => {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    form.cover = file;
+    if (file) {
+        form.remove_cover = false;
+        coverPreview.value = URL.createObjectURL(file);
+    }
+};
+
+const clearCover = () => {
+    form.cover = null;
+    form.remove_cover = true;
+    coverPreview.value = null;
+    if (coverInputRef.value) coverInputRef.value.value = '';
+};
 
 useUnsavedChanges(() => form.isDirty);
 
@@ -94,6 +116,8 @@ const publishedSlugWarning = computed(() =>
 const resetForm = () => {
     editingId.value = null;
     editingPublishedSlug.value = null;
+    coverPreview.value = null;
+    if (coverInputRef.value) coverInputRef.value.value = '';
     form.reset();
     form.article_category_id = props.categories[0]?.id ?? '';
     form.clearErrors();
@@ -118,18 +142,27 @@ const editArticle = (article: ArticleRow) => {
     form.status = article.status;
     form.visibility = article.visibility;
     form.published_at = article.published_at ?? '';
+    form.cover = null;
+    form.remove_cover = false;
+    coverPreview.value = article.cover_url;
+    if (coverInputRef.value) coverInputRef.value.value = '';
     form.clearErrors();
     formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 const submit = () => {
     if (editingId.value) {
-        form.put(route('control.articles.update', { article: editingId.value }), {
-            preserveScroll: true,
-            onSuccess: () => resetForm(),
-        });
+        form.transform((data) => ({ ...data, _method: 'put' })).post(
+            route('control.articles.update', { article: editingId.value }),
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => resetForm(),
+            },
+        );
     } else {
-        form.post(route('control.articles.store'), {
+        form.transform((data) => data).post(route('control.articles.store'), {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => resetForm(),
         });
@@ -265,6 +298,35 @@ const previewHref = (article: ArticleRow): string => {
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 class="font-display text-base font-semibold text-ink">{{ editingId ? 'Edit article' : 'Write new article' }}</h2>
                             <Button v-if="editingId" type="button" size="sm" variant="ghost" @click="resetForm">New article</Button>
+                        </div>
+
+                        <div class="space-y-2 rounded-2xl border border-rule bg-paper-muted/50 p-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <Label for="art_cover">Cover image (optional)</Label>
+                                    <p class="text-xs text-ink-muted">Recommended: 1200 × 630 px (16:9) PNG, WebP, or JPG (max 3 MB).</p>
+                                </div>
+                                <button
+                                    v-if="coverPreview"
+                                    type="button"
+                                    class="text-xs font-medium text-destructive hover:underline"
+                                    @click="clearCover"
+                                >
+                                    Remove
+                                </button>
+                            </div>
+                            <div v-if="coverPreview" class="overflow-hidden rounded-xl border border-rule bg-paper">
+                                <img :src="coverPreview" alt="Article cover preview" class="aspect-[16/9] w-full max-w-md object-cover" />
+                            </div>
+                            <input
+                                ref="coverInputRef"
+                                id="art_cover"
+                                type="file"
+                                accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif"
+                                class="block w-full text-xs text-ink-muted file:mr-3 file:rounded-full file:border file:border-rule file:bg-paper file:px-4 file:py-1.5 file:text-xs file:font-medium file:text-ink hover:file:bg-surface-tonal"
+                                @change="onCoverChange"
+                            />
+                            <InputError :message="form.errors.cover" />
                         </div>
 
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

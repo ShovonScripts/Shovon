@@ -69,7 +69,26 @@
             @else
                 <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
                     @foreach ($articles as $index => $article)
-                        <article class="google-card group flex flex-col p-6 md:p-7" data-reveal data-reveal-delay="{{ ($index % 2) * 70 }}">
+                        <article class="google-card group flex flex-col overflow-hidden p-6 md:p-7" data-reveal data-reveal-delay="{{ ($index % 2) * 70 }}">
+                            @if (! empty($article['cover']))
+                                <a href="{{ $article['url'] }}" class="-mx-6 -mt-6 mb-5 block aspect-[16/9] overflow-hidden border-b border-rule/80 bg-paper-muted md:-mx-7 md:-mt-7" tabindex="-1" aria-hidden="true">
+                                    <picture class="block h-full w-full">
+                                        @if (! empty($article['cover']['webp_url']))
+                                            <source srcset="{{ $article['cover']['webp_url'] }}" type="image/webp" />
+                                        @endif
+                                        <img
+                                            src="{{ $article['cover']['url'] }}"
+                                            alt="{{ $article['cover']['alt'] ?? $article['title'] }}"
+                                            width="{{ $article['cover']['width'] ?? 1200 }}"
+                                            height="{{ $article['cover']['height'] ?? 675 }}"
+                                            loading="lazy"
+                                            decoding="async"
+                                            class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                                        />
+                                    </picture>
+                                </a>
+                            @endif
+
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 font-sans text-xs font-semibold text-accent-hover">
                                     {{ $article['type_label'] }}

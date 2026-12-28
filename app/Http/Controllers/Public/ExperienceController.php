@@ -15,6 +15,7 @@ class ExperienceController extends Controller
             ->published()
             ->with([
                 'responsibilities',
+                'media',
                 'projects' => fn ($q) => $q->published()->orderBy('sort_order')->orderByDesc('started_on'),
             ])
             ->orderBy('sort_order')

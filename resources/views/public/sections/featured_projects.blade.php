@@ -25,6 +25,7 @@
                         :category="$project['category_name']"
                         :href="$project['url']"
                         :tags="$project['tools']"
+                        :thumbnail="$project['thumbnail'] ?? null"
                         data-reveal-delay="{{ ($index % 2) * 80 }}"
                     />
                 @endforeach

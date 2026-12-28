@@ -14,6 +14,10 @@ class ProjectViewModel
      */
     public static function card(Project $project): array
     {
+        $firstMedia = $project->relationLoaded('media')
+            ? $project->getMedia('gallery')->first()
+            : null;
+
         return [
             'title' => $project->title,
             'slug' => $project->slug,
@@ -24,6 +28,7 @@ class ProjectViewModel
             'outcome_line' => $project->outcome_line,
             'state' => ucfirst($project->state),
             'is_featured' => $project->is_featured,
+            'thumbnail' => $firstMedia ? MediaHelper::imagePayload($firstMedia, $project->title) : null,
             'tools' => $project->relationLoaded('tools')
                 ? $project->tools->pluck('name')->values()->all()
                 : [],

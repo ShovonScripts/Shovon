@@ -36,6 +36,8 @@ class StoreExperienceRequest extends FormRequest
             'responsibilities' => ['nullable', 'array'],
             'responsibilities.*.type' => ['required_with:responsibilities', Rule::in(['responsibility', 'outcome'])],
             'responsibilities.*.body' => ['required_with:responsibilities', 'string', 'max:1000'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
         ];
     }
 }

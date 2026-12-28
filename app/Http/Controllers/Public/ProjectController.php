@@ -30,7 +30,7 @@ class ProjectController extends Controller
 
         $paginator = Project::query()
             ->published()
-            ->with(['category:id,name,slug', 'tools:id,name'])
+            ->with(['category:id,name,slug', 'tools:id,name', 'media'])
             ->when($selectedSlug !== '', fn ($q) => $q->whereHas('category', fn ($cq) => $cq->where('slug', $selectedSlug)))
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')

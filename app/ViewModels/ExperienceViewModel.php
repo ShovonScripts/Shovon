@@ -3,6 +3,7 @@
 namespace App\ViewModels;
 
 use App\Models\Experience;
+use App\Support\MediaHelper;
 
 class ExperienceViewModel
 {
@@ -42,6 +43,10 @@ class ExperienceViewModel
                 ->all()
             : [];
 
+        $logo = $experience->relationLoaded('media')
+            ? $experience->getFirstMedia('logo')
+            : null;
+
         return [
             'id' => $experience->id,
             'organization' => $experience->organization,
@@ -52,6 +57,7 @@ class ExperienceViewModel
             'period' => $period !== '' ? $period : '—',
             'is_current' => $experience->ended_on === null,
             'summary' => $experience->summary,
+            'logo' => $logo ? MediaHelper::imagePayload($logo, $experience->organization.' logo') : null,
             'responsibilities' => $responsibilities,
             'outcomes' => $outcomes,
             'bullets' => [...$responsibilities, ...$outcomes],

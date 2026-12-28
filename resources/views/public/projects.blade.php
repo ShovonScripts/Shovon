@@ -84,6 +84,7 @@
                             :title="$project['title']"
                             :outcome="$project['outcome_line']"
                             :tags="$project['tools']"
+                            :thumbnail="$project['thumbnail'] ?? null"
                             :href="$project['url']"
                             data-reveal-delay="{{ ($index % 2) * 70 }}"
                         />

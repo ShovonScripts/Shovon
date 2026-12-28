@@ -14,10 +14,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class Article extends Model
+class Article extends Model implements HasMedia
 {
-    use HasFactory, HasRevisions, HasSkillEvidence, LogsActivity, Publishable, SoftDeletes;
+    use HasFactory, HasRevisions, HasSkillEvidence, InteractsWithMedia, LogsActivity, Publishable, SoftDeletes;
 
     /**
      * @var array<string, string>
@@ -86,6 +90,23 @@ class Article extends Model
         $words = str_word_count(strip_tags($this->renderedBody()));
 
         return max(1, (int) ceil($words / 200));
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('cover')
+            ->useDisk('public')
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('webp')
+            ->performOnCollections('cover')
+            ->format('webp')
+            ->fit(Fit::Max, 1400, 1400)
+            ->nonQueued();
     }
 
     public function getActivitylogOptions(): LogOptions

@@ -20,7 +20,7 @@ class ExperienceController extends Controller
 
         $items = $profile
             ? $profile->experiences()
-                ->with('responsibilities')
+                ->with(['responsibilities', 'media'])
                 ->get()
                 ->map(fn (Experience $item) => [
                     'id' => $item->id,
@@ -36,6 +36,7 @@ class ExperienceController extends Controller
                     'visibility' => $item->visibility->value,
                     'published_at' => $item->published_at?->format('Y-m-d\TH:i'),
                     'sort_order' => $item->sort_order,
+                    'logo_url' => $item->getFirstMediaUrl('logo') ?: null,
                     'responsibilities' => $item->responsibilities->map(fn ($r) => [
                         'type' => $r->type,
                         'body' => $r->body,
@@ -68,7 +69,7 @@ class ExperienceController extends Controller
         );
 
         $responsibilities = $data['responsibilities'] ?? [];
-        unset($data['responsibilities']);
+        unset($data['responsibilities'], $data['logo'], $data['remove_logo']);
 
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         if ($data['status'] === PublishStatus::Published->value && empty($data['published_at'])) {
@@ -77,6 +78,10 @@ class ExperienceController extends Controller
 
         $experience = $profile->experiences()->create($data);
         $this->syncResponsibilities($experience, $responsibilities);
+
+        if ($request->hasFile('logo')) {
+            $experience->addMediaFromRequest('logo')->toMediaCollection('logo');
+        }
 
         return back()->with('status', 'Experience saved.');
     }
@@ -93,7 +98,8 @@ class ExperienceController extends Controller
         );
 
         $responsibilities = $data['responsibilities'] ?? [];
-        unset($data['responsibilities']);
+        $removeLogo = (bool) ($data['remove_logo'] ?? false);
+        unset($data['responsibilities'], $data['logo'], $data['remove_logo']);
 
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         if ($data['status'] === PublishStatus::Published->value && empty($data['published_at'])) {
@@ -102,6 +108,13 @@ class ExperienceController extends Controller
 
         $experience->update($data);
         $this->syncResponsibilities($experience, $responsibilities);
+
+        if ($removeLogo && ! $request->hasFile('logo')) {
+            $experience->clearMediaCollection('logo');
+        }
+        if ($request->hasFile('logo')) {
+            $experience->addMediaFromRequest('logo')->toMediaCollection('logo');
+        }
 
         return back()->with('status', 'Experience updated.');
     }

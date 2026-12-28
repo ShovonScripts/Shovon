@@ -5,6 +5,7 @@
     'category' => null,
     'href' => null,
     'tags' => [],
+    'thumbnail' => null,
     'linkLabel' => 'Read case study',
     'heading' => 'h3',
 ])
@@ -21,7 +22,32 @@
     $accent = $palette[abs(crc32((string) ($category ?? $title))) % count($palette)];
 @endphp
 
-<article {{ $attributes->merge(['class' => 'google-card group flex h-full flex-col p-6 md:p-7 '.$accent['hoverBorder']]) }} data-reveal>
+<article {{ $attributes->merge(['class' => 'google-card group flex h-full flex-col overflow-hidden p-6 md:p-7 '.$accent['hoverBorder']]) }} data-reveal>
+    @if (! empty($thumbnail))
+        <div class="-mx-6 -mt-6 mb-5 aspect-[16/10] overflow-hidden border-b border-rule/80 bg-paper-muted md:-mx-7 md:-mt-7">
+            @if ($href)
+                <a href="{{ $href }}" class="block h-full w-full" tabindex="-1" aria-hidden="true">
+            @endif
+            <picture class="block h-full w-full">
+                @if (! empty($thumbnail['webp_url']))
+                    <source srcset="{{ $thumbnail['webp_url'] }}" type="image/webp" />
+                @endif
+                <img
+                    src="{{ $thumbnail['url'] }}"
+                    alt="{{ $thumbnail['alt'] ?? $title }}"
+                    width="{{ $thumbnail['width'] ?? 800 }}"
+                    height="{{ $thumbnail['height'] ?? 500 }}"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                />
+            </picture>
+            @if ($href)
+                </a>
+            @endif
+        </div>
+    @endif
+
     <div class="flex-1">
         @if ($category || $period)
             <div class="flex flex-wrap items-center justify-between gap-2">

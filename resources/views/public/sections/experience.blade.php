@@ -34,6 +34,7 @@
                             :responsibilities="$exp['responsibilities']"
                             :outcomes="$exp['outcomes']"
                             :projects="$exp['projects']"
+                            :logo="$exp['logo'] ?? null"
                             :is-current="$exp['is_current']"
                             :connected="true"
                             data-reveal-delay="{{ $index * 70 }}"

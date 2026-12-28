@@ -33,7 +33,7 @@ class ArticleController extends Controller
             ->all();
 
         $articles = Article::query()
-            ->with('category')
+            ->with(['category', 'media'])
             ->orderByDesc('updated_at')
             ->get()
             ->map(fn (Article $article) => [
@@ -48,6 +48,7 @@ class ArticleController extends Controller
                 'status' => $article->status->value,
                 'visibility' => $article->visibility->value,
                 'published_at' => $article->published_at?->format('Y-m-d\TH:i'),
+                'cover_url' => $article->getFirstMediaUrl('cover') ?: null,
             ])
             ->values()
             ->all();
@@ -92,6 +93,8 @@ class ArticleController extends Controller
             return back()->withErrors(['status' => 'Only the owner can publish articles.']);
         }
 
+        unset($validated['cover'], $validated['remove_cover']);
+
         $validated['slug'] = ! empty($validated['slug'])
             ? $validated['slug']
             : $this->uniqueSlug($validated['title']);
@@ -100,7 +103,11 @@ class ArticleController extends Controller
             $validated['published_at'] = now();
         }
 
-        Article::query()->create($validated);
+        $article = Article::query()->create($validated);
+
+        if ($request->hasFile('cover')) {
+            $article->addMediaFromRequest('cover')->toMediaCollection('cover');
+        }
 
         return back()->with('status', 'Article created.');
     }
@@ -113,6 +120,9 @@ class ArticleController extends Controller
             return back()->withErrors(['status' => 'Only the owner can publish articles.']);
         }
 
+        $removeCover = (bool) ($validated['remove_cover'] ?? false);
+        unset($validated['cover'], $validated['remove_cover']);
+
         if (empty($validated['slug'])) {
             $validated['slug'] = $article->slug;
         }
@@ -122,6 +132,13 @@ class ArticleController extends Controller
         }
 
         $article->update($validated);
+
+        if ($removeCover && ! $request->hasFile('cover')) {
+            $article->clearMediaCollection('cover');
+        }
+        if ($request->hasFile('cover')) {
+            $article->addMediaFromRequest('cover')->toMediaCollection('cover');
+        }
 
         return back()->with('status', 'Article updated.');
     }
@@ -161,6 +178,8 @@ class ArticleController extends Controller
             'status' => ['required', Rule::enum(PublishStatus::class)],
             'visibility' => ['required', Rule::enum(Visibility::class)],
             'published_at' => ['nullable', 'date'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:3072'],
+            'remove_cover' => ['nullable', 'boolean'],
         ]);
     }
 

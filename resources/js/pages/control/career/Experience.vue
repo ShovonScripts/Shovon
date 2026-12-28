@@ -33,6 +33,7 @@ interface ExperienceRow {
     visibility: string;
     published_at: string | null;
     sort_order: number;
+    logo_url: string | null;
     responsibilities: ResponsibilityItem[];
 }
 
@@ -68,6 +69,8 @@ const form = useForm<{
     visibility: string;
     published_at: string;
     sort_order: number;
+    logo: File | null;
+    remove_logo: boolean;
     responsibilities: ResponsibilityItem[];
 }>({
     organization: '',
@@ -82,8 +85,29 @@ const form = useForm<{
     visibility: 'private',
     published_at: '',
     sort_order: 0,
+    logo: null,
+    remove_logo: false,
     responsibilities: [],
 });
+
+const logoPreview = ref<string | null>(null);
+const logoInputRef = ref<HTMLInputElement | null>(null);
+
+const onLogoChange = (event: Event) => {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    form.logo = file;
+    if (file) {
+        form.remove_logo = false;
+        logoPreview.value = URL.createObjectURL(file);
+    }
+};
+
+const clearLogo = () => {
+    form.logo = null;
+    form.remove_logo = true;
+    logoPreview.value = null;
+    if (logoInputRef.value) logoInputRef.value.value = '';
+};
 
 useUnsavedChanges(() => form.isDirty);
 
@@ -98,6 +122,8 @@ const filteredItems = computed(() => {
 
 const resetForm = () => {
     editingId.value = null;
+    logoPreview.value = null;
+    if (logoInputRef.value) logoInputRef.value.value = '';
     form.reset();
     form.clearErrors();
 };
@@ -124,6 +150,10 @@ const editItem = (item: ExperienceRow) => {
     form.visibility = item.visibility;
     form.published_at = item.published_at ?? '';
     form.sort_order = item.sort_order;
+    form.logo = null;
+    form.remove_logo = false;
+    logoPreview.value = item.logo_url;
+    if (logoInputRef.value) logoInputRef.value.value = '';
     form.responsibilities = item.responsibilities.map((r) => ({ ...r }));
     form.clearErrors();
     formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -131,12 +161,17 @@ const editItem = (item: ExperienceRow) => {
 
 const submit = () => {
     if (editingId.value) {
-        form.put(route('control.experience.update', { experience: editingId.value }), {
-            preserveScroll: true,
-            onSuccess: () => resetForm(),
-        });
+        form.transform((data) => ({ ...data, _method: 'put' })).post(
+            route('control.experience.update', { experience: editingId.value }),
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => resetForm(),
+            },
+        );
     } else {
-        form.post(route('control.experience.store'), {
+        form.transform((data) => data).post(route('control.experience.store'), {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => resetForm(),
         });
@@ -219,6 +254,38 @@ const confirmDelete = () => {
                         <Label for="exp_summary">Summary</Label>
                         <Textarea id="exp_summary" v-model="form.summary" rows="3" />
                         <InputError :message="form.errors.summary" />
+                    </div>
+
+                    <div class="space-y-2 rounded-2xl border border-rule bg-paper-muted/50 p-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <Label for="exp_logo">Company logo (optional)</Label>
+                                <p class="text-xs text-ink-muted">Recommended: 256 × 256 px square PNG, WebP, or JPG (max 2 MB).</p>
+                            </div>
+                            <button
+                                v-if="logoPreview"
+                                type="button"
+                                class="text-xs font-medium text-destructive hover:underline"
+                                @click="clearLogo"
+                            >
+                                Remove
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-rule bg-paper p-1.5">
+                                <img v-if="logoPreview" :src="logoPreview" alt="Company logo preview" class="h-full w-full rounded-lg object-contain" />
+                                <span v-else class="text-[10px] text-ink-muted">No logo</span>
+                            </div>
+                            <input
+                                ref="logoInputRef"
+                                id="exp_logo"
+                                type="file"
+                                accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif"
+                                class="block w-full text-xs text-ink-muted file:mr-3 file:rounded-full file:border file:border-rule file:bg-paper file:px-4 file:py-1.5 file:text-xs file:font-medium file:text-ink hover:file:bg-surface-tonal"
+                                @change="onLogoChange"
+                            />
+                        </div>
+                        <InputError :message="form.errors.logo" />
                     </div>
 
                     <div class="space-y-2 border-t border-rule pt-4">

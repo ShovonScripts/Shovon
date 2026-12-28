@@ -14,10 +14,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class Experience extends Model
+class Experience extends Model implements HasMedia
 {
-    use HasFactory, HasRevisions, HasSkillEvidence, LogsActivity, Publishable, SoftDeletes;
+    use HasFactory, HasRevisions, HasSkillEvidence, InteractsWithMedia, LogsActivity, Publishable, SoftDeletes;
 
     protected $fillable = [
         'profile_id',
@@ -69,6 +73,23 @@ class Experience extends Model
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('logo')
+            ->useDisk('public')
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('webp')
+            ->performOnCollections('logo')
+            ->format('webp')
+            ->fit(Fit::Max, 800, 800)
+            ->nonQueued();
     }
 
     public function getActivitylogOptions(): LogOptions

@@ -24,6 +24,8 @@
     ogType="article"
     :publishedTime="$article['published_at_iso'] ?? null"
     :modifiedTime="$article['updated_at_iso'] ?? null"
+    :ogImage="$article['cover']['url'] ?? null"
+    :ogImageAlt="$article['cover']['alt'] ?? $article['title']"
     :schemas="$articleSchemas"
     :previewBanner="$previewBanner ?? null"
     :noindex="$article['noindex'] ?? false"
@@ -63,6 +65,24 @@
                     </p>
                 @endif
             </header>
+
+            @if (! empty($article['cover']))
+                <figure class="editorial-measure mt-8 overflow-hidden rounded-3xl border border-rule bg-paper-muted">
+                    <picture class="block w-full">
+                        @if (! empty($article['cover']['webp_url']))
+                            <source srcset="{{ $article['cover']['webp_url'] }}" type="image/webp" />
+                        @endif
+                        <img
+                            src="{{ $article['cover']['url'] }}"
+                            alt="{{ $article['cover']['alt'] ?? $article['title'] }}"
+                            width="{{ $article['cover']['width'] ?? 1200 }}"
+                            height="{{ $article['cover']['height'] ?? 675 }}"
+                            decoding="async"
+                            class="h-auto w-full object-cover"
+                        />
+                    </picture>
+                </figure>
+            @endif
 
             <div class="markdown-prose editorial-measure mt-10 font-sans text-base md:text-lg" data-markdown-prose>
                 {!! $article['body_html'] !!}

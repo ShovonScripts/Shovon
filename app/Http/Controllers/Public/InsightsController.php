@@ -6,6 +6,7 @@ use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleCategory;
+use App\Support\MediaHelper;
 use App\Support\PublicPagination;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class InsightsController extends Controller
 
         $query = Article::query()
             ->published()
-            ->with('category')
+            ->with(['category', 'media'])
             ->orderByDesc('published_at')
             ->orderByDesc('id');
 
@@ -36,16 +37,21 @@ class InsightsController extends Controller
 
         $articles = $paginator
             ->getCollection()
-            ->map(fn (Article $article) => [
-                'title' => $article->title,
-                'slug' => $article->slug,
-                'type_label' => Article::TYPES[$article->type] ?? ucfirst($article->type),
-                'category_name' => $article->category?->name,
-                'excerpt' => $article->excerpt,
-                'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
-                'reading_minutes' => $article->readingMinutes(),
-                'url' => route('insights.show', ['slug' => $article->slug]),
-            ])
+            ->map(function (Article $article) {
+                $cover = $article->getFirstMedia('cover');
+
+                return [
+                    'title' => $article->title,
+                    'slug' => $article->slug,
+                    'type_label' => Article::TYPES[$article->type] ?? ucfirst($article->type),
+                    'category_name' => $article->category?->name,
+                    'excerpt' => $article->excerpt,
+                    'cover' => $cover ? MediaHelper::imagePayload($cover, $article->title) : null,
+                    'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
+                    'reading_minutes' => $article->readingMinutes(),
+                    'url' => route('insights.show', ['slug' => $article->slug]),
+                ];
+            })
             ->values()
             ->all();
 
@@ -70,9 +76,11 @@ class InsightsController extends Controller
     {
         $article = Article::query()
             ->publiclyAccessible()
-            ->with('category')
+            ->with(['category', 'media'])
             ->where('slug', $slug)
             ->firstOrFail();
+
+        $cover = $article->getFirstMedia('cover');
 
         $response = response()->view('public.insights.show', [
             'article' => [
@@ -81,6 +89,7 @@ class InsightsController extends Controller
                 'type_label' => Article::TYPES[$article->type] ?? ucfirst($article->type),
                 'category_name' => $article->category?->name,
                 'excerpt' => $article->excerpt,
+                'cover' => $cover ? MediaHelper::imagePayload($cover, $article->title) : null,
                 'body_html' => $article->renderedBody(),
                 'published_at' => $article->published_at?->timezone('Asia/Dhaka')->format('M j, Y'),
                 'published_at_iso' => $article->published_at?->toAtomString(),
